@@ -10,6 +10,14 @@
     {
       "customerNumber": "K-58047",
       "contactEmails": ["bestellung@wendt-maschinenbau.example"]
+    },
+    {
+      "customerNumber": "K-58316",
+      "contactEmails": ["purchasing@halvorsen-hydraulics.example"]
+    },
+    {
+      "customerNumber": "K-63370",
+      "contactEmails": ["einkauf@moorfeld-armaturen.example"]
     }
   ],
   "orders": [
@@ -26,6 +34,20 @@
       "status": "delivered",
       "promisedDeliveryDate": "2026-10-09",
       "shippedOn": "2026-10-07"
+    },
+    {
+      "orderNumber": "A-52140",
+      "customerNumber": "K-58316",
+      "status": "in_progress",
+      "promisedDeliveryDate": "2026-12-03",
+      "shippedOn": null
+    },
+    {
+      "orderNumber": "A-52880",
+      "customerNumber": "K-63370",
+      "status": "in_progress",
+      "promisedDeliveryDate": "2026-12-10",
+      "shippedOn": null
     }
   ]
 }

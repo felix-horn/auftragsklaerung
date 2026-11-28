@@ -1,7 +1,7 @@
 # Auftragsklärung — Fachliche Regeln
 
-**Version:** v1.9
-**Stand:** 06.11.2026
+**Version:** v1.10
+**Stand:** 28.11.2026
 
 ## Zweck dieses Dokuments
 
@@ -573,7 +573,7 @@ Beispiele:
   K-30117, auch ohne Kundennummer in der Nachricht.
 - Dieselbe Nachricht kommt von brenner.m@freemail.example, einer nicht
   hinterlegten Adresse, und nennt „Kundennummer K-30117“. — Absender ist
-  keinem Kunden zugeordnet.
+  keinem Kunden zugeordnet; A-70214 wird nicht abgefragt (R-15).
 - Ein neuer Mitarbeiter des Kunden schreibt von seiner noch nicht
   hinterlegten Adresse. — Absender ist keinem Kunden zugeordnet. Der
   Bearbeiter klärt, wer schreibt, und lässt die Adresse hinterlegen.
@@ -590,7 +590,7 @@ Dritte weiter. Ein nicht erreichbarer Auftragsbestand ist keine Ablehnung
 (R-16); als „keinem Kunden zugeordnet“ festgehalten, sähe eine Störung aus
 wie eine unbekannte Adresse.
 
-**Seit:** v1.4, geändert in v1.7
+**Seit:** v1.4, geändert in v1.7 und v1.10
 
 ### R-15 — Abgefragt werden die festgehaltenen Auftragsnummern
 
@@ -806,3 +806,4 @@ Bewusst nicht geregelt, jeweils mit Begründung.
 | v1.7 | 22.10.2026 | R-14: Ist der Auftragsbestand bei der Zuordnung nicht erreichbar, wird „Auftragsbestand nicht erreichbar.“ festgehalten und nichts abgefragt. Keine Bewertung betroffen. |
 | v1.8 | 28.10.2026 | Abgleich mit dem Auftragsbestand: Als nicht erreichbar gilt der Auftragsbestand auch, wenn er nicht rechtzeitig antwortet oder seine Antwort nicht in der vereinbarten Form vorliegt; aus einer solchen Antwort wird nichts festgehalten (R-14, R-16). Beispiel und Begründung in R-16 ergänzt. Keine Bewertung betroffen. |
 | v1.9 | 06.11.2026 | R-17: Ob ein Auftrag versandt oder geliefert ist, ergibt sich aus seinem Status, nicht aus dem Versanddatum. Beispiele für einen Abgleich am Tag der Zusage und für ein Versanddatum, das nicht zum Status passt, ergänzt. Keine Bewertung betroffen. |
+| v1.10 | 28.11.2026 | R-14: Im Beispiel einer nicht hinterlegten Absenderadresse ergänzt, dass der genannte Auftrag nicht abgefragt wird (R-15). Keine Bewertung betroffen. |

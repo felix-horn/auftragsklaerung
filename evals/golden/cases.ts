@@ -139,6 +139,9 @@ const rawCases: GoldenCaseInput[] = [
       deadlineStated: null,
       urgency: "low",
     },
+    notes: {
+      orderNumbers: "POLICY.md > R-08: Aufträge, die der Kunde als erledigt beschreibt [...] werden nicht festgehalten."
+    },
   },
   {
     id: "E-07",

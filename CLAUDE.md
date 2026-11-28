@@ -711,7 +711,7 @@ built from 4.3 on.
     lookup records only its outcome text, nothing about the order.
 - Mock ERP (built in 4.3): a plain `node:http` server in this repo, started as
   its own process, serving one JSON file of invented customers (with contact
-  addresses) and orders. The seed holds what the end-to-end cases need (see
+  addresses) and orders. The seed holds what the pipeline cases need (see
   Mock ERP (Module 4.3)). Zod schemas are the contract: the mock validates
   its data with them on load, our client validates every response with
   them. Since 4.5 each side generates its own copy from the ERP's OpenAPI
@@ -754,12 +754,62 @@ built from 4.3 on.
   01-overview.mdx and 03-workflows.mdx (routing example: the model classifies,
   code picks the next step from a table).
 - Test data. The sender address is email metadata, never extracted, and not
-  part of a golden case. End-to-end cases get a file of their own: golden email
-  ID + invented sender + expected outcome under R-14 to R-17, against invented
-  mock ERP data; never derived from labels. One text serves several cases
-  (E-06 from the order's owner, from another customer's contact, from an
-  unknown address). An order number without prefix that the customer calls
-  an order (R-09 Stufe 2): E-08 since 4.8 („Bestellung 52880“, Golden set).
+  part of a golden case. Pipeline cases have a file of their own,
+  evals/golden/pipeline-cases.ts (4.8): golden email ID + invented sender +
+  lookup day + expected outcome under R-14 to R-17. One text serves several
+  cases (E-06 from the order's owner, from another customer's contact, from
+  an unknown address). An order number without prefix that the customer
+  calls an order (R-09 Stufe 2): E-08 since 4.8 („Bestellung 52880“, Golden
+  set).
+- The expected outcomes are labels, decided by Felix from POLICY.md and the
+  seed, never by running the code. Why Felix and not Claude, who wrote the
+  code and its unit tests and knew the outcomes (Felix's question, 4.8): an
+  expected outcome from the code's author shares the code's reading of
+  POLICY.md, so it catches slips but never a misreading. These cases join
+  R-09's labels, the sender, the seed, R-15, R-16 and the lookup day (R-17)
+  into one result that no single POLICY example states, and they check the
+  module's done-when. Claude's values, entered beforehand, equal Felix's.
+  Felix's first reading of "E-06 from an unknown address" looked A-44821 up
+  and refused it; R-15 says nothing is looked up, R-14's example didn't
+  say so: clarified in POLICY.md v1.10. Claude says why when it asks for
+  labels it could fill in itself.
+- Pipeline test (4.8), src/pipeline-cases.test.ts: each pipeline case runs
+  through processEmail with the golden email's labels in place of the
+  model's answer, the HTTP client and the mock ERP with mock-erp/data.json
+  (started on a free port, as in src/erp-client.test.ts). No API call. It
+  compares the sender's customer, each order number as looked up with its
+  outcome kind, and the urgency after the lookup; any problem the client
+  reports fails the case. A failure is never the model's: the code and the
+  expected outcome read POLICY.md differently, or the seed lacks a record.
+  Cases: E-06 ×3 (the done-when and R-14), E-08 (R-15 adds "A-" to
+  „52880“), E-16 (R-17, cancellation before shipping). Not cases: E-07 and
+  E-21 (their labels hold no order number; the model's wrong numbers are the
+  extraction eval's), the promised day itself (src/urgency.test.ts), an
+  unreachable ERP (src/erp-client.test.ts, src/erp-stage.test.ts).
+- Why it isn't called an end-to-end test (4.8, Felix's question; sources:
+  martinfowler.com/testing, Clemson's "Testing Strategies in a Microservice
+  Architecture", Richardson's "Microservices Patterns" ch. 10): an
+  end-to-end (broad-stack) test runs most of the system, entered where its
+  user enters, through the UI (Selenium, Playwright) or the API. This one
+  starts at processEmail and replaces the model with the labels and the ERP
+  with the mock: a component test in Clemson's and Richardson's layers (one
+  service, its dependencies stubbed). The integration test in their sense
+  is the client against the mock (src/erp-client.test.ts). Named after what
+  it runs, not its layer: to a frontend reader "component test" means a UI
+  component, and Module 8 adds a UI. An end-to-end test needs a place where
+  an email arrives and a surface where the clerk sees the result; neither
+  exists before Module 8's approval queue. Closest today:
+  `npm run process:golden-email` (4.7), the real model and the mock ERP as
+  its own process, from the command line; it checks nothing.
+- Why a test and not the planned end-to-end eval (4.8, Felix's objection,
+  checked in the code): after the extraction only code runs, and the
+  extraction eval grades every field the ERP stage reads (orderNumbers,
+  intents, escalationSignals and deadlineStated through urgency) at least as
+  strictly as the stage reads it. An eval of the whole pipeline would find
+  no model error the extraction eval misses, except behind a check that is
+  wrong in every baseline run (Deferred design questions). An eval of the
+  whole pipeline belongs where uncertain steps follow the first: the reply
+  drafts (Module 6b), model-chosen tool calls (Module 13).
 
 ## Mock ERP (Module 4.3)
 
@@ -819,10 +869,18 @@ Stands in for the company's ERP. Built in 4.3; our ERP client calls it from
   lookup on 2026-11-05 or on the promised day 2026-11-06: not overdue; on
   2026-11-07 or later: overdue, POLICY.md v1.9). An unknown
   sender is by definition not in the file.
-- What the seed covers: the client (4.5) and the end-to-end cases (4.7,
-  4.8). The R-14 to R-17 situations are tested with in-memory fakes in vitest
-  (4.4, 4.6). 4.8 adds the orders of the golden emails its cases use,
-  together with those cases.
+- Seed for 4.8's pipeline cases: K-58316
+  (purchasing@halvorsen-hydraulics.example) owns A-52140 (in progress,
+  promised 2026-12-03), for E-16; K-63370 (einkauf@moorfeld-armaturen.example)
+  owns A-52880 (in progress, promised 2026-12-10), for E-08. The order
+  numbers come from the emails' texts. The customer numbers are invented, not
+  E-16's „K-90233“ or E-08's „66017“: the pipeline never reads a customer
+  number from the text (R-14), and 66017 is quoted in POLICY.md. Both
+  promises lie after the cases' lookup day, 2026-11-19, so only the
+  cancellation can raise the urgency (R-17).
+- What the seed covers: the client (4.5), the entry point (4.7) and the
+  pipeline cases (evals/golden/pipeline-cases.ts, 4.8). The R-14 to R-17
+  situations are tested with in-memory fakes in vitest (4.4, 4.6).
 - Mock data and the golden set: a record must not change when a golden
   label changes. Order numbers from an email's text are allowed (the company's
   orders exist whatever we label); records derived from labels are not. No
@@ -1203,7 +1261,7 @@ The others wait for the larger golden set (Module 6 onward).
 ## Deferred design questions
 
 - A check wrong in every baseline run guards nothing (4.8, when the planned
-  end-to-end eval became an end-to-end test). E-16's intents check is wrong in
+  end-to-end eval became the pipeline test). E-16's intents check is wrong in
   all ten runs because the model adds `complaint`, although `cancellation`
   is always there. If a change made the model drop `cancellation`, the check
   would stay wrong and the gate green, and nothing else would notice; R-17's
@@ -1422,5 +1480,5 @@ The others wait for the larger golden set (Module 6 onward).
 - Outside the coverage: the wording of requestedAction is compared present
   vs null only, so an invented detail inside a stated action passes. R-14 to
   R-17 decide the ERP stage, which no golden-set check reaches; they are
-  tested in src/erp-stage.test.ts, src/urgency.test.ts and
-  src/process-email.test.ts (ERP stage).
+  tested in src/erp-stage.test.ts, src/urgency.test.ts,
+  src/process-email.test.ts and src/pipeline-cases.test.ts (ERP stage).

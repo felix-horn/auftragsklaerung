@@ -72,9 +72,13 @@ What the ERP lookup of A-44821 returns depends on who sent the email (mock ERP,
 Looked up on 2026-11-07 or later, the promise is overdue and the urgency after
 the lookup rises to medium (R-17).
 
+`src/pipeline-cases.test.ts` checks these three outcomes, and two more emails,
+in every `npm test`: the pipeline with the golden labels in place of the
+model's answer, against the mock ERP over HTTP.
+
 ## Design decisions
 
-- **The specification comes before the prompt.** `docs/POLICY.md` (German, v1.9)
+- **The specification comes before the prompt.** `docs/POLICY.md` (German, v1.10)
   states the business rules in business terms, with stable rule IDs. The golden
   labels are derived from it, never from the system prompt, so rewording the
   prompt cannot move a label. The prompt is an implementation under test.
@@ -87,6 +91,11 @@ the lookup rises to medium (R-17).
   the loop run by the SDK, a ReAct-style action field, tool choice settings),
   then rejected for this step. Reasons and rejected designs: `CLAUDE.md`,
   section "ERP stage".
+- **Evals where the model decides, tests where code does.** After the extraction
+  only code runs, and the eval already grades every field the ERP stage reads.
+  So the whole pipeline is checked by a test with the golden labels in place of
+  the model's answer, not by a second eval. An eval of the whole pipeline earns
+  its place once another model step follows: the reply drafts.
 - **Permissions are enforced in code, not in the prompt.** The requester is the
   registered sender address, never a customer number in the text. Another
   customer's order and a missing order get the same answer, so the answer does
@@ -131,14 +140,14 @@ followed, and the gate turned the build red.
 
 ## Status
 
-As of 11.11.2026. Built module by module along a self-designed curriculum.
+As of 28.11.2026. Built module by module along a self-designed curriculum.
 
 | Module | Content | Status |
 |---|---|---|
 | 1 | Raw `fetch` against the Anthropic and Gemini HTTP APIs, no SDK: the tool-call loop by hand, token accounting with EUR cost per request, the two providers' token fields compared | done, [first commit](https://github.com/felix-horn/auftragsklaerung/tree/1e3d49e9b46430655098593579184e0a4dbec240) |
 | 2 | Structured outputs and schema design | done, tag `module-2` |
 | 3 | Evals: `POLICY.md`, golden set, promptfoo, noise measurement, CI gate | done, tag `module-3` |
-| 4 | The ERP: ways to use a tool, mock ERP, contract, permission rules, the pipeline end to end | in progress (step 4.8 of 4.9) |
+| 4 | The ERP: ways to use a tool, mock ERP, contract, permission rules, the whole pipeline | in progress (step 4.8 of 4.9) |
 | 5 | Prompt experiments, each judged against the ten-run baseline | next |
 | 6 | Retrieval over the company's terms of delivery, returns and warranty: pgvector, hybrid search, recall@k | planned |
 | 6b | German reply drafts; an LLM-as-judge rubric in CI | planned |
