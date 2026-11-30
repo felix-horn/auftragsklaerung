@@ -1,7 +1,7 @@
 # Auftragsklärung — Fachliche Regeln
 
-**Version:** v1.10
-**Stand:** 28.11.2026
+**Version:** v1.11
+**Stand:** 30.11.2026
 
 ## Zweck dieses Dokuments
 
@@ -557,7 +557,7 @@ Auftragsbestand für einen Ansprechpartner dieses Kunden hinterlegt ist. Groß-
 und Kleinschreibung der Adresse spielen keine Rolle.
 
 Ist die Absenderadresse für keinen Kunden hinterlegt, wird „Absender ist
-keinem Kunden zugeordnet.“ festgehalten.
+keinem Kunden zugeordnet.“ festgehalten und nichts abgefragt (R-15).
 
 Ist der Auftragsbestand bei der Zuordnung nicht erreichbar, wird
 „Auftragsbestand nicht erreichbar.“ festgehalten und nichts abgefragt. Wie
@@ -590,7 +590,7 @@ Dritte weiter. Ein nicht erreichbarer Auftragsbestand ist keine Ablehnung
 (R-16); als „keinem Kunden zugeordnet“ festgehalten, sähe eine Störung aus
 wie eine unbekannte Adresse.
 
-**Seit:** v1.4, geändert in v1.7 und v1.10
+**Seit:** v1.4, geändert in v1.7, v1.10 und v1.11
 
 ### R-15 — Abgefragt werden die festgehaltenen Auftragsnummern
 
@@ -807,3 +807,4 @@ Bewusst nicht geregelt, jeweils mit Begründung.
 | v1.8 | 28.10.2026 | Abgleich mit dem Auftragsbestand: Als nicht erreichbar gilt der Auftragsbestand auch, wenn er nicht rechtzeitig antwortet oder seine Antwort nicht in der vereinbarten Form vorliegt; aus einer solchen Antwort wird nichts festgehalten (R-14, R-16). Beispiel und Begründung in R-16 ergänzt. Keine Bewertung betroffen. |
 | v1.9 | 06.11.2026 | R-17: Ob ein Auftrag versandt oder geliefert ist, ergibt sich aus seinem Status, nicht aus dem Versanddatum. Beispiele für einen Abgleich am Tag der Zusage und für ein Versanddatum, das nicht zum Status passt, ergänzt. Keine Bewertung betroffen. |
 | v1.10 | 28.11.2026 | R-14: Im Beispiel einer nicht hinterlegten Absenderadresse ergänzt, dass der genannte Auftrag nicht abgefragt wird (R-15). Keine Bewertung betroffen. |
+| v1.11 | 30.11.2026 | R-14: Auch im Regeltext ergänzt, dass bei einer nicht hinterlegten Absenderadresse nichts abgefragt wird (R-15), wie schon bei einem nicht erreichbaren Auftragsbestand. Keine Bewertung betroffen. |

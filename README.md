@@ -78,7 +78,7 @@ model's answer, against the mock ERP over HTTP.
 
 ## Design decisions
 
-- **The specification comes before the prompt.** `docs/POLICY.md` (German, v1.10)
+- **The specification comes before the prompt.** `docs/POLICY.md` (German, v1.11)
   states the business rules in business terms, with stable rule IDs. The golden
   labels are derived from it, never from the system prompt, so rewording the
   prompt cannot move a label. The prompt is an implementation under test.
