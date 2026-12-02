@@ -61,7 +61,7 @@ A-44100 only gives context, so it is not recorded (R-08). There is no escalation
 signal and no deadline, so the urgency of the message is low.
 
 What the ERP lookup of A-44821 returns depends on who sent the email (mock ERP,
-`04_module/try-erp-client.ts`):
+`npm run process:golden-email`):
 
 | Sender | Result |
 |---|---|
@@ -87,8 +87,8 @@ of the model's answer, against the mock ERP over HTTP.
   unit tests. No model calls the ERP and no ERP answer reaches the extractor,
   so the extractor can only record what the email says (R-01). Model-driven
   tool calling was built and compared first: over raw HTTP in Module 1, then
-  with the AI SDK in `04_module/` (the loop by hand,
-  the loop run by the SDK, a ReAct-style action field, tool choice settings),
+  with the AI SDK in Module 4.1 (the loop by hand, the loop run by the SDK, a
+  ReAct-style action field, tool choice settings; scripts at the tag `module-4`),
   then rejected for this stage. Reasons and rejected designs: `CLAUDE.md`,
   section "ERP stage".
 - **Evals where the model decides, tests where code does.** After the extraction
@@ -166,7 +166,6 @@ As of 02.12.2026. Built module by module along a self-designed curriculum.
 | `mock-erp/` | stand-in for the company's ERP: `node:http`, one JSON file of invented customers and orders, no business rules |
 | `contracts/` | the ERP's OpenAPI document, owned by the (imagined) ERP team |
 | `docs/` | `POLICY.md` and `LABELLING.md` (German), `EXPLANATIONS.md`, the second annotator's prompt and answer, the reference request body |
-| `04_module/` | Module 4 teaching scripts: ways to use a tool, practice files |
 | `CLAUDE.md` | project memory for Claude Code: conventions, verified stack facts, decisions with rejected alternatives, every measured number |
 
 Where to read more: business rules in [`docs/POLICY.md`](docs/POLICY.md), how
@@ -194,7 +193,6 @@ cp .env.example .env   # add ANTHROPIC_API_KEY for the API commands
 | `npm run golden:check` | validates the golden set | no |
 | `npm run golden:coverage` | which golden emails exercise each rule situation, and the gaps | no |
 | `npm run eval:report -- evals/baseline/eval-4.8-repeat10.json` | the ten-run baseline, check by check | no |
-| `npm run erp`, then `npx tsx 04_module/try-erp-client.ts` in a second terminal | the mock ERP, and the ERP stage over HTTP for three senders | no |
 | `npm run erp`, then `npm run process:golden-email -- E-06 einkauf@kessler-fluidtechnik.example` in a second terminal | one golden email through the whole pipeline, as if sent from that address | 1 request, about half a US cent |
 | `npm run extract:golden-set` | extracts all 22 golden emails | 22 requests, about 12.5 US cents |
 | `npm run eval` | one eval run, as in CI | 22 requests, about 12.5 US cents |

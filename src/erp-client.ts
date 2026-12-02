@@ -56,7 +56,7 @@ export type ErpClientOptions = {
   // Config.erpBaseUrl, no trailing slash.
   baseUrl: string;
   // Called once for every lookup that ends as "unreachable". The entry
-  // point decides where the problem goes (04_module/try-erp-client.ts
+  // point decides where the problem goes (src/process-golden-email.ts
   // prints it); the client prints nothing, and the problem never travels
   // in the ErpAnswer, so it cannot reach the clerk.
   reportProblem: (problem: ErpProblem) => void;

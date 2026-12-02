@@ -21,8 +21,8 @@ Since Module 4.7 one function, the processing pipeline, joins the two halves:
   addresses.
 - ERP: src/erp-stage.ts (`runErpStage`, R-14 to R-16) with src/erp-client.ts
   (HTTP, see ERP client (Module 4.5)) or a fake; src/config.ts reads
-  `ERP_BASE_URL`. Entry point: 04_module/try-erp-client.ts, with typed-in
-  sender addresses and order numbers.
+  `ERP_BASE_URL`. Entry point: src/process-golden-email.ts, through the
+  whole pipeline (Pipeline (Module 4.7)).
 - R-17 (Module 4.6): `deriveUrgencyAfterLookup` in src/urgency.ts reads
   both halves' results and a lookup day passed in; src/calendar-date.ts
   turns an instant into that day. processEmail calls
@@ -120,7 +120,8 @@ Since Module 4.7 one function, the processing pipeline, joins the two halves:
 ### Tool calling (Module 4.1; `ai` 7.0.93, `@ai-sdk/anthropic` 4.0.49)
 
 Each fact says how it was checked: in the source (node_modules/ai/src), with a
-fake fetch (no API), or in a real run of a 04_module/ script.
+fake fetch (no API), or in a real run of a 04_module/ script (deleted in 4.9;
+read at the tag: `git show module-4:04_module/<file>`).
 
 - `result.output` is parsed from the last step only, and only if that step's
   finishReason is `stop`, or is not `tool-calls` and has text
@@ -216,8 +217,7 @@ fake fetch (no API), or in a real run of a 04_module/ script.
   points such as extract-golden-set.ts, config.ts, src/generated/); evals/
   measures it; mock-erp/ stands in for another team's system; contracts/ holds
   documents received from other teams; docs/ our specifications and records;
-  tests/ the tests that run several parts together (4.9); 04_module/ teaching
-  scripts. A file that belongs to two topics (R-17 reads extraction and ERP
+  tests/ the tests that run several parts together (4.9). A file that belongs to two topics (R-17 reads extraction and ERP
   data) still has one role.
 - Pipeline code lives directly in src/ (process-email.ts, urgency.ts,
   prefix-assignment.ts, erp-stage.ts, erp-client.ts, calendar-date.ts).
@@ -284,14 +284,14 @@ fake fetch (no API), or in a real run of a 04_module/ script.
   from this file and its Status table follows the roadmap. When a commit changes
   a number README.md quotes, a module's status or a command it lists, update
   README.md in the same commit.
-- 04_module/ holds Module 4's teaching scripts and experiments. The 4.1 scripts
-  call the API directly, with no fake switch (Felix's decision, 4.1: easier to
-  read is worth the occasional cent), and print every request and response body
-  through 04_module/logging-fetch.ts. minimal-http-server.ts (4.3) is node:http
-  on its own: no API, no ERP. 4.5 adds the OpenAPI and orval practice files
-  (minimal-http-server.openapi.json, minimal-http-server.orval.config.ts,
-  its generated .generated.ts, check-greetings.ts) and try-erp-client.ts.
-  Nothing in src/ imports them; tsc checks them.
+- Teaching scripts and practice files live in a folder of their own only
+  while their step lasts and are deleted when it ends; the module's tag
+  keeps them (Felix's rule: leftover practice files next to the real code
+  confused him). 04_module/ (the 4.1 scripts, the 4.3 node:http example, the
+  4.5 OpenAPI and orval practice, try-erp-client.ts) was deleted in 4.9:
+  `git show module-4:04_module/<file>`. The 4.1 scripts called the API
+  directly, with no fake switch (Felix's decision, 4.1: easier to read is
+  worth the occasional cent).
 
 ## Observed numbers (20-email set, module-2 tag)
 
@@ -436,12 +436,6 @@ real model, mock ERP with mock-erp/data.json.
   results, Display → Failures, details per case (Evaluation and Metadata tabs)
 - `PROMPTFOO_DISABLE_TELEMETRY=1 npx promptfoo export eval <eval id> -o <file>` —
   a stored run as JSON; no API call
-- `npx tsx 04_module/<file>.ts` — a Module 4.1 script (part1 to part4,
-  experiment-*; see Ways to use a tool); 1–3 API calls, under 2 US cents.
-  part4-tool-choice.ts takes `auto`, `required`, `none` or `checkStockLevel`.
-- `npx tsx 04_module/minimal-http-server.ts` — Module 4.3's node:http example: a
-  server on 127.0.0.1:4000 until Ctrl+C; no API call. Try
-  `curl -i http://127.0.0.1:4000/hello` from a second terminal.
 - `npm run erp` — the mock ERP on 127.0.0.1:4100 until Ctrl+C (see Mock ERP
   (Module 4.3)); no API call. Try
   `curl -s -w "\n%{http_code}\n" http://127.0.0.1:4100/orders/A-44821`.
@@ -449,20 +443,13 @@ real model, mock ERP with mock-erp/data.json.
   mock-erp/generated/erp-api.ts from contracts/erp-api.json (see ERP
   contract (Module 4.5)); no API call. CI runs it too and fails if the
   result differs from the commit.
-- `npx tsx 04_module/try-erp-client.ts` — the ERP stage with the HTTP client
-  against ERP_BASE_URL (start `npm run erp` first): three lookups with the
-  seed's addresses, problems for developers on stderr; no API call. With
-  `ERP_BASE_URL=http://127.0.0.1:4100/api` in front: a wrong base URL; with
-  the mock stopped: no connection.
 - `npm run process:golden-email -- <golden case id> <sender address>`,
   e.g. `-- E-06 einkauf@kessler-fluidtechnik.example`: one golden email
   through processEmail (see Pipeline (Module 4.7)) against ERP_BASE_URL
   (start `npm run erp` first), lookup day today in Germany. One API call,
-  about half a US cent.
-- `npx orval --config 04_module/minimal-http-server.orval.config.ts`, then
-  `npx tsx 04_module/check-greetings.ts` — the 4.5 orval practice: Zod from
-  the minimal server's OpenAPI document, used on typed-in bodies; no API
-  call, no server.
+  about half a US cent. Problems for developers go to stderr; with
+  `ERP_BASE_URL=http://127.0.0.1:4100/api` in front: a wrong base URL; with
+  the mock stopped: no connection.
 
 ## Eval comparison (Module 3.4)
 
@@ -690,9 +677,10 @@ eval-result.json`, 22 API calls, about 12.5 US cents), upload of
 
 ## Ways to use a tool (Module 4.1)
 
-One file per way in 04_module/. Parts 1–4 ask "Where is my order 44821?" with
-two tools, getOrderStatus and checkStockLevel (invented data). Every number
-below is from one run: what can happen, not how often.
+One file per way in 04_module/ (deleted in 4.9; at the tag `module-4`).
+Parts 1–4 ask "Where is my order 44821?" with two tools, getOrderStatus and
+checkStockLevel (invented data). Every number below is from one run: what can
+happen, not how often.
 
 | Way | Who picks the call | Who runs it | Result back to the model | File |
 |---|---|---|---|---|
@@ -1018,8 +1006,8 @@ A-10001 to A-10003). No API call, no server.
   ErpData → mockErpDataSchema and MockErpData. Commits and handovers
   before that date use the old names. Renamed on 17.11.2026: the Erp
   interface's getOrderStatus → findOrderByNumber (it returns the whole
-  order, not only its status; the 4.1 tools in 04_module/ keep the old
-  name, since they return a status only), and in src/erp-stage.ts
+  order, not only its status; the 4.1 tools in 04_module/, now deleted,
+  kept the old name, since they returned a status only), and in src/erp-stage.ts
   `sender` → `senderSearchResult` and `answer` → `orderSearchResult`
   (an ErpAnswer may hold no record), runErpStage's input `orderNumbers` →
   `extractedOrderNumbers` (the email's form, before R-15 adds "A-"), and
@@ -1113,7 +1101,7 @@ Felix's Mac.
   | not_json | the body is not JSON | `content type <type>` |
   | breaks_contract | a 200 or 404 that fails its schema | Zod's issues, `field: message`; for a 404 plus "is ERP_BASE_URL right?" |
   `describeErpProblem` turns one into a line for a log;
-  04_module/try-erp-client.ts prints it on stderr.
+  src/process-golden-email.ts prints it on stderr.
 - Why a function and not a field in `ErpAnswer` (4.5, Claude's call; in
   4.4 Felix had been told "the client returns the details"): in the
   answer, the details would have to travel through `runErpStage`, whose
@@ -1378,7 +1366,7 @@ The others wait for the larger golden set (Module 6 onward).
   layout once the Next.js approval queue exists: apps/web/ (Module 8),
   apps/erp-mock/ (today's mock-erp/), packages/pipeline/ (today's src/),
   contracts/ and evals/ stay at the top. Why not now: src/ is imported by
-  evals/, 04_module/ and later the web app, so in that layout it is a
+  evals/, tests/ and later the web app, so in that layout it is a
   package, not an app (moving it to apps/ now means moving it again in
   Module 8); with one package.json and one tsconfig, apps/ would only name
   folders, not keep them apart as that project's workspaces do; and today there

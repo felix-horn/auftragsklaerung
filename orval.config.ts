@@ -30,9 +30,8 @@ import { defineConfig } from "orval";
 //    component schema (zErrorResponse).
 // 3. Switch: a hey-api config with only the zod plugin per document,
 //    regenerate, update the imports that use orval's names, then
-//    `npm uninstall orval` and delete the orval configs (this one and
-//    04_module/minimal-http-server.orval.config.ts) and the files orval
-//    generated. `npx tsc --noEmit` and `npm test` must pass, and the
+//    `npm uninstall orval` and delete this orval config and the files
+//    orval generated. `npx tsc --noEmit` and `npm test` must pass, and the
 //    diff of the generated files is reviewed in the same commit.
 export default defineConfig({
   // The ERP team's document (Module 4.5). src/erp-contract.ts gives the
