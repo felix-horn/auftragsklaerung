@@ -140,15 +140,15 @@ followed, and the gate turned the build red.
 
 ## Status
 
-As of 28.11.2026. Built module by module along a self-designed curriculum.
+As of 02.12.2026. Built module by module along a self-designed curriculum.
 
 | Module | Content | Status |
 |---|---|---|
 | 1 | Raw `fetch` against the Anthropic and Gemini HTTP APIs, no SDK: the tool-call loop by hand, token accounting with EUR cost per request, the two providers' token fields compared | done, [first commit](https://github.com/felix-horn/auftragsklaerung/tree/1e3d49e9b46430655098593579184e0a4dbec240) |
 | 2 | Structured outputs and schema design | done, tag `module-2` |
 | 3 | Evals: `POLICY.md`, golden set, promptfoo, noise measurement, CI gate | done, tag `module-3` |
-| 4 | The ERP: ways to use a tool, mock ERP, contract, permission rules, the whole pipeline | in progress (step 4.8 of 4.9) |
-| 5 | Prompt experiments, each judged against the ten-run baseline | next |
+| 4 | The ERP: ways to use a tool, mock ERP, contract, permission rules, the whole pipeline | done, tag `module-4` |
+| 5 | Finer eval checks (deadline presence, one per intent), then prompt experiments, each judged against the ten-run baseline | next |
 | 6 | Retrieval over the company's terms of delivery, returns and warranty: pgvector, hybrid search, recall@k | planned |
 | 6b | German reply drafts; an LLM-as-judge rubric in CI | planned |
 | 7 | Webhook ingestion, idempotency, retries, dead letters, fallback model | planned |
