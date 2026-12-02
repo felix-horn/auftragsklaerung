@@ -1,14 +1,14 @@
 import { createServer, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterAll, beforeAll, expect, test, vi } from "vitest";
-import type { MockErpData } from "../mock-erp/data-schema.js";
-import { createMockErp } from "../mock-erp/server.js";
+import type { MockErpData } from "../../mock-erp/data-schema.js";
+import { createMockErp } from "../../mock-erp/server.js";
 import {
   createErpClient,
   describeErpProblem,
   type ErpProblem,
-} from "./erp-client.js";
-import { runErpStage } from "./erp-stage.js";
+} from "../../src/erp-client.js";
+import { runErpStage } from "../../src/erp-stage.js";
 
 // The ERP client over real HTTP on this machine: no network beyond it, no
 // API call. Part 1 runs against the mock ERP, part 2 against a server in

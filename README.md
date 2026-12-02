@@ -72,9 +72,9 @@ What the ERP lookup of A-44821 returns depends on who sent the email (mock ERP,
 Looked up on 2026-11-07 or later, the promise is overdue and the urgency after
 the lookup rises to medium (R-17).
 
-`src/pipeline-cases.test.ts` checks these three outcomes, and two more emails,
-in every `npm test`: the pipeline with the golden labels in place of the
-model's answer, against the mock ERP over HTTP.
+`tests/component/pipeline-cases.test.ts` checks these three outcomes, and two
+more emails, in every `npm test`: the pipeline with the golden labels in place
+of the model's answer, against the mock ERP over HTTP.
 
 ## Design decisions
 
@@ -160,7 +160,8 @@ As of 28.11.2026. Built module by module along a self-designed curriculum.
 
 | Path | Role |
 |---|---|
-| `src/` | the application: pipeline, extraction, urgency rules, ERP stage and client, config |
+| `src/` | the application: pipeline, extraction, urgency rules, ERP stage and client, config; each file's unit tests next to it |
+| `tests/` | tests that run several parts together: the ERP client against the mock ERP (`integration/`), the pipeline with the model and the ERP replaced (`component/`) |
 | `evals/` | promptfoo config, custom provider, assertions, golden set, gate, ten-run baseline |
 | `mock-erp/` | stand-in for the company's ERP: `node:http`, one JSON file of invented customers and orders, no business rules |
 | `contracts/` | the ERP's OpenAPI document, owned by the (imagined) ERP team |

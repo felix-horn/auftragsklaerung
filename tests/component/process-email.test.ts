@@ -1,9 +1,9 @@
 import { type LanguageModelUsage, NoOutputGeneratedError } from "ai";
 import { expect, test } from "vitest";
-import type { Customer, Order } from "./erp-contract.js";
-import type { Erp } from "./erp-stage.js";
-import { type ExtractEmail, processEmail } from "./process-email.js";
-import type { EmailExtraction } from "./schema.js";
+import type { Customer, Order } from "../../src/erp-contract.js";
+import type { Erp } from "../../src/erp-stage.js";
+import { type ExtractEmail, processEmail } from "../../src/process-email.js";
+import type { EmailExtraction } from "../../src/schema.js";
 
 // The whole pipeline with a fake model request and a fake ERP: no API
 // call, no server. These tests check the joining, which result goes where.

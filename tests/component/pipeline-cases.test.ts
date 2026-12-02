@@ -2,16 +2,16 @@ import { readFileSync } from "node:fs";
 import type { AddressInfo } from "node:net";
 import type { LanguageModelUsage } from "ai";
 import { afterAll, beforeAll, expect, test, vi } from "vitest";
-import { goldenCases } from "../evals/golden/cases.js";
-import { pipelineCases } from "../evals/golden/pipeline-cases.js";
-import { mockErpDataSchema } from "../mock-erp/data-schema.js";
-import { createMockErp } from "../mock-erp/server.js";
-import { createErpClient, type ErpProblem } from "./erp-client.js";
-import { normaliseOrderNumber } from "./erp-stage.js";
-import { type ProcessedEmail, processEmail } from "./process-email.js";
-import type { EmailExtraction } from "./schema.js";
+import { goldenCases } from "../../evals/golden/cases.js";
+import { mockErpDataSchema } from "../../mock-erp/data-schema.js";
+import { createMockErp } from "../../mock-erp/server.js";
+import { createErpClient, type ErpProblem } from "../../src/erp-client.js";
+import { normaliseOrderNumber } from "../../src/erp-stage.js";
+import { type ProcessedEmail, processEmail } from "../../src/process-email.js";
+import type { EmailExtraction } from "../../src/schema.js";
+import { pipelineCases } from "./pipeline-cases.js";
 
-// Each case of evals/golden/pipeline-cases.ts through the whole pipeline:
+// Each case of tests/component/pipeline-cases.ts through the whole pipeline:
 // processEmail, our HTTP client and the mock ERP with mock-erp/data.json,
 // with the golden email's labels in place of the model's answer. So a
 // failure here is never the model's: the code and the expected outcome read
@@ -22,7 +22,7 @@ import type { EmailExtraction } from "./schema.js";
 
 const data = mockErpDataSchema.parse(
   JSON.parse(
-    readFileSync(new URL("../mock-erp/data.json", import.meta.url), "utf8"),
+    readFileSync(new URL("../../mock-erp/data.json", import.meta.url), "utf8"),
   ),
 );
 const mockErp = createMockErp(data);
@@ -30,7 +30,7 @@ let baseUrl = "";
 
 beforeAll(async () => {
   // The mock ERP logs every request (mock-erp/server.ts); silenced here, as
-  // in src/erp-client.test.ts.
+  // in tests/integration/erp-client.test.ts.
   vi.spyOn(console, "log").mockImplementation(() => {});
   await new Promise<void>((resolve) =>
     mockErp.listen(0, "127.0.0.1", resolve),

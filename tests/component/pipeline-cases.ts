@@ -3,9 +3,9 @@ import type { Urgency } from "../../src/urgency.js";
 
 // Pipeline cases: a golden email, sent from a given address and looked up
 // on a fixed day, and what the pipeline must return for it under POLICY.md
-// R-14 to R-17. src/pipeline-cases.test.ts runs each case through
-// processEmail against the mock ERP with mock-erp/data.json, with the
-// email's golden labels in place of the model's answer: no API call.
+// R-14 to R-17. tests/component/pipeline-cases.test.ts runs each case
+// through processEmail against the mock ERP with mock-erp/data.json, with
+// the email's golden labels in place of the model's answer: no API call.
 //
 // The expected outcomes are labels too: decided by Felix from POLICY.md and
 // the seed, never by running the code (CLAUDE.md, ERP stage, Test data).

@@ -192,18 +192,25 @@ fake fetch (no API), or in a real run of a 04_module/ script.
   Zuordnung). After renaming an enum value, update LABELLING.md by hand.
   evals/golden/cases.ts needs no reminder: it imports the enums and fails to
   load on a stale value.
-- Tests: `<name>.test.ts` next to the file under test, explicit
-  `import { expect, test } from "vitest"`, no vitest config file. Unit tests never
-  call the API. Golden values are imported from evals/golden/cases.ts, never copied
-  into a test file; hand-written test values are invented. Check every change with
-  `npm test` and `npx tsc --noEmit`.
+- Tests: explicit `import { expect, test } from "vitest"`, no vitest config
+  file. Where a test lives depends on how much of the system it runs (4.9,
+  Felix's idea): a unit test is `<name>.test.ts` next to the file under test;
+  an integration test (our ERP client against the mock ERP over HTTP) lives in
+  tests/integration/; a component test (the pipeline, with the model and the
+  ERP replaced) in tests/component/; the end-to-end test comes with Module 8 in
+  tests/e2e/. The vitest files in evals/ and mock-erp/ stay next to their
+  files: they test the eval's own code and the other team's system. No test
+  calls the API. Golden values are imported from evals/golden/cases.ts, never
+  copied into a test file; hand-written test values are invented. Check every
+  change with `npm test` and `npx tsc --noEmit`.
 - Top-level folders are sorted by role, not by topic (4.5): src/ is our
-  application, the code that runs when an email is processed (pipeline,
-  entry points such as extract-golden-set.ts, config.ts, src/generated/); evals/ measures it;
-  mock-erp/ stands in for another team's system; contracts/ holds documents
-  received from other teams; docs/ our specifications and records;
-  04_module/ teaching scripts. A file that belongs to two topics (R-17 reads
-  extraction and ERP data) still has one role.
+  application, the code that runs when an email is processed (pipeline, entry
+  points such as extract-golden-set.ts, config.ts, src/generated/); evals/
+  measures it; mock-erp/ stands in for another team's system; contracts/ holds
+  documents received from other teams; docs/ our specifications and records;
+  tests/ the tests that run several parts together (4.9); 04_module/ teaching
+  scripts. A file that belongs to two topics (R-17 reads extraction and ERP
+  data) still has one role.
 - Pipeline code lives directly in src/ (process-email.ts, urgency.ts,
   prefix-assignment.ts, erp-stage.ts, erp-client.ts, calendar-date.ts).
   The golden set and the code that compares
@@ -224,7 +231,7 @@ fake fetch (no API), or in a real run of a 04_module/ script.
   generated copy (mock-erp/generated/), so the document is the only link
   between the two sides (taken from Felix's earlier work project, 4.5). Pipeline
   code in src/ never imports mock-erp/; tests may start it as the stand-in
-  ERP (src/erp-client.test.ts, 4.5).
+  ERP (tests/integration/erp-client.test.ts, 4.5).
 - Everything promptfoo loads lives in evals/ (config, providers/, assertions/,
   golden-tests.ts, which loads golden/); nothing in src/ imports promptfoo. evals/report.ts,
   evals/gate.ts, evals/gate-cli.ts and evals/baseline/ live there too but are not
@@ -755,12 +762,12 @@ built from 4.3 on.
   code picks the next step from a table).
 - Test data. The sender address is email metadata, never extracted, and not
   part of a golden case. Pipeline cases have a file of their own,
-  evals/golden/pipeline-cases.ts (4.8): golden email ID + invented sender +
-  lookup day + expected outcome under R-14 to R-17. One text serves several
-  cases (E-06 from the order's owner, from another customer's contact, from
-  an unknown address). An order number without prefix that the customer
-  calls an order (R-09 Stufe 2): E-08 since 4.8 („Bestellung 52880“, Golden
-  set).
+  tests/component/pipeline-cases.ts (4.8; in evals/golden/ until 4.9): golden
+  email ID + invented sender + lookup day + expected outcome under R-14 to
+  R-17. One text serves several cases (E-06 from the order's owner, from
+  another customer's contact, from an unknown address). An order number without
+  prefix that the customer calls an order (R-09 Stufe 2): E-08 since 4.8
+  („Bestellung 52880“, Golden set).
 - The expected outcomes are labels, decided by Felix from POLICY.md and the
   seed, never by running the code. Why Felix and not Claude, who wrote the
   code and its unit tests and knew the outcomes (Felix's question, 4.8): an
@@ -773,34 +780,35 @@ built from 4.3 on.
   and refused it; R-15 says nothing is looked up, R-14's example didn't
   say so: clarified in POLICY.md v1.10. Claude says why when it asks for
   labels it could fill in itself.
-- Pipeline test (4.8), src/pipeline-cases.test.ts: each pipeline case runs
-  through processEmail with the golden email's labels in place of the
+- Pipeline test (4.8), tests/component/pipeline-cases.test.ts: each pipeline
+  case runs through processEmail with the golden email's labels in place of the
   model's answer, the HTTP client and the mock ERP with mock-erp/data.json
-  (started on a free port, as in src/erp-client.test.ts). No API call. It
-  compares the sender's customer, each order number as looked up with its
-  outcome kind, and the urgency after the lookup; any problem the client
+  (started on a free port, as in tests/integration/erp-client.test.ts). No API
+  call. It compares the sender's customer, each order number as looked up with
+  its outcome kind, and the urgency after the lookup; any problem the client
   reports fails the case. A failure is never the model's: the code and the
   expected outcome read POLICY.md differently, or the seed lacks a record.
-  Cases: E-06 ×3 (the done-when and R-14), E-08 (R-15 adds "A-" to
-  „52880“), E-16 (R-17, cancellation before shipping). Not cases: E-07 and
-  E-21 (their labels hold no order number; the model's wrong numbers are the
-  extraction eval's), the promised day itself (src/urgency.test.ts), an
-  unreachable ERP (src/erp-client.test.ts, src/erp-stage.test.ts).
+  Cases: E-06 ×3 (the done-when and R-14), E-08 (R-15 adds "A-" to „52880“),
+  E-16 (R-17, cancellation before shipping). Not cases: E-07 and E-21 (their
+  labels hold no order number; the model's wrong numbers are the extraction
+  eval's), the promised day itself (src/urgency.test.ts), an unreachable ERP
+  (tests/integration/erp-client.test.ts, src/erp-stage.test.ts).
 - Why it isn't called an end-to-end test (4.8, Felix's question; sources:
   martinfowler.com/testing, Clemson's "Testing Strategies in a Microservice
-  Architecture", Richardson's "Microservices Patterns" ch. 10): an
-  end-to-end (broad-stack) test runs most of the system, entered where its
-  user enters, through the UI (Selenium, Playwright) or the API. This one
-  starts at processEmail and replaces the model with the labels and the ERP
-  with the mock: a component test in Clemson's and Richardson's layers (one
-  service, its dependencies stubbed). The integration test in their sense
-  is the client against the mock (src/erp-client.test.ts). Named after what
-  it runs, not its layer: to a frontend reader "component test" means a UI
-  component, and Module 8 adds a UI. An end-to-end test needs a place where
-  an email arrives and a surface where the clerk sees the result; neither
-  exists before Module 8's approval queue. Closest today:
-  `npm run process:golden-email` (4.7), the real model and the mock ERP as
-  its own process, from the command line; it checks nothing.
+  Architecture", Richardson's "Microservices Patterns" ch. 10): an end-to-end
+  (broad-stack) test runs most of the system, entered where its user enters,
+  through the UI (Selenium, Playwright) or the API. This one starts at
+  processEmail and replaces the model with the labels and the ERP with the
+  mock: a component test in Clemson's and Richardson's layers (one service, its
+  dependencies stubbed). The integration test in their sense is the client
+  against the mock (tests/integration/erp-client.test.ts). Named after what it
+  runs, not its layer: to a frontend reader "component test" means a UI
+  component, and Module 8 adds a UI. Its folder, tests/component/, names the
+  layer (4.9). An end-to-end test needs a place where an email arrives and a
+  surface where the clerk sees the result; neither exists before Module 8's
+  approval queue. Closest today: `npm run process:golden-email` (4.7), the real
+  model and the mock ERP as its own process, from the command line; it checks
+  nothing.
 - Why a test and not the planned end-to-end eval (4.8, Felix's objection,
   checked in the code): after the extraction only code runs, and the
   extraction eval grades every field the ERP stage reads (orderNumbers,
@@ -879,7 +887,7 @@ Stands in for the company's ERP. Built in 4.3; our ERP client calls it from
   promises lie after the cases' lookup day, 2026-11-19, so only the
   cancellation can raise the urgency (R-17).
 - What the seed covers: the client (4.5), the entry point (4.7) and the
-  pipeline cases (evals/golden/pipeline-cases.ts, 4.8). The R-14 to R-17
+  pipeline cases (tests/component/pipeline-cases.ts, 4.8). The R-14 to R-17
   situations are tested with in-memory fakes in vitest (4.4, 4.6).
 - Mock data and the golden set: a record must not change when a golden
   label changes. Order numbers from an email's text are allowed (the company's
@@ -1030,8 +1038,8 @@ When the ERP team sends a new version of the document:
 5. `npm test`. A failing mock-erp/server.test.ts means the mock no longer
    answers as the document says: fix mock-erp/server.ts. A failing
    mock-erp/data.test.ts means the seed has to follow: fix
-   mock-erp/data.json. A failing src/erp-client.test.ts means the client's
-   reading of the answers changed.
+   mock-erp/data.json. A failing tests/integration/erp-client.test.ts means
+   the client's reading of the answers changed.
 6. Commit the document, both generated files and every fix together, so
    one commit is one contract version. CI then runs the generation check.
 
@@ -1087,15 +1095,14 @@ Felix's Mac.
 - The address goes through `URLSearchParams` ("email" is the ERP's name
   for the parameter): unencoded, "+" arrives as a space and the customer
   is not found.
-- Tests: src/erp-client.test.ts, 16. Six documented answers against the
-  mock ERP started on a free port (port 0), each also asserting that no
-  problem was reported. Ten failures: a closed port; eight against a server
-  in the test file that misbehaves on purpose (never in the mock, which
-  answers only as the document says), the last of them through
-  runErpStage, whose outcome carries no details; a wrong base URL against
-  the mock with the exact log lines. A server with requests that never get
-  an answer needs `closeAllConnections()` before `close()`, or close waits
-  for them.
+- Tests: tests/integration/erp-client.test.ts, 16. Six documented answers
+  against the mock ERP started on a free port (port 0), each also asserting
+  that no problem was reported. Ten failures: a closed port; eight against a
+  server in the test file that misbehaves on purpose (never in the mock, which
+  answers only as the document says), the last of them through runErpStage,
+  whose outcome carries no details; a wrong base URL against the mock with the
+  exact log lines. A server with requests that never get an answer needs
+  `closeAllConnections()` before `close()`, or close waits for them.
 - Config (src/config.ts, 5 tests): `parseConfig(env)` returns `valid` with
   the config or `invalid` with Zod's problems as text; `loadConfig()`
   prints them and exits with code 1. ERP_BASE_URL must be an http(s) URL
@@ -1157,10 +1164,11 @@ call, no server.
 
 ## Pipeline (Module 4.7)
 
-src/process-email.ts, tested in src/process-email.test.ts (5 tests, a fake
-model request and a fake ERP; invented records as in src/erp-stage.test.ts).
-No API call, no server. The tests check the joining, which result goes
-where; the rules are tested next to their functions.
+src/process-email.ts, tested in tests/component/process-email.test.ts (5
+tests, a fake model request and a fake ERP; invented records as in
+src/erp-stage.test.ts). No API call, no server. The tests check the
+joining, which result goes where; the rules are tested next to their
+functions.
 
 - `processEmail({ emailText, senderEmailAddress, lookupDate },
   { extractEmail, erp })` returns a `ProcessedEmail`: `extraction`,
@@ -1277,13 +1285,13 @@ The others wait for the larger golden set (Module 6 onward).
   line holds the sender address (Module 9).
 - A folder src/erp/ for the ERP's pipeline files (Claude's proposal in 4.5,
   recorded at Felix's request). Today three files with the erp- prefix
-  (erp-client.ts, erp-contract.ts, erp-stage.ts, plus two tests) sit next to
-  each other in src/. Module 6b adds lookups for reply drafts (customer
+  (erp-client.ts, erp-contract.ts, erp-stage.ts, plus erp-stage.test.ts) sit
+  next to each other in src/. Module 6b adds lookups for reply drafts (customer
   history, invoices, documents); at about eight files the subfolder pays for
   itself. mock-erp/ and contracts/ stay where they are (folders by role).
   Rejected in 4.5: a top-level erp/ with the mock nested inside (Felix's
-  proposal), because it splits our application over two folders and mixes
-  it with the stand-in.
+  proposal), because it splits our application over two folders and mixes it
+  with the stand-in.
 - apps/ and packages/ at the top, as in the monorepo of Felix's earlier
   work project (Felix's proposal in 4.5; deferred to Module 8 on Claude's
   recommendation). Target
@@ -1481,4 +1489,5 @@ The others wait for the larger golden set (Module 6 onward).
   vs null only, so an invented detail inside a stated action passes. R-14 to
   R-17 decide the ERP stage, which no golden-set check reaches; they are
   tested in src/erp-stage.test.ts, src/urgency.test.ts,
-  src/process-email.test.ts and src/pipeline-cases.test.ts (ERP stage).
+  tests/component/process-email.test.ts and
+  tests/component/pipeline-cases.test.ts (ERP stage).
