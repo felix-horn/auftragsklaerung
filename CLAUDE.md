@@ -431,7 +431,7 @@ real model, mock ERP with mock-erp/data.json.
   against every export in evals/baseline/. No API call. Exit code 0 green, 1 red,
   2 no verdict.
 - Every model answer of an export, indented (no API call):
-  `node -e 'const data=require(process.argv[1]); for (const result of data.results.results.sort((first,second)=>first.testIdx-second.testIdx)) console.log(result.testCase.description, JSON.stringify(result.response?.output, null, 2))' <export.json>`
+  `node -e 'const data=JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8")); for (const result of data.results.results.sort((first,second)=>first.testIdx-second.testIdx)) console.log(result.testCase.description, JSON.stringify(result.response?.output, null, 2))' <export.json>`
 - `npx promptfoo view` — browser view of past runs: accuracy per field above the
   results, Display → Failures, details per case (Evaluation and Metadata tabs)
 - `PROMPTFOO_DISABLE_TELEMETRY=1 npx promptfoo export eval <eval id> -o <file>` —
