@@ -162,8 +162,9 @@ fake fetch (no API), or in a real run of a 04_module/ script.
   signature included; the SDK does this. Real run.
 - AI SDK 7 renames: `instructions` replaces `system` (deprecated, still
   works); `isStepCount` replaces `stepCountIs` (kept as an alias). Source.
-  src/extract.ts still passes `system`; renaming it is its own commit, with the
-  request-body dump (Conventions).
+  src/extract.ts passes `instructions` since 4.9 (the option of the same name
+  too); the request body didn't change: the wire field stays `system`, as the
+  dumped body shows (docs/request-body-reference.json).
 
 ## Conventions
 

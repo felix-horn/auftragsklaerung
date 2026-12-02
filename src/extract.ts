@@ -30,7 +30,7 @@ const anthropic = createAnthropic({
 });
 
 export type ExtractOptions = {
-  system?: string;
+  instructions?: string;
   model?: string;
   maxRetries?: number;
 };
@@ -46,7 +46,7 @@ export async function extractEmail(
   options: ExtractOptions = {},
 ) {
   const {
-    system = DEFAULT_SYSTEM,
+    instructions = DEFAULT_SYSTEM,
     model = "claude-sonnet-5",
     maxRetries = 2,
   } = options;
@@ -54,7 +54,7 @@ export async function extractEmail(
     model: anthropic(model),
     output: Output.object({ schema: emailExtractionSchema }),
     messages: [{ role: "user", content: `Email:\n${emailText}` }],
-    system,
+    instructions,
     maxOutputTokens: 2000,
     maxRetries,
   });
