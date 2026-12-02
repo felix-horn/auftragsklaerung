@@ -37,10 +37,16 @@ function evalExport(
         return {
           assertion: { metric: check },
           pass: hasPassed,
-          reason: hasPassed ? "got [], expected []" : 'got ["other"], expected []',
+          reason: hasPassed
+            ? "got [], expected []"
+            : 'got ["other"], expected []',
         };
       });
-      const failureReason = componentResults.every((component) => component.pass) ? 0 : 1;
+      const failureReason = componentResults.every(
+        (component) => component.pass,
+      )
+        ? 0
+        : 1;
       return {
         testIdx,
         failureReason,

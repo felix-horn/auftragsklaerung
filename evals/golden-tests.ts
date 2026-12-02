@@ -11,11 +11,9 @@ import { goldenCases } from "./golden/cases.js";
 // but ExtractEmailProvider reads only the prompt,
 // so no label ever reaches the model.
 export default function goldenTests(): TestCase[] {
-  return goldenCases.map(
-    (goldenCase): TestCase => ({
-      description: goldenCase.id,
-      vars: { email: goldenCase.email },
-      metadata: { labels: goldenCase.labels },
-    }),
-  );
+  return goldenCases.map((goldenCase): TestCase => ({
+    description: goldenCase.id,
+    vars: { email: goldenCase.email },
+    metadata: { labels: goldenCase.labels },
+  }));
 }

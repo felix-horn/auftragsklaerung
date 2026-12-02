@@ -110,7 +110,10 @@ test("R-16: an order of the sender's customer: status, promised date and shippin
     }),
   ).toEqual({ kind: "order", order: ownOrderInProgress });
   expect(
-    revealOrderOnlyToOwner("K-20001", { kind: "found", erpRecord: ownOrderShipped }),
+    revealOrderOnlyToOwner("K-20001", {
+      kind: "found",
+      erpRecord: ownOrderShipped,
+    }),
   ).toEqual({ kind: "order", order: ownOrderShipped });
 });
 
@@ -124,7 +127,9 @@ test("R-16: another customer's order is refused, with nothing about the order", 
 });
 
 test("R-16: a missing order is refused", () => {
-  expect(revealOrderOnlyToOwner("K-20001", { kind: "not_found" })).toEqual({ kind: "refused" });
+  expect(revealOrderOnlyToOwner("K-20001", { kind: "not_found" })).toEqual({
+    kind: "refused",
+  });
 });
 
 test("R-16: another customer's order and a missing order give the same outcome", () => {
@@ -143,8 +148,13 @@ test("R-16: an unreachable ERP is not a refusal", () => {
 });
 
 test("R-16: the same order is refused for one customer and shown to its owner", () => {
-  const orderSearchResult = { kind: "found", erpRecord: otherCustomersOrder } as const;
-  expect(revealOrderOnlyToOwner("K-20001", orderSearchResult)).toEqual({ kind: "refused" });
+  const orderSearchResult = {
+    kind: "found",
+    erpRecord: otherCustomersOrder,
+  } as const;
+  expect(revealOrderOnlyToOwner("K-20001", orderSearchResult)).toEqual({
+    kind: "refused",
+  });
   expect(revealOrderOnlyToOwner("K-20002", orderSearchResult)).toEqual({
     kind: "order",
     order: otherCustomersOrder,
@@ -164,14 +174,19 @@ const customers: Customer[] = [
   },
   { customerNumber: "K-20002", contactEmails: ["bestellung@beta.example"] },
 ];
-const orders: Order[] = [ownOrderInProgress, ownOrderShipped, otherCustomersOrder];
+const orders: Order[] = [
+  ownOrderInProgress,
+  ownOrderShipped,
+  otherCustomersOrder,
+];
 
 function fakeErp(unreachable: string[] = []) {
   const calls: string[] = [];
   const erp: Erp = {
     findCustomerByEmailAddress: async (senderEmailAddress) => {
       calls.push(`customer ${senderEmailAddress}`);
-      if (unreachable.includes(senderEmailAddress)) return { kind: "unreachable" };
+      if (unreachable.includes(senderEmailAddress))
+        return { kind: "unreachable" };
       const matchingCustomer = customers.find((customer) =>
         customer.contactEmails.includes(senderEmailAddress),
       );
@@ -196,7 +211,10 @@ function fakeErp(unreachable: string[] = []) {
 test("stage: own order from a registered address", async () => {
   const { erp, calls } = fakeErp();
   const result = await runErpStage(
-    { senderEmailAddress: "m.weber@alpha.example", extractedOrderNumbers: ["A-10001"] },
+    {
+      senderEmailAddress: "m.weber@alpha.example",
+      extractedOrderNumbers: ["A-10001"],
+    },
     erp,
   );
   expect(result).toEqual({
@@ -242,7 +260,10 @@ test("stage R-14: another contact address of the same customer assigns the same 
 test("stage R-14, R-15: an unknown sender gets nothing looked up, even for an existing order", async () => {
   const { erp, calls } = fakeErp();
   const result = await runErpStage(
-    { senderEmailAddress: "m.weber@freemail.example", extractedOrderNumbers: ["A-10001"] },
+    {
+      senderEmailAddress: "m.weber@freemail.example",
+      extractedOrderNumbers: ["A-10001"],
+    },
     erp,
   );
   expect(result).toEqual({ kind: "unknown_sender" });
@@ -252,7 +273,10 @@ test("stage R-14, R-15: an unknown sender gets nothing looked up, even for an ex
 test("stage R-14: an unreachable ERP at the sender lookup is not an unknown sender", async () => {
   const { erp, calls } = fakeErp(["m.weber@alpha.example"]);
   const result = await runErpStage(
-    { senderEmailAddress: "m.weber@alpha.example", extractedOrderNumbers: ["A-10001"] },
+    {
+      senderEmailAddress: "m.weber@alpha.example",
+      extractedOrderNumbers: ["A-10001"],
+    },
     erp,
   );
   expect(result).toEqual({ kind: "unreachable" });

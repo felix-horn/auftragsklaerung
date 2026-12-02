@@ -77,7 +77,9 @@ export type Verdict =
 // so that the repeats of one email follow each other, as in report.ts.
 function byEmail(results: Result[]): Map<string, Result[]> {
   const emails = new Map<string, Result[]>();
-  const sorted = [...results].sort((first, second) => first.testIdx - second.testIdx);
+  const sorted = [...results].sort(
+    (first, second) => first.testIdx - second.testIdx,
+  );
   for (const result of sorted) {
     const id = result.testCase.description;
     emails.set(id, [...(emails.get(id) ?? []), result]);

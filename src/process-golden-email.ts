@@ -44,9 +44,7 @@ if (
   // Exit code 1: npm and the shell see the run as failed.
   process.exit(1);
 }
-const goldenCase = goldenCases.find(
-  ({ id }) => id === goldenCaseId,
-);
+const goldenCase = goldenCases.find(({ id }) => id === goldenCaseId);
 if (goldenCase === undefined) {
   const knownIds = goldenCases.map((knownCase) => knownCase.id).join(", ");
   console.error(`No golden case ${goldenCaseId}. Known: ${knownIds}`);
@@ -76,7 +74,9 @@ const {
   { extractEmail, erp },
 );
 
-console.log(`${goldenCase.id} from ${senderEmailAddress}, lookup day ${lookupDate}`);
+console.log(
+  `${goldenCase.id} from ${senderEmailAddress}, lookup day ${lookupDate}`,
+);
 console.log(`ERP at ${config.erpBaseUrl}`);
 console.log("");
 // In the order of the pipeline's four stages: the extraction stage, urgency

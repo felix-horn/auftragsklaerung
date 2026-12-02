@@ -32,9 +32,7 @@ beforeAll(async () => {
   // The mock ERP logs every request (mock-erp/server.ts); silenced here, as
   // in tests/integration/erp-client.test.ts.
   vi.spyOn(console, "log").mockImplementation(() => {});
-  await new Promise<void>((resolve) =>
-    mockErp.listen(0, "127.0.0.1", resolve),
-  );
+  await new Promise<void>((resolve) => mockErp.listen(0, "127.0.0.1", resolve));
   const { port } = mockErp.address() as AddressInfo;
   baseUrl = `http://127.0.0.1:${port}`;
 });

@@ -4,11 +4,18 @@ import { hasSameItems, intentTypes } from "./compare.js";
 // All values below are invented. None is copied from the golden set.
 
 test("same items, same order: equal", () => {
-  expect(hasSameItems(["A-10001", "A-10002"], ["A-10001", "A-10002"])).toBe(true);
+  expect(hasSameItems(["A-10001", "A-10002"], ["A-10001", "A-10002"])).toBe(
+    true,
+  );
 });
 
 test("same items, different order: equal", () => {
-  expect(hasSameItems(["purchase_inquiry", "complaint"], ["complaint", "purchase_inquiry"])).toBe(true);
+  expect(
+    hasSameItems(
+      ["purchase_inquiry", "complaint"],
+      ["complaint", "purchase_inquiry"],
+    ),
+  ).toBe(true);
 });
 
 test("both empty: equal", () => {
@@ -32,7 +39,12 @@ test("duplicate in the output: not equal", () => {
 });
 
 test("same length, same distinct items, different duplicates: not equal", () => {
-  expect(hasSameItems(["complaint", "complaint", "other"], ["complaint", "other", "other"])).toBe(false);
+  expect(
+    hasSameItems(
+      ["complaint", "complaint", "other"],
+      ["complaint", "other", "other"],
+    ),
+  ).toBe(false);
 });
 
 test("identifiers are compared exactly: a lowercase prefix is a different number", () => {

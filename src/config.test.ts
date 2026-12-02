@@ -37,7 +37,13 @@ test("a missing ERP_BASE_URL is named as not set", () => {
 
 test("an empty value, a missing scheme or another scheme is not a URL we can use", () => {
   // "ERP_BASE_URL=" in .env gives an empty string, not a missing variable.
-  for (const value of ["", "127.0.0.1:4100", "localhost:4100", "ftp://erp.example", "http://"]) {
+  for (const value of [
+    "",
+    "127.0.0.1:4100",
+    "localhost:4100",
+    "ftp://erp.example",
+    "http://",
+  ]) {
     expect(parseConfig({ ERP_BASE_URL: value })).toEqual({
       kind: "invalid",
       problems:

@@ -140,7 +140,8 @@ const rawCases: GoldenCaseInput[] = [
       urgency: "low",
     },
     notes: {
-      orderNumbers: "POLICY.md > R-08: Aufträge, die der Kunde als erledigt beschreibt [...] werden nicht festgehalten."
+      orderNumbers:
+        "POLICY.md > R-08: Aufträge, die der Kunde als erledigt beschreibt [...] werden nicht festgehalten.",
     },
   },
   {
@@ -168,7 +169,8 @@ const rawCases: GoldenCaseInput[] = [
     textChanges: [
       {
         date: "2026-11-25",
-        change: "„Bestellung A-52880“ → „Bestellung 52880“, for an order number without prefix (R-09, Stufe 2); Module 4.8",
+        change:
+          "„Bestellung A-52880“ → „Bestellung 52880“, for an order number without prefix (R-09, Stufe 2); Module 4.8",
       },
     ],
     exercises: [
@@ -191,8 +193,10 @@ const rawCases: GoldenCaseInput[] = [
       urgency: "medium",
     },
     notes: {
-      requestedAction: "LABELLING.md, requestedAction: eine ausdrücklich erbetene Bestätigung ist eine eigene Maßnahme",
-      escalationSignals: "LABELLING.md, escalationSignals: eine Frist ist kein Eskalationsmerkmal, sie steht in deadlineStated (R-12)",
+      requestedAction:
+        "LABELLING.md, requestedAction: eine ausdrücklich erbetene Bestätigung ist eine eigene Maßnahme",
+      escalationSignals:
+        "LABELLING.md, escalationSignals: eine Frist ist kein Eskalationsmerkmal, sie steht in deadlineStated (R-12)",
     },
   },
   {

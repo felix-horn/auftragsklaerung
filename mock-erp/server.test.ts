@@ -53,9 +53,7 @@ beforeAll(async () => {
   vi.spyOn(console, "log").mockImplementation(() => {});
   // Port 0: the system picks a free port, so the test never collides with
   // a mock ERP started by `npm run erp` on 4100.
-  await new Promise<void>((resolve) =>
-    server.listen(0, "127.0.0.1", resolve),
-  );
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   const { port } = server.address() as AddressInfo;
   baseUrl = `http://127.0.0.1:${port}`;
 });
@@ -95,7 +93,11 @@ test("GET /customers with an unknown address: 404, the documented text", async (
 });
 
 test("GET /customers without email: 400, an ErrorResponse", async () => {
-  await expectDocumentedAnswer("/customers", 400, FindCustomerByEmail400Response);
+  await expectDocumentedAnswer(
+    "/customers",
+    400,
+    FindCustomerByEmail400Response,
+  );
 });
 
 test("GET /orders/{orderNumber}, an order in progress and a delivered one: 200, an Order", async () => {

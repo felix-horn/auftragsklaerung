@@ -32,8 +32,7 @@ const environmentSchema = z.object({
 });
 
 export type ConfigResult =
-  | { kind: "valid"; config: Config }
-  | { kind: "invalid"; problems: string };
+  { kind: "valid"; config: Config } | { kind: "invalid"; problems: string };
 
 /**
  * Checks the environment variables our code needs and turns them into a

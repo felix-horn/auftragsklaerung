@@ -12,7 +12,7 @@ import {
 // Every labelled golden case: the labelled signals and deadline must give the
 // labelled urgency. Labels are read from cases.ts, never copied into this file.
 for (const goldenCase of goldenCases) {
-  const {labels} = goldenCase;
+  const { labels } = goldenCase;
   if (labels === null) continue; // not yet labelled: nothing to compare
 
   test(`${goldenCase.id}: urgency from labelled signals and deadline`, () => {

@@ -79,7 +79,7 @@ const misbehaviour: Record<string, (response: ServerResponse) => void> = {
       shippedOn: null,
     }),
   // Accepts the request and never answers.
-  "/orders/A-50004": () => { },
+  "/orders/A-50004": () => {},
   // Sends the status and half a body, then nothing.
   "/orders/A-50005": (response) => {
     response.writeHead(200, { "content-type": "application/json" });
@@ -87,11 +87,7 @@ const misbehaviour: Record<string, (response: ServerResponse) => void> = {
   },
 };
 
-function sendJson(
-  response: ServerResponse,
-  status: number,
-  body: unknown,
-) {
+function sendJson(response: ServerResponse, status: number, body: unknown) {
   response.statusCode = status;
   response.setHeader("content-type", "application/json");
   response.end(JSON.stringify(body));
@@ -107,7 +103,7 @@ let closedPortUrl = "";
 
 beforeAll(async () => {
   // The mock prints one line per request; keep the test output free of it.
-  vi.spyOn(console, "log").mockImplementation(() => { });
+  vi.spyOn(console, "log").mockImplementation(() => {});
   mockUrl = await listenOnFreePort(mockErp);
   misbehavingUrl = await listenOnFreePort(misbehavingErp);
   // A port that was free a moment ago and has nothing listening now.
@@ -131,10 +127,7 @@ async function listenOnFreePort(server: Server): Promise<string> {
 }
 
 // A client whose reported problems the test can read.
-function createClientWithProblems(
-  baseUrl: string,
-  timeoutMilliseconds = 200,
-) {
+function createClientWithProblems(baseUrl: string, timeoutMilliseconds = 200) {
   const problems: ErpProblem[] = [];
   const erp = createErpClient({
     baseUrl,
@@ -149,12 +142,12 @@ function createClientWithProblems(
 
 test("a registered address: found, with the customer", async () => {
   const { erp, problems } = createClientWithProblems(mockUrl);
-  expect(
-    await erp.findCustomerByEmailAddress("einkauf@alpha.example"),
-  ).toEqual({
-    kind: "found",
-    erpRecord: data.customers[0],
-  });
+  expect(await erp.findCustomerByEmailAddress("einkauf@alpha.example")).toEqual(
+    {
+      kind: "found",
+      erpRecord: data.customers[0],
+    },
+  );
   expect(problems).toEqual([]);
 });
 
@@ -171,9 +164,7 @@ test("an address with a + is sent encoded and found", async () => {
 
 test("an address no customer has: not_found", async () => {
   const { erp, problems } = createClientWithProblems(mockUrl);
-  expect(
-    await erp.findCustomerByEmailAddress("nobody@alpha.example"),
-  ).toEqual({
+  expect(await erp.findCustomerByEmailAddress("nobody@alpha.example")).toEqual({
     kind: "not_found",
   });
   expect(problems).toEqual([]);
@@ -229,7 +220,9 @@ test("runErpStage with the client: own order, another customer's, a missing one,
 
 test("nothing listening: unreachable, no_connection", async () => {
   const { erp, problems } = createClientWithProblems(closedPortUrl);
-  expect(await erp.findOrderByNumber("A-10001")).toEqual({ kind: "unreachable" });
+  expect(await erp.findOrderByNumber("A-10001")).toEqual({
+    kind: "unreachable",
+  });
   expect(problems).toEqual([
     {
       kind: "no_connection",
@@ -242,7 +235,9 @@ test("nothing listening: unreachable, no_connection", async () => {
 
 test("no answer within the timeout: unreachable, timeout", async () => {
   const { erp, problems } = createClientWithProblems(misbehavingUrl, 100);
-  expect(await erp.findOrderByNumber("A-50004")).toEqual({ kind: "unreachable" });
+  expect(await erp.findOrderByNumber("A-50004")).toEqual({
+    kind: "unreachable",
+  });
   expect(problems).toEqual([
     {
       kind: "timeout",
@@ -255,13 +250,17 @@ test("no answer within the timeout: unreachable, timeout", async () => {
 
 test("the body stops halfway: unreachable, timeout, with the status that came", async () => {
   const { erp, problems } = createClientWithProblems(misbehavingUrl, 100);
-  expect(await erp.findOrderByNumber("A-50005")).toEqual({ kind: "unreachable" });
+  expect(await erp.findOrderByNumber("A-50005")).toEqual({
+    kind: "unreachable",
+  });
   expect(problems).toMatchObject([{ kind: "timeout", status: 200 }]);
 });
 
 test("a status the document doesn't list: unreachable, unexpected_status", async () => {
   const { erp, problems } = createClientWithProblems(misbehavingUrl);
-  expect(await erp.findOrderByNumber("A-50000")).toEqual({ kind: "unreachable" });
+  expect(await erp.findOrderByNumber("A-50000")).toEqual({
+    kind: "unreachable",
+  });
   expect(problems).toEqual([
     {
       kind: "unexpected_status",
@@ -274,7 +273,9 @@ test("a status the document doesn't list: unreachable, unexpected_status", async
 
 test("a body that isn't JSON: unreachable, not_json, without quoting the body", async () => {
   const { erp, problems } = createClientWithProblems(misbehavingUrl);
-  expect(await erp.findOrderByNumber("A-50001")).toEqual({ kind: "unreachable" });
+  expect(await erp.findOrderByNumber("A-50001")).toEqual({
+    kind: "unreachable",
+  });
   expect(problems).toEqual([
     {
       kind: "not_json",
@@ -287,7 +288,9 @@ test("a body that isn't JSON: unreachable, not_json, without quoting the body", 
 
 test("an order without status: unreachable, breaks_contract, naming the field", async () => {
   const { erp, problems } = createClientWithProblems(misbehavingUrl);
-  expect(await erp.findOrderByNumber("A-50002")).toEqual({ kind: "unreachable" });
+  expect(await erp.findOrderByNumber("A-50002")).toEqual({
+    kind: "unreachable",
+  });
   expect(problems).toEqual([
     {
       kind: "breaks_contract",
@@ -301,7 +304,9 @@ test("an order without status: unreachable, breaks_contract, naming the field", 
 
 test("a date in the wrong format: breaks_contract, without the value the ERP sent", async () => {
   const { erp, problems } = createClientWithProblems(misbehavingUrl);
-  expect(await erp.findOrderByNumber("A-50003")).toEqual({ kind: "unreachable" });
+  expect(await erp.findOrderByNumber("A-50003")).toEqual({
+    kind: "unreachable",
+  });
   expect(problems).toMatchObject([
     {
       kind: "breaks_contract",
@@ -314,9 +319,7 @@ test("a date in the wrong format: breaks_contract, without the value the ERP sen
 
 test("a customer without customer number: unreachable, breaks_contract", async () => {
   const { erp, problems } = createClientWithProblems(misbehavingUrl);
-  expect(
-    await erp.findCustomerByEmailAddress("broken@gamma.example"),
-  ).toEqual({
+  expect(await erp.findCustomerByEmailAddress("broken@gamma.example")).toEqual({
     kind: "unreachable",
   });
   expect(problems).toMatchObject([
@@ -334,12 +337,14 @@ test("a wrong base URL: unreachable, breaks_contract on the 404, not not_found",
   // The mock answers 404 "no such endpoint" for /api/…: a 404, but not the
   // documented one.
   const { erp, problems } = createClientWithProblems(`${mockUrl}/api`);
-  expect(
-    await erp.findCustomerByEmailAddress("einkauf@alpha.example"),
-  ).toEqual({
+  expect(await erp.findCustomerByEmailAddress("einkauf@alpha.example")).toEqual(
+    {
+      kind: "unreachable",
+    },
+  );
+  expect(await erp.findOrderByNumber("A-10001")).toEqual({
     kind: "unreachable",
   });
-  expect(await erp.findOrderByNumber("A-10001")).toEqual({ kind: "unreachable" });
   expect(problems.map(describeErpProblem)).toEqual([
     `ERP lookup unusable (breaks_contract): GET ${mockUrl}/api/customers?email=einkauf%40alpha.example → 404: error: Invalid input: expected "no customer with this contact address" (not the documented 404: is ERP_BASE_URL right?)`,
     `ERP lookup unusable (breaks_contract): GET ${mockUrl}/api/orders/A-10001 → 404: error: Invalid input: expected "no order with this number" (not the documented 404: is ERP_BASE_URL right?)`,
@@ -349,7 +354,10 @@ test("a wrong base URL: unreachable, breaks_contract on the 404, not not_found",
 test("runErpStage with a failing order lookup: the outcome carries no details, the problem goes to the reporter", async () => {
   const { erp, problems } = createClientWithProblems(misbehavingUrl);
   const result = await runErpStage(
-    { senderEmailAddress: "einkauf@alpha.example", extractedOrderNumbers: ["A-50002"] },
+    {
+      senderEmailAddress: "einkauf@alpha.example",
+      extractedOrderNumbers: ["A-50002"],
+    },
     erp,
   );
   expect(result).toEqual({

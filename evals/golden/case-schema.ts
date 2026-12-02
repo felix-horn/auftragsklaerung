@@ -47,9 +47,7 @@ export const goldenCaseSchema = z
     // first. The ID stays; results recorded before a date are about the old
     // text.
     textChanges: z
-      .array(
-        z.strictObject({ date: z.iso.date(), change: z.string().min(1) }),
-      )
+      .array(z.strictObject({ date: z.iso.date(), change: z.string().min(1) }))
       .min(1)
       .optional(),
     // What the email was built to exercise: situations from situations.ts.

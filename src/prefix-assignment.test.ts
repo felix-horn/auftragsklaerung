@@ -34,7 +34,9 @@ test("correctly filed numbers stay where they are", () => {
 });
 
 test("nothing in, nothing out", () => {
-  expect(assignIdentifiersByPrefix({ orderNumbers: [], customerNumbers: [] })).toEqual({
+  expect(
+    assignIdentifiersByPrefix({ orderNumbers: [], customerNumbers: [] }),
+  ).toEqual({
     orderNumbers: [],
     customerNumbers: [],
   });

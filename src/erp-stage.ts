@@ -15,9 +15,7 @@ import type { Customer, Order } from "./erp-contract.js";
  * Expects the bare address ("m.weber@alpha.example"), not a header with a
  * display name ("Max Weber <m.weber@alpha.example>").
  */
-export function normaliseEmailAddress(
-  senderEmailAddress: string,
-): string {
+export function normaliseEmailAddress(senderEmailAddress: string): string {
   return senderEmailAddress.toLowerCase();
 }
 

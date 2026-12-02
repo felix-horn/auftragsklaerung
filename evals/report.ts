@@ -62,7 +62,9 @@ const data = parsed.data;
 
 // The rule from CLAUDE.md (Eval assertions): numbers only from an eval
 // without ERRORs. An ERROR has no answer, so its checks have no results.
-const errors = data.results.results.filter((result) => result.failureReason === 2);
+const errors = data.results.results.filter(
+  (result) => result.failureReason === 2,
+);
 if (errors.length > 0) {
   console.error(
     `${data.evalId} has ${errors.length} ERROR(s). Re-run the whole eval.`,
@@ -73,8 +75,12 @@ if (errors.length > 0) {
 // promptfoo numbers the results (testIdx) so that the repeats of one email
 // follow each other: E-01 run 1 … run 10, then E-02 run 1 … run 10, …
 // Sorted by testIdx, each email's results are therefore in run order.
-const sorted = [...data.results.results].sort((first, second) => first.testIdx - second.testIdx);
-const ids = [...new Set(sorted.map((result) => result.testCase.description))].sort();
+const sorted = [...data.results.results].sort(
+  (first, second) => first.testIdx - second.testIdx,
+);
+const ids = [
+  ...new Set(sorted.map((result) => result.testCase.description)),
+].sort();
 const runsOf = (id: string) =>
   sorted.filter((result) => result.testCase.description === id);
 const runs = runsOf(ids[0]).length;
@@ -166,10 +172,14 @@ const perRun = Array.from({ length: runs }, (_, runIndex) => {
   const fieldsRight = results
     .flatMap((result) => fields.map((field) => checkResult(result, field).pass))
     .filter(Boolean).length;
-  const emailsRight = results.filter((result) => result.failureReason === 0).length;
+  const emailsRight = results.filter(
+    (result) => result.failureReason === 0,
+  ).length;
   return { fieldsRight, emailsRight };
 });
-console.log(`${label("run")}${perRun.map((_, runIndex) => cell(runIndex + 1)).join("")}`);
+console.log(
+  `${label("run")}${perRun.map((_, runIndex) => cell(runIndex + 1)).join("")}`,
+);
 console.log(
   `${label(`fields right/${ids.length * fields.length}`)}${perRun.map((totals) => cell(totals.fieldsRight)).join("")}`,
 );
@@ -180,7 +190,9 @@ console.log(
 // All runs together: must equal the boxes in promptfoo view.
 console.log("\nAll runs together (compare with the boxes in the view):");
 for (const check of checks) {
-  const right = sorted.filter((result) => checkResult(result, check).pass).length;
+  const right = sorted.filter(
+    (result) => checkResult(result, check).pass,
+  ).length;
   console.log(`  ${check.padEnd(17)} ${right}/${sorted.length}`);
 }
 
