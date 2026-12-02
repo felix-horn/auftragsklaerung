@@ -175,6 +175,19 @@ read at the tag: `git show module-4:04_module/<file>`).
   workflow, …) and lists replaced wordings under "Changed terms". Use them in
   that meaning in code comments, docs and commit messages; a new term or a
   renamed one goes into that table in the same commit.
+- Formatting (4.9): Prettier 3.10.1 with its defaults (.prettierrc.json is
+  empty on purpose: double quotes, semicolons, trailing commas, 80 columns)
+  plus .editorconfig. It covers TypeScript, JSON and YAML; .prettierignore
+  leaves out Markdown (hand-wrapped prose and tables) and files that tools
+  write (generated code, baselines, the dumped request body, contracts/).
+  In VS Code, .vscode/settings.json makes the Prettier extension format on
+  save (.vscode/extensions.json recommends it). Claude Code writes without
+  saving in VS Code: run `npm run format` before a commit; CI fails on
+  unformatted files. The first run reformatted 21 files, with no change in
+  behaviour, in a commit of its own. Prettier on its own, not through ESLint
+  as in Felix's blueprint repository: ESLint has deprecated its formatting
+  rules (v8.53.0), and Prettier's docs call eslint-plugin-prettier "generally
+  not recommended" (4.9, Claude's call, Felix's OK).
 - Use `messages`, never the `prompt` shorthand. "The prompt" as a term means the
   system prompt, the user message and the schema descriptions together — all three
   are sent to the model and all three can move a result.
@@ -409,6 +422,8 @@ real model, mock ERP with mock-erp/data.json.
 ## Commands
 
 - `npm test` — runs every \*.test.ts file once (vitest); no API calls
+- `npm run format` — Prettier formats every file it covers (see Conventions);
+  `npm run format:check` only reports, as CI does; no API calls
 - `npx tsc --noEmit` — type check; the only one
 - `npm run extract:golden-set` — runs the 22 golden-set emails (evals/golden/cases.ts) through the extractor
 - `npm run golden:check` — validates the golden set and reports how many cases are labelled
@@ -1335,6 +1350,15 @@ The others wait for the larger golden set (Module 6 onward).
   the pass/fail results stored with each answer (evals/gate.ts), so the
   step grades the stored answers with the new checks, and only the checks
   change, not the answers (no fresh noise, no API cost).
+- ESLint for code quality (4.9; Felix asked that it be recorded): planned for
+  Module 8, when React brings the hook rules. typescript-eslint with typed
+  rules (for example `no-floating-promises`: a missing `await`, and the
+  pipeline is async throughout), eslint-plugin-react-hooks, and
+  eslint-config-prettier, which switches off every ESLint rule that could
+  contradict Prettier; formatting stays with Prettier (Conventions). A CI
+  step next to the formatting check. Not planned: commitlint and husky (the
+  commit style here isn't Conventional Commits, and nothing breaks without
+  them).
 - Node 26 and Temporal: Node 26.0.0 (05.05.2026) enables `Temporal` by
   default; Node 26 became LTS on 28.10.2026 (26.13.0); Node 24 has been in
   maintenance since 20.10.2026, end of life 30.04.2028 (checked 02.12.2026:

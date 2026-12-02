@@ -1,0 +1,10 @@
+# Hand-wrapped prose and tables: formatting them would rewrite whole documents.
+*.md
+# Written by tools, not by us.
+src/generated/
+mock-erp/generated/
+evals/baseline/
+docs/request-body-reference.json
+docs/second-annotator-3.3-answer.json
+contracts/
+package-lock.json

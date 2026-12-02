@@ -189,6 +189,7 @@ cp .env.example .env   # add ANTHROPIC_API_KEY for the API commands
 | Command | What it does | API |
 |---|---|---|
 | `npm test` | all tests (vitest): unit, integration, component | no |
+| `npm run format` | Prettier formats the code (`format:check` only reports, as CI does) | no |
 | `npx tsc --noEmit` | type check | no |
 | `npm run golden:check` | validates the golden set | no |
 | `npm run golden:coverage` | which golden emails exercise each rule situation, and the gaps | no |

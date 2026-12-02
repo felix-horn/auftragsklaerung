@@ -12,6 +12,8 @@
     "eval:gate": "tsx evals/gate-cli.ts",
     "eval:report": "tsx evals/report.ts",
     "extract:golden-set": "tsx src/extract-golden-set.ts",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "golden:check": "tsx evals/golden/check.ts",
     "golden:coverage": "tsx evals/golden/coverage.ts",
     "process:golden-email": "tsx src/process-golden-email.ts",
@@ -24,6 +26,7 @@
   "devDependencies": {
     "@types/node": "^26.4.1",
     "orval": "8.44.0",
+    "prettier": "3.10.1",
     "promptfoo": "0.123.0",
     "tsx": "4.23.13",
     "typescript": "^7.0.2",
