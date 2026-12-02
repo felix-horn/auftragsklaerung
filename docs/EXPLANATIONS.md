@@ -35,6 +35,8 @@ Entry numbers are IDs, like the rule IDs in `POLICY.md`: they are never renumber
   7. Why is a deadline not one of the escalation signals?
 - Extraction
   5. How do we make sure the model's answer fits the schema?
+- Tests
+  8. Which kinds of tests and evals do we have, and where do they live?
 - How entries get here
 
 ---
@@ -70,7 +72,7 @@ Each word below has one meaning in this project, and `CLAUDE.md`, `README.md`, c
 | CI | GitHub Actions running `.github/workflows/ci.yml` on every push, every night and on demand. Not a pipeline, and not CI/CD: nothing is deployed. |
 | CI run | One run of the CI workflow: type check, tests (vitest), one eval run, then the gate. |
 | workflow | Always qualified: the CI workflow (`.github/workflows/ci.yml`); a workflow in Anthropic's sense (predefined code paths, as opposed to an agent that picks its own steps; the pipeline is one, `CLAUDE.md`, ERP stage); an n8n workflow (Module 14). |
-| test (vitest) | One `test(...)` block in a `*.test.ts` file. Same result every run, free, pass or fail; never calls the API. Its level says how much of the system it runs. |
+| test (vitest) | One `test(...)` block in a `*.test.ts` file. Same result every run, free, pass or fail; never calls the API. Its level says how much of the system it runs (entry 8). |
 | unit test | A test of one function or file, with no server: `src/erp-stage.test.ts`. Sits next to its file. |
 | integration test | Our code against a real HTTP server: the ERP client against the mock ERP, `tests/integration/erp-client.test.ts`. |
 | component test | The whole pipeline with its dependencies replaced: the model by labels or a fake, the ERP by the mock or a fake. In `tests/component/`. The test level (Clemson, Richardson), not a test of a React component. |
@@ -184,7 +186,7 @@ Unit tests follow three rules. An eval of a model breaks all three:
 | Rule of a unit test | Why an eval breaks it |
 |---|---|
 | Never call the network. | The model is the thing being measured, so an eval has to call it. One eval run costs about 12.5 US cents. |
-| Same input, same answer. | The model doesn't give the same answer twice. Ten eval runs of the unchanged extractor got 148, 146, 145, 146, 145, 146, 148, 146, 147 and 148 of 154 field comparisons right. |
+| Same input, same answer. | The model doesn't give the same answer twice. Ten eval runs of the unchanged extractor got 147, 148, 145, 148, 147, 146, 147, 148, 147 and 147 of 154 field comparisons right. |
 | Pass or fail as a whole. | An eval needs a number per field and per email, over many runs, stored so that a later version can be compared with it. |
 
 The second row is the one that matters most. Think of a bathroom scale that shows a slightly different weight each time you step on it, even though you haven't changed. One reading tells you little; you would only trust a difference bigger than the scale's wobble. The eval is that scale, and its wobble is three field comparisons (145 to 148).
@@ -205,7 +207,7 @@ The vitest files in `evals/` test the measuring instrument itself: `golden/compa
 
 **Recap in technical terms.** Unit tests cover deterministic, pure functions; an eval measures a non-deterministic component. Evaluating it needs repeated trials, per-metric aggregation and persisted results. Keeping the business rules out of the model and unit-testing them separately lets a failure be traced either to the model's output or to the rule applied to it.
 
-**As of** 04.11.2026, Module 4. Run totals: `CLAUDE.md` (Observed numbers, the Module 3.7 ten runs).
+**As of** 04.11.2026, Module 4; run totals from the Module 4.8 baseline since 02.12.2026. Run totals: `CLAUDE.md` (Observed numbers, the Module 4.8 ten runs).
 
 ---
 
@@ -219,7 +221,7 @@ The vitest files in `evals/` test the measuring instrument itself: `golden/compa
 
 | Part | Files (lines) | Lines |
 |---|---|---|
-| Stored data | `baseline/eval-3.7-repeat10.json` | 67,000 |
+| Stored data | `baseline/eval-4.8-repeat10.json` | 67,010 |
 | Golden set | `golden/cases.ts` (350), `golden/case-schema.ts` (115), `golden/check.ts` (12) | 477 |
 | promptfoo wiring | `promptfooconfig.yaml` (36), `golden-tests.ts` (21), `providers/extract-email.ts` (39) | 96 |
 | What counts as right | `golden/compare.ts` (24), `golden/deadline.ts` (27) | 51 |
@@ -324,15 +326,15 @@ File: `report.ts`.
 
 promptfoo adds results up per metric: after ten runs, the `intents` box shows one number out of 220. It doesn't show which email changed. `report.ts` reads a ten-run export and, for each of the 176 checks, counts in how many of the ten runs it was right. Then it sorts each check into one of three groups:
 
-| Group | Meaning | In the Module 3.7 baseline |
+| Group | Meaning | In the Module 4.8 baseline |
 |---|---|---|
 | stable | right in all ten runs | 165 checks |
-| known failure | wrong in all ten runs | 6 checks, for example E-07 `orderNumbers` (right 0 of 10) |
-| wobbling | sometimes right, sometimes wrong | 5 checks, in E-08, E-12 and E-17; for example, in 3 of the 10 runs the model added the intent `complaint` to E-12 |
+| known failure | wrong in all ten runs | 5 checks, for example E-07 `orderNumbers` (right 0 of 10) |
+| wobbling | sometimes right, sometimes wrong | 6 checks, in E-08, E-12, E-14 and E-17; for example, in 4 of the 10 runs the model added the intent `complaint` to E-12 |
 
 **Why a total can't judge an experiment.** Two reasons:
 
-- **A single total is inside the noise.** Suppose a prompt change scores 148 in one eval run. That proves nothing: the unchanged extractor also scored 148, in runs 1, 7 and 10.
+- **A single total is inside the noise.** Suppose a prompt change scores 148 in one eval run. That proves nothing: the unchanged extractor also scored 148, in runs 2, 4 and 8.
 - **A total can hide a trade.** An invented example: a change fixes E-07 `orderNumbers` and breaks E-02 `intents`. The total stays the same; the report shows one check going up and one going down.
 
 So an experiment is ten runs before against ten runs after, judged check by check. For each check, the question is: if the change had done nothing, how likely is a split at least this lopsided, by chance alone? Below 5 %, the difference counts as real. That test is Fisher's exact test, one-sided, at the 5 % level. Its verdicts for ten runs against ten are written down once, as a fixed table in `CLAUDE.md` (Noise and comparing runs), so during an experiment they are looked up, not computed. Examples from that table:
@@ -359,7 +361,7 @@ Files: `gate.ts`, `gate-cli.ts`, `baseline/`.
 
 This is the part that answers that question. On every push to any branch, every night and on demand, a CI run does a type check, the tests (vitest), one eval run (22 API calls, about 12.5 US cents) and then the gate. A CI run takes about a minute.
 
-**Why not a simple threshold.** The obvious rule is "red when fewer than N field comparisons are right". Both ways of choosing N fail. Using the ten real totals (148, 146, 145, 146, 145, 146, 148, 146, 147, 148):
+**Why not a simple threshold.** The obvious rule is "red when fewer than N field comparisons are right". Both ways of choosing N fail. Using the ten real totals (147, 148, 145, 148, 147, 146, 147, 148, 147, 147):
 
 - **"Red below 148":** seven of the ten unchanged runs would have been red. CI would go red at random, and people learn to ignore a red build.
 - **"Red below 145":** never red by chance. But the best the unchanged extractor scored was 148, so a change that breaks three checks that never failed before can land at 145 and stay green.
@@ -401,7 +403,7 @@ So the gate gets stricter as fixes land: a check that is right in every run of a
 
 **Recap in technical terms.** The golden dataset is schema-validated on load. The equivalence rules are an order-insensitive multiset comparison for lists, presence-then-containment for quoted spans, presence only for free text, and a derived field recomputed from the model's output. Harness errors are kept apart from model failures, so failures never leave the denominator. Repeated trials classify every check as stable, consistently failing or flaky, and experiments are judged per check with Fisher's exact test. The CI gate is a regression gate against a stored baseline that guards only checks with a perfect baseline record: a ratchet that tightens as fixes are adopted, with flaky checks quarantined from the verdict.
 
-**As of** 04.11.2026, Module 4. Line counts: `wc -l` in `evals/` on that date. Baseline numbers: `CLAUDE.md` (Observed numbers; Noise and comparing runs). Gate behaviour: `CLAUDE.md` (CI) and `evals/gate.ts`. The E-10 demonstration: the roadmap, Module 3.
+**As of** 04.11.2026, Module 4. Line counts: `wc -l` in `evals/` on that date; the baseline file and the baseline numbers from the Module 4.8 baseline since 02.12.2026. Baseline numbers: `CLAUDE.md` (Observed numbers; Noise and comparing runs). Gate behaviour: `CLAUDE.md` (CI) and `evals/gate.ts`. The E-10 demonstration: the roadmap, Module 3.
 
 ---
 
@@ -411,13 +413,13 @@ So the gate gets stricter as fixes land: a check that is right in every run of a
 
 **In detail**
 
-**What the baseline holds.** One promptfoo export, `evals/baseline/eval-3.7-repeat10.json`: ten runs of all 22 golden emails, made on 02.10.2026 in Module 3.7. For each of the 176 checks (one assertion on one email), it gives how often that check was right:
+**What the baseline holds.** One promptfoo export, `evals/baseline/eval-4.8-repeat10.json`: ten runs of all 22 golden emails, made on 25.11.2026 in Module 4.8 after E-08's text changed (before that, the Module 3.7 runs of 02.10.2026). For each of the 176 checks (one assertion on one email), it gives how often that check was right:
 
 | Group | Checks | Which |
 |---|---|---|
 | right in all 10 runs | 165 | everything not listed below |
-| wrong in all 10 runs | 6 | E-07 `orderNumbers`, E-14 `requestedAction`, E-16 `intents`, E-18 `intents`, E-21 `orderNumbers`, E-21 `customerNumbers` |
-| sometimes right | 5 | E-08 `deadlineStated` 8/10, E-12 `intents` 7/10, E-12 `orderNumbers` 8/10, E-12 `deadlineStated` 4/10, E-17 `intents` 8/10 |
+| wrong in all 10 runs | 5 | E-07 `orderNumbers`, E-16 `intents`, E-18 `intents`, E-21 `orderNumbers`, E-21 `customerNumbers` |
+| sometimes right | 6 | E-08 `deadlineStated` 8/10, E-12 `intents` 6/10, E-12 `orderNumbers` 9/10, E-12 `deadlineStated` 7/10, E-14 `requestedAction` 1/10, E-17 `intents` 9/10 |
 
 The unit is a check, not a field. No field is left out as a whole. `orderNumbers`, for example, is right in all ten runs on 19 emails and is guarded there; only on E-07, E-12 and E-21 is it not.
 
@@ -433,7 +435,7 @@ So the 11 are checked in every CI run and shown, but they can't turn it red. The
 
 What the gate can't see:
 
-- **A wobbling check getting worse.** Say a change takes E-17 `intents` from 8 of 10 to 4 of 10. Most CI runs stay green, because a wrong E-17 `intents` is normal wobble.
+- **A wobbling check getting worse.** Say a change takes E-17 `intents` from 9 of 10 to 4 of 10. Most CI runs stay green, because a wrong E-17 `intents` is normal wobble.
 - **An improvement.** If E-07 `orderNumbers` started coming out right, nothing would happen.
 
 Both need tool 2.
@@ -446,8 +448,8 @@ Why that question needs a calculation, with real baseline numbers and invented e
 |---|---|---|---|---|
 | E-07 `orderNumbers` | 0/10 | 4/10 | 4.3 % | yes: fixed |
 | E-07 `orderNumbers` | 0/10 | 3/10 | 10.5 % | no |
-| E-12 `deadlineStated` | 4/10 | 10/10 | 0.5 % | yes: fixed |
-| E-12 `deadlineStated` | 4/10 | 7/10 | 18 % | no, although 7 is clearly more than 4 |
+| E-12 `intents` | 6/10 | 10/10 | 4.3 % | yes: fixed |
+| E-12 `intents` | 6/10 | 9/10 | 15 % | no, although 9 is clearly more than 6 |
 | E-08 `deadlineStated` | 8/10 | 10/10 | 24 % | no, although 10/10 looks perfect |
 
 How the first row is worked out. Put the 20 results in a bag: 4 right, 16 wrong. If the change did nothing, it is luck which 10 of them belong to the experiment. The chance that all 4 right ones land in the experiment's 10 is 10/20 × 9/19 × 8/18 × 7/17 = 4.3 %. That way of counting is Fisher's exact test.
@@ -568,7 +570,7 @@ The roadmap's Module 5 lists which three experiments run first and in what order
 
 **Recap in technical terms.** The baseline is a repeated-trials measurement of the unchanged extractor: per-check pass rates over ten runs. The CI gate is a regression gate guarding only the checks with a perfect baseline record; flaky and consistently failing checks are reported but quarantined from the verdict. Experiments are A/B comparisons, ten runs against ten, judged per check with one-sided Fisher's exact test at α = 0.05, precomputed into a decision table. Adopting a change replaces the baseline atomically with the experiment's runs, so the gate ratchets: fixes become guarded. Changes to the golden set invalidate the baseline, and the gate refuses to judge until it is re-measured. A false alarm on an unchanged extractor is resolved by re-measuring and adding the alarm run itself to the baseline.
 
-**As of** 08.11.2026, Module 4. The baseline from 02.10.2026, as recorded at the end of Module 3. Table and experiment rule: `CLAUDE.md`, Noise and comparing runs. Gate and baseline rules: `CLAUDE.md`, CI, including the two-file rule added in Module 3.9. The order of steps in B is put together from those rules and the roadmap's Module 5; it isn't written as a sequence anywhere else. Not checked against the current files.
+**As of** 08.11.2026, Module 4. The baseline numbers from the Module 4.8 baseline of 25.11.2026 since 02.12.2026 (before: 02.10.2026, end of Module 3). Table and experiment rule: `CLAUDE.md`, Noise and comparing runs. Gate and baseline rules: `CLAUDE.md`, CI, including the two-file rule added in Module 3.9. The order of steps in B is put together from those rules and the roadmap's Module 5; it isn't written as a sequence anywhere else. Not checked against the current files.
 
 ---
 
@@ -859,6 +861,43 @@ The lesson recorded in the course outline: claims about what a library sends get
 **Recap in technical terms.** Structured outputs on Anthropic use constrained decoding: the Zod schema is converted to JSON Schema and sent as `output_config.format.schema`, and sampling is restricted to tokens that keep the output valid. Only type, enum, required and `additionalProperties` are enforced server-side; length and range constraints are demoted to description text, and refinements are dropped. The AI SDK then validates the response client-side against the full Zod schema and throws `NoObjectGeneratedError` or `NoOutputGeneratedError`. There is no repair or retry on validation failure; `maxRetries` covers transport errors only. Representable absence (nullable fields, empty arrays, a residual category) keeps constrained decoding from forcing fabricated values. Validation checks structure; semantic correctness is measured by the eval against golden labels.
 
 **As of** 08.11.2026, Module 4. Model `claude-sonnet-5`, AI SDK 7. What is enforced: `CLAUDE.md` (Stack facts), from the dumped request body. Errors and retry: the AI SDK docs, checked on 29.09.2026. The corrections: the Module 2, 3.5 and 3.6 chats. Not checked against the current code: whether `extractEmail` still has no retry loop.
+
+---
+
+## Tests
+
+### 8. Which kinds of tests and evals do we have, and where do they live?
+
+**In short.** Two questions sort them. First: does it call the model? Then it is an eval: it measures, the answers vary, so runs are repeated, and each run costs money. Otherwise it is a test (vitest): the same result every run, free, pass or fail. Second, for a test: how much of the system runs for real? One function is a unit test, next to its file. Our ERP client against a real HTTP server is an integration test, in `tests/integration/`. The whole pipeline with the model and the ERP replaced is a component test, in `tests/component/`. Everything, entered where a user enters, is an end-to-end test; it comes with Module 8, in `tests/e2e/`.
+
+**In detail**
+
+**Question 1: does it call the model?**
+
+- **Yes → eval.** promptfoo sends the 22 golden emails through the extractor and grades every field (entries 1 and 2). It lives in `evals/`.
+- **No → test (vitest).** `npm test` runs all of them, in CI too, without an API key.
+
+**Question 2, for a test: how much of the system runs for real?**
+
+| Level | What runs for real | Where | A bug this level catches |
+|---|---|---|---|
+| unit | one function | next to its file, for example `src/erp-stage.test.ts` | R-15 doesn't add "A-" to „52880“ |
+| integration | our ERP client and a real HTTP server: the mock ERP, or a server in the test file that misbehaves on purpose | `tests/integration/erp-client.test.ts` | the client can't read the ERP's JSON |
+| component | the whole pipeline, `processEmail`, with the model replaced by golden labels or a fake and the ERP by the mock or a fake | `tests/component/`: the pipeline test and `process-email.test.ts` | `processEmail` hands R-17 today's date instead of the lookup day |
+| end-to-end | the whole system, entered where a user enters | `tests/e2e/`, from Module 8 | the approval queue reads a field the pipeline renamed |
+| eval | the extractor with the real model | `evals/` | after a prompt change the model misses E-06's order number |
+
+One more kind sits at the boundary to the ERP: the **contract test**, `mock-erp/server.test.ts`, checks the mock ERP's answers against the contract, `contracts/erp-api.json`. It stays in `mock-erp/` because in our story the mock is another team's system, and its tests belong to it.
+
+**The vitest files in `evals/`** (`gate.test.ts`, `assertions/fields.test.ts`, `golden/compare.test.ts`, `golden/deadline.test.ts`, `golden/situations.test.ts`) are unit tests of the measuring instrument. They sit next to the code they test, like every unit test, and never call the model.
+
+**A bug the eval shows but doesn't find:** a wrong urgency rule. Every eval run would show wrong urgencies, but `src/urgency.test.ts` checks the rule itself on all 22 golden labels, so it fails first, for free. That is why a wrong urgency in an eval run always points to a field the model got wrong, `escalationSignals` or `deadlineStated`.
+
+**Why the pipeline test is a test and not an eval:** after the extraction stage only code runs, and the eval already grades every field the ERP stage reads. So the pipeline gets the golden labels in place of the model's answer and is checked like any other code (`CLAUDE.md`, ERP stage).
+
+**Recap in technical terms.** The eval is a repeated, graded measurement of the one non-deterministic component. The tests follow the usual test levels (unit, integration, component, end-to-end; Fowler, Clemson, Richardson), plus a contract test at the boundary to the ERP. Unit tests sit next to the code; tests that span several parts live in `tests/<level>/`.
+
+**As of** 02.12.2026, Module 4.9. Folders as moved in 4.9. Levels and their sources: `CLAUDE.md`, ERP stage ("Why it isn't called an end-to-end test"). The rule's test: `src/urgency.test.ts`.
 
 ---
 

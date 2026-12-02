@@ -122,7 +122,7 @@ of the model's answer, against the mock ERP over HTTP.
 | Ten runs of the unchanged extractor (25.11.2026) | 145–148 of 154 field comparisons right per run; 15–17 of 22 emails with every field right; 165 of 176 checks right in all ten runs, 5 wrong in all ten, 6 varying |
 | Cost | about 12.5 US cents per run of 22 emails, about 0.6 US cents per email (one request to claude-sonnet-5) |
 
-The six checks that are wrong in every run are known. Each has a recorded
+The five checks that are wrong in every run are known. Each has a recorded
 experiment in `CLAUDE.md` (Open experiments); Module 5 runs three of them.
 `npm run eval:report` lists them.
 

@@ -339,6 +339,25 @@ fake fetch (no API), or in a real run of a 04_module/ script.
   changed (Golden set, seen in the 3.7 ten runs). Only the 5 move a run's total;
   the 6 cap it at 148.
 
+## Observed numbers (4.7, E-06 through the pipeline, 17. and 19.11.2026)
+
+Felix's runs of `npm run process:golden-email -- E-06 <sender>` on his Mac,
+real model, mock ERP with mock-erp/data.json.
+- 19.11.2026, lookup day 2026-11-19, mock running:
+  einkauf@kessler-fluidtechnik.example → customer K-51320, A-44821
+  in_progress, promised 2026-11-06, urgency low → medium (raised by R-17);
+  bestellung@wendt-maschinenbau.example → customer K-58047, A-44821 „Kein
+  Auftrag mit dieser Nummer für diesen Kunden.“, low;
+  info@unbekannt.example → „Absender ist keinem Kunden zugeordnet.“, low.
+  The module's done-when was met.
+- 17.11.2026, mock stopped, the same three senders: `no_connection …
+  ECONNREFUSED` on stderr, „Auftragsbestand nicht erreichbar.“, low each
+  time; the model request ran anyway.
+- The six extractions of E-06 were all right. requestedAction: „Status der
+  Bestellung A-44821 mitteilen“ 3×, „Status der Bestellung mitteilen“ 2×,
+  „Versandstatus zu Bestellung A-44821 mitteilen“ 1×. 1,957 input tokens
+  each; 98–134 output tokens.
+
 ## Observed numbers (22-case set, 4.8, ten runs, 25.11.2026)
 
 - Baseline since 25.11.2026: eval-NyC-2026-11-25T12:51:55 (`--repeat 10`,
@@ -534,6 +553,18 @@ tested in the .test.ts file next to it.
   4.5 points. Quote every number with that.
 - Rule coverage: which situations each email exercises, and the situations no
   email has yet: Golden set coverage, `npm run golden:coverage`.
+- The urgency check (`urgency` in fields.ts) grades no field of the model's
+  answer: it passes the answer through stage 2, `deriveMessageUrgency`
+  (R-13), and compares the result with the urgency label, the urgency of
+  the message before the ERP lookup. No API call. The rule reads only the
+  escalation signals and whether a deadline is stated, and urgency.test.ts
+  checks it on all 22 labels, so the check fails only when
+  `escalationSignals` or `deadlineStated` fails too. Today it is the only
+  guarded check on E-08's deadline: E-08's `deadlineStated` is 8/10 on the
+  wording, while a dropped deadline turns its urgency from medium to low
+  (no signal). On E-12 it guards nothing (high from `legal_threat` with or
+  without a deadline). To be replaced by a deadline-presence check in
+  Module 5 (Deferred design questions, first entry).
 
 ## Noise and comparing runs (Module 3.7)
 
@@ -1285,10 +1316,46 @@ The others wait for the larger golden set (Module 6 onward).
   all ten runs because the model adds `complaint`, although `cancellation`
   is always there. If a change made the model drop `cancellation`, the check
   would stay wrong and the gate green, and nothing else would notice; R-17's
-  raise for a cancellation is outside the golden set. The general fix is finer
-  checks than one all-or-nothing check per field (for intents, one per
-  intent), decided with the larger golden set (Module 6 onward). Module 5's
-  reason-vs-request experiment targets E-16's added `complaint`.
+  raise for a cancellation is outside the golden set. E-18 is the mirror
+  case: its intents check is 0/10 (`order_status` added), so a change that
+  adds `cancellation` would go unnoticed too. A wobbling check hides a break
+  the same way: E-12's `deadlineStated` is 7/10 on the wording and its
+  urgency is high from `legal_threat` either way, so a dropped deadline on
+  E-12 is unguarded; only the ten-run comparison would see it. Module 5's
+  reason-vs-request experiment targets E-16's and E-18's added intents.
+- Finer checks, the fix for the entry above: a coarser check compares less
+  detail than the answer holds, so it wobbles less and is guarded more
+  often, but misses what it can't tell apart (EXPLANATIONS.md, "coarse
+  check, finer check"). Two, both planned as the first step of Module 5,
+  "Finer checks", before the three experiments (Claude's proposal, Felix's
+  OK, 02.12.2026; until then: "with the larger golden set, Module 6
+  onward"):
+  - Deadline presence. The `deadlineStated` check splits into
+    `deadlinePresent` (is there a deadline?) and `deadlineWording`;
+    `deadlinePresent` replaces the urgency check (Claude Code's proposal,
+    4.8). Felix raised the urgency check again on 01.12.2026, reversing the
+    30.11. decision to keep it: in the 220 stored 4.8 baseline answers,
+    presence is right 10/10 on all 22 emails, E-08 and E-12 included, and
+    `escalationSignals` 220/220. `deriveMessageUrgency` reads only those
+    two, so the urgency check guards nothing extra once presence is
+    checked. The rule stays tested by urgency.test.ts. The names are eval
+    checks; the answer's field stays `deadlineStated`.
+  - One intents check per intent, so that "is `cancellation` right?" is a
+    check of its own (E-16, E-18).
+  Graded on the 220 stored baseline answers, not a new run: the gate reads
+  the pass/fail results stored with each answer (evals/gate.ts), so the
+  step grades the stored answers with the new checks, and only the checks
+  change, not the answers (no fresh noise, no API cost).
+- Node 26 and Temporal: Node 26.0.0 (05.05.2026) enables `Temporal` by
+  default; Node 26 became LTS on 28.10.2026 (26.13.0); Node 24 has been in
+  maintenance since 20.10.2026, end of life 30.04.2028 (checked 02.12.2026:
+  nodejs.org release post for 26.0.0, release coverage for the LTS dates).
+  With Node 26, toCalendarDateInGermany (src/calendar-date.ts) could use
+  `Temporal.Instant.fromEpochMilliseconds(instant.getTime())
+  .toZonedDateTimeISO("Europe/Berlin").toPlainDate().toString()`, and the
+  entry point `Temporal.Now.plainDateISO("Europe/Berlin").toString()`;
+  not tried yet. Switching means Node 26 in .github/workflows/ci.yml, on
+  Felix's Mac and in README.md's requirements, its own commit.
 
 - The ERP client before a real ERP: a timeout per deployment if a real ERP
   needs more than 5 s (then a second variable in config.ts, with its

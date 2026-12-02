@@ -111,8 +111,12 @@ export const deadlineStated = fieldAssertion((extraction, labels) => {
   return graded(deadlineMatches(got, expected), show(got), show(expected));
 });
 
-// Urgency is not a model field: the pipeline derives it from escalation
-// signals and deadline, so this measures what the queue would show.
+// Urgency is not a field of the model's answer: stage 2 of the pipeline
+// (deriveMessageUrgency, R-13) derives it from the escalation signals and
+// whether a deadline is stated. This check passes the answer through that
+// rule and grades the urgency of the message, before the ERP lookup. It
+// fails only when escalationSignals or deadlineStated fails too
+// (CLAUDE.md, Eval assertions).
 export const urgency = fieldAssertion((extraction, labels) => {
   const got = deriveMessageUrgency(extraction);
   return graded(got === labels.urgency, show(got), show(labels.urgency));
