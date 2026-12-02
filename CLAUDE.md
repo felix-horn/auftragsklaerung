@@ -6,18 +6,19 @@ German B2B email triage ("Auftragsklärung"). Extraction → derived urgency →
 ERP stage (Module 4) → (later) retrieval, reply drafts, approval queue; evals
 throughout. Built module by module.
 
-Since Module 4.7 one pipeline function joins the two halves:
+Since Module 4.7 one function, the processing pipeline, joins the two halves:
 
 - Pipeline: src/process-email.ts (`processEmail`): email text, sender
   address and lookup day in; the extraction, both urgencies and the ERP
   stage result out. See Pipeline (Module 4.7). Entry point:
   src/process-golden-email.ts (`npm run process:golden-email`), one
   golden email from a sender address typed in.
-- Extraction: src/extract.ts (`extractEmail`, one model request) →
-  src/urgency.ts (`deriveMessageUrgency`, R-13). Entry points: src/extract-golden-set.ts
-  (`npm run extract:golden-set`) and the promptfoo provider.
-  extract-golden-set.ts stays the extraction-only runner, because the
-  golden set has no sender addresses.
+- Extractor: src/extract.ts (`extractEmail`, one model request); its answer
+  is the extraction, which src/urgency.ts (`deriveMessageUrgency`, R-13)
+  reads. Entry points: src/extract-golden-set.ts (`npm run
+  extract:golden-set`) and the promptfoo provider. extract-golden-set.ts
+  stays the extractor-only runner, because the golden set has no sender
+  addresses.
 - ERP: src/erp-stage.ts (`runErpStage`, R-14 to R-16) with src/erp-client.ts
   (HTTP, see ERP client (Module 4.5)) or a fake; src/config.ts reads
   `ERP_BASE_URL`. Entry point: 04_module/try-erp-client.ts, with typed-in
@@ -166,6 +167,12 @@ fake fetch (no API), or in a real run of a 04_module/ script.
 
 ## Conventions
 
+- Terms: every word has one meaning in this project (4.9, Felix's request).
+  docs/EXPLANATIONS.md, "Words used in this project", defines them (pipeline,
+  stage, extractor, extraction, eval, check, guarded check, the test levels,
+  workflow, …) and lists replaced wordings under "Changed terms". Use them in
+  that meaning in code comments, docs and commit messages; a new term or a
+  renamed one goes into that table in the same commit.
 - Use `messages`, never the `prompt` shorthand. "The prompt" as a term means the
   system prompt, the user message and the schema descriptions together — all three
   are sent to the model and all three can move a result.
@@ -337,7 +344,7 @@ fake fetch (no API), or in a real run of a 04_module/ script.
 - Baseline since 25.11.2026: eval-NyC-2026-11-25T12:51:55 (`--repeat 10`,
   evals/baseline/eval-4.8-repeat10.json), 220 results, 0 errors. Tokens
   429,230 input / 39,592 output, about 1.25 US dollars, 2 min 5 s. Run because
-  E-08's text changed (Golden set); the pipeline is unchanged since 3.7.
+  E-08's text changed (Golden set); the extractor is unchanged since 3.7.
 - Correct out of 220: schemaValid 220, intents 195, requestedAction 211,
   orderNumbers 199, customerNumbers 210, escalationSignals 220, deadlineStated
   215, urgency 220. Answers with every check right: 161/220.
@@ -480,7 +487,7 @@ tested in the .test.ts file next to it.
 
 ## Eval harness (Module 3.5)
 
-- evals/providers/extract-email.ts calls extractEmail: the pipeline is under test,
+- evals/providers/extract-email.ts calls extractEmail: the extractor is under test,
   not the prompt in isolation. It reports token usage to promptfoo.
 - Test cases come from evals/golden/cases.ts through evals/golden-tests.ts (one per
   case: description = id, vars.email = email, metadata.labels = labels; see Eval
@@ -488,9 +495,9 @@ tested in the .test.ts file next to it.
 - The prompt template is `'{{email}}'`, a passthrough. With the echo provider, all
   22 emails were checked to arrive unchanged (Nunjucks autoescape is off).
 - Separating question for a case without a valid extraction: does it say something
-  about the pipeline, or only about the environment?
+  about the extractor, or only about the environment?
   - Schema failure (`NoObjectGeneratedError`, or `NoOutputGeneratedError` when
-    there is no answer text) is a result of the pipeline: the provider passes the
+    there is no answer text) is a result of the extractor: the provider passes the
     raw text on as output and evals/assertions/schema-valid.ts fails the case. It
     counts as a failed case with every field wrong and is never excluded from the
     accuracy denominator; otherwise a model that breaks on the hardest emails
@@ -530,7 +537,7 @@ tested in the .test.ts file next to it.
 
 ## Noise and comparing runs (Module 3.7)
 
-- The unchanged pipeline moves by chance: in the ten baseline runs a run's total
+- The unchanged extractor moves by chance: in the ten baseline runs a run's total
   ranged over 145–148 field comparisons and 15–17 fully right emails. Never
   compare single runs; one experiment run inside that range shows nothing.
 - An experiment is one eval with `--repeat 10` and 0 ERRORs, compared with the
@@ -596,10 +603,10 @@ eval-result.json`, 22 API calls, about 12.5 US cents), upload of
 - The key: repository secret `ANTHROPIC_API_KEY` (a separate Console key,
   github-actions-auftragsklaerung), set as `env:` on the eval step only, so the
   install scripts of `npm ci` never see it. GitHub masks it as `***`. This `env:`
-  belongs to the workflow step; the promptfoo config still never gets an `env:`
+  belongs to the CI workflow's step; the promptfoo config still never gets an `env:`
   block.
 - One eval run per push, never ten: CI asks "did a check break that never broke
-  before?", one run answers that. Is the pipeline better or worse is still the
+  before?", one run answers that. Is the extractor better or worse is still the
   ten-run comparison (Noise and comparing runs), by hand.
 - The gate (evals/gate.ts, logic; evals/gate-cli.ts, command): every wrong check
   of the eval run is looked up in evals/baseline/. Right in every baseline run →
@@ -616,9 +623,9 @@ eval-result.json`, 22 API calls, about 12.5 US cents), upload of
   the gate prints `got …, expected …`. After a nightly run with no new commit: run
   `npm run eval -- --repeat 10` (about 1.25 USD) and judge the check with the 3.7
   table (10/10 baseline: harmed at 6/10 or lower).
-- evals/baseline/ holds the exports of the current pipeline; the gate adds them
+- evals/baseline/ holds the exports of the current extractor; the gate adds them
   up, whatever the number of runs per file. After a red run on an unchanged
-  pipeline whose ten-run check shows no harm, add two files in one commit: the
+  extractor whose ten-run check shows no harm, add two files in one commit: the
   ten-run export and the red run's own eval-result.json (artifact on the run
   page; rename it, since every run's artifact has that name). The red run is
   the only evidence that the check can fail: a check failing about 1 time in 30
@@ -642,7 +649,7 @@ eval-result.json`, 22 API calls, about 12.5 US cents), upload of
 - Repository is public (since November 2026, Module 4.7): GitHub's standard
   runners cost nothing in public repositories; a run takes about 1–2 minutes.
   GitHub disables scheduled runs after 60 days without repository activity;
-  re-enable the workflow in the Actions tab. Run logs and the eval-result.json
+  re-enable the CI workflow in the Actions tab. Run logs and the eval-result.json
   artifacts are public; neither holds the key (GitHub masks it as `***`, and
   promptfoo writes it into no results file, see Stack facts).
 - Changing a prompt on a branch shows the gate at work without touching main
@@ -696,13 +703,14 @@ Business rules: docs/POLICY.md R-14 to R-17 (since v1.4). Decided in 4.2;
 built from 4.3 on.
 
 - Pipeline: email text and sender address in. The text goes to the extraction
-  (one model request, unchanged); the sender address goes to the ERP stage.
+  stage (one model request, the unchanged extractor); the sender address goes
+  to the ERP stage.
   Then urgency: R-13 from the extraction, raised by R-17 from order data.
   Later: reply drafts (6b), approval queue (8).
 - The ERP stage is code only. Rules in code pick its lookups from what the
   extraction records and from the sender address. No model calls a tool, and
-  no ERP answer reaches the extraction, so R-01 holds by construction. In
-  Anthropic's terms a workflow (predefined code paths), shaped as prompt
+  no ERP answer reaches the extractor, so R-01 holds by construction. A
+  workflow in Anthropic's sense (predefined code paths), shaped as prompt
   chaining with a code step between model requests.
 - Two ERP functions in Module 4 (mock ERP, 4.3):
   - findCustomerByEmailAddress: every email (R-14). The match ignores case; a
@@ -756,10 +764,11 @@ built from 4.3 on.
     extraction already answered.
   - Not used as reasons (Felix, 4.1): API cost, eval baseline stability.
 - Sources read for the decision: Anthropic, "Building effective agents"
-  (19.12.2024): workflows for well-defined tasks, agents where the steps can't
-  be fixed in advance. AI SDK docs, node_modules/ai/docs/03-agents/
-  01-overview.mdx and 03-workflows.mdx (routing example: the model classifies,
-  code picks the next step from a table).
+  (19.12.2024): workflows (in Anthropic's sense) for well-defined tasks, agents
+  where the steps can't be fixed in advance. AI SDK docs in
+  node_modules/ai/docs/03-agents/: 01-overview.mdx and 03-workflows.mdx
+  (routing example: the model classifies, code picks the next step from a
+  table).
 - Test data. The sender address is email metadata, never extracted, and not
   part of a golden case. Pipeline cases have a file of their own,
   tests/component/pipeline-cases.ts (4.8; in evals/golden/ until 4.9): golden
@@ -799,18 +808,21 @@ built from 4.3 on.
   (broad-stack) test runs most of the system, entered where its user enters,
   through the UI (Selenium, Playwright) or the API. This one starts at
   processEmail and replaces the model with the labels and the ERP with the
-  mock: a component test in Clemson's and Richardson's layers (one service, its
+  mock: a component test in Clemson's and Richardson's levels (one service, its
   dependencies stubbed). The integration test in their sense is the client
   against the mock (tests/integration/erp-client.test.ts). Named after what it
-  runs, not its layer: to a frontend reader "component test" means a UI
+  runs, not its level: to a frontend reader "component test" means a UI
   component, and Module 8 adds a UI. Its folder, tests/component/, names the
-  layer (4.9). An end-to-end test needs a place where an email arrives and a
-  surface where the clerk sees the result; neither exists before Module 8's
+  level (4.9). Eval writing also uses "end-to-end" for grading a whole pipeline
+  (Anthropic's RAG cookbook prints "Evaluating End-to-End"); here the word
+  names only the test level, and the other sense is "an eval of the whole
+  pipeline" (4.8). An end-to-end test needs a place where an email arrives and
+  a surface where the clerk sees the result; neither exists before Module 8's
   approval queue. Closest today: `npm run process:golden-email` (4.7), the real
   model and the mock ERP as its own process, from the command line; it checks
   nothing.
-- Why a test and not the planned end-to-end eval (4.8, Felix's objection,
-  checked in the code): after the extraction only code runs, and the
+- Why a test and not the planned "end-to-end eval" (4.8, Felix's objection,
+  checked in the code): after the extraction stage only code runs, and the
   extraction eval grades every field the ERP stage reads (orderNumbers,
   intents, escalationSignals and deadlineStated through urgency) at least as
   strictly as the stage reads it. An eval of the whole pipeline would find
@@ -1184,12 +1196,12 @@ functions.
   extractEmail (email text in, `{ output, usage }` out); an entry point
   passes extractEmail itself, tests pass a fake, so they need no API key.
   src/extract.ts is unchanged.
-- One step after the other: extraction, urgency of the message, ERP
-  lookup, urgency after the lookup (Claude's call, 4.7). The order lookups need the extracted numbers; only the
-  sender lookup could run during the model request. Not done: it would
-  save milliseconds of ERP time next to seconds of model time, needs
-  runErpStage split in two, and would ask the ERP about emails whose
-  extraction then fails.
+- The four stages one after the other: the extraction stage, urgency of the
+  message, the ERP stage, urgency after the lookup (Claude's call, 4.7). The
+  order lookups need the extracted numbers; only the sender lookup could run
+  during the model request. Not done: it would save milliseconds of ERP time
+  next to seconds of model time, needs runErpStage split in two, and would ask
+  the ERP about emails whose extraction then fails.
 - A failed extraction stops the pipeline: extractEmail's error comes
   through unchanged (NoObjectGeneratedError, NoOutputGeneratedError, or
   a network or key error) and no ERP lookup runs. POLICY.md puts the
@@ -1269,7 +1281,7 @@ The others wait for the larger golden set (Module 6 onward).
 ## Deferred design questions
 
 - A check wrong in every baseline run guards nothing (4.8, when the planned
-  end-to-end eval became the pipeline test). E-16's intents check is wrong in
+  "end-to-end eval" became the pipeline test). E-16's intents check is wrong in
   all ten runs because the model adds `complaint`, although `cancellation`
   is always there. If a change made the model drop `cancellation`, the check
   would stay wrong and the gate green, and nothing else would notice; R-17's
@@ -1327,7 +1339,7 @@ The others wait for the larger golden set (Module 6 onward).
   snapshot.
 - Gate false alarms (3.8): a check right in 10/10 can still fail now and then; the
   nightly runs measure how often. If more than one false alarm a month: confirm
-  before turning red (re-run the failing email a few times inside the workflow, red
+  before turning red (re-run the failing email a few times inside the CI workflow, red
   only if the check fails again). Not a tolerance such as "164 of 165": it would
   miss every single-check break.
 - Wobbling checks in CI (3.8): the 5 flaky checks are never judged in CI. Option:

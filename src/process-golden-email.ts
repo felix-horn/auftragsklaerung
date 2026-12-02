@@ -79,8 +79,8 @@ const {
 console.log(`${goldenCase.id} from ${senderEmailAddress}, lookup day ${lookupDate}`);
 console.log(`ERP at ${config.erpBaseUrl}`);
 console.log("");
-// In the order the pipeline runs: extraction, urgency of the message,
-// ERP lookup, urgency after the lookup.
+// In the order of the pipeline's four stages: the extraction stage, urgency
+// of the message, the ERP stage, urgency after the lookup.
 console.log(
   `1. Extraction (${extractionUsage.inputTokens} input tokens, ${extractionUsage.outputTokens} output tokens including thinking):`,
 );

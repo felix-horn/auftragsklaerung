@@ -24,7 +24,7 @@ Entry numbers are IDs, like the rule IDs in `POLICY.md`: they are never renumber
 
 ## Contents
 
-- Words used in this file
+- Words used in this project
 - Evals
   1. What is promptfoo, and why do we use it?
   2. Why not just vitest?
@@ -39,9 +39,9 @@ Entry numbers are IDs, like the rule IDs in `POLICY.md`: they are never renumber
 
 ---
 
-## Words used in this file
+## Words used in this project
 
-Some words mean two things in this project. This file always says which one.
+Each word below has one meaning in this project, and `CLAUDE.md`, `README.md`, code comments and commit messages use it in that meaning (since 4.9). Where a word has two meanings elsewhere, the row says which one is meant here, and the text always qualifies the word. Wordings that were replaced are listed under **Changed terms**, below the table.
 
 | Word | Meaning here |
 |---|---|
@@ -50,22 +50,52 @@ Some words mean two things in this project. This file always says which one.
 | rule | One numbered business rule in `POLICY.md`, such as R-12 (Fristen). Its ID is never renumbered or reused. |
 | convention | One instruction in `LABELLING.md` on how to write a label down. It never decides what the label is. |
 | annotator | Whoever labels the golden set: Felix, and in Module 3.3 a second annotator, Gemini, in a fresh session with only `POLICY.md`, `LABELLING.md` and the emails. |
-| field | One part of the extraction. Seven are checked: `intents`, `requestedAction`, `orderNumbers`, `customerNumbers`, `escalationSignals`, `deadlineStated`, `urgency`. |
+| pipeline (processing pipeline) | `processEmail` in `src/process-email.ts`: email text, sender address and lookup day in, its four stages run one after the other. Never CI, never what the eval runs. |
+| stage | One of the pipeline's four parts, in this order: 1. the extraction stage; 2. urgency of the message (R-13); 3. the ERP stage (R-14 to R-16); 4. urgency after the lookup (R-17). |
+| pipeline code | The code the stages run, in `src/`. Entry points (`src/extract-golden-set.ts`, `src/process-golden-email.ts`) and tests call it but aren't pipeline code. |
+| extractor | `extractEmail` in `src/extract.ts`: one model request that turns an email into an extraction. The eval runs the extractor, not the pipeline. |
+| extraction | The extractor's answer: one object that fits the Zod schema. The pipeline's part that produces it is the extraction stage. |
+| field | One part of the extraction. Seven are checked: `intents`, `requestedAction`, `orderNumbers`, `customerNumbers`, `escalationSignals`, `deadlineStated`, `urgency`. `urgency` is not in the model's answer: the eval passes the answer through stage 2 (`deriveMessageUrgency`) and checks the result. |
 | Zod schema | `emailExtractionSchema` in `src/schema.ts`: the full definition of an extraction, including rules that JSON Schema can't express. |
 | JSON Schema | A standard format for describing JSON. The AI SDK converts the Zod schema into it, and that copy is what Anthropic receives. |
 | token | The unit a model writes in: a word or a piece of one. |
-| eval run | One pass of all 22 golden emails through the pipeline: 22 API calls, about 12.5 US cents. |
-| CI run | One run of the GitHub Actions workflow: type check, unit tests, one eval run, then the gate. |
-| check | One assertion on one email. 22 emails × 8 assertions = 176 checks per eval run. |
+| eval | A measurement that calls the model: promptfoo sends the 22 golden emails through the extractor and grades every field of each answer. The answers vary, so runs are repeated, and each run costs money. "Eval of the whole pipeline" names an eval that would grade the pipeline's result instead; we have none (`CLAUDE.md`, ERP stage). |
+| eval run | One pass of all 22 golden emails through the extractor: 22 API calls, about 12.5 US cents. |
+| check | One assertion on one email, such as E-08 `deadlineStated`. 22 emails × 8 assertions = 176 checks per eval run. |
+| guarded check | A check that was right in all ten baseline runs. If it is wrong in a CI run, the gate turns red. The baseline decides per email which checks are guarded: 165 of 176 today. |
+| coarse check, finer check | A coarser check compares less detail than the answer holds, so more answers count as the same. For a deadline, from fine to coarse: its wording, whether there is one, the urgency it leads to. A coarser check wobbles less and is guarded more often, but misses every error it can't tell apart. |
 | field comparison | One field check on one email. 22 emails × 7 fields = 154 per eval run. `schemaValid` is not counted (entry 3, part 2 says why). |
-| baseline | Ten eval runs of the unchanged pipeline, stored in `evals/baseline/`. Every comparison is made against it. |
+| baseline | Ten eval runs of the unchanged extractor, stored in `evals/baseline/`. Every comparison is made against it. |
 | gate | The step at the end of a CI run that compares its one eval run with the baseline and decides green or red. |
+| CI | GitHub Actions running `.github/workflows/ci.yml` on every push, every night and on demand. Not a pipeline, and not CI/CD: nothing is deployed. |
+| CI run | One run of the CI workflow: type check, tests (vitest), one eval run, then the gate. |
+| workflow | Always qualified: the CI workflow (`.github/workflows/ci.yml`); a workflow in Anthropic's sense (predefined code paths, as opposed to an agent that picks its own steps; the pipeline is one, `CLAUDE.md`, ERP stage); an n8n workflow (Module 14). |
+| test (vitest) | One `test(...)` block in a `*.test.ts` file. Same result every run, free, pass or fail; never calls the API. Its level says how much of the system it runs. |
+| unit test | A test of one function or file, with no server: `src/erp-stage.test.ts`. Sits next to its file. |
+| integration test | Our code against a real HTTP server: the ERP client against the mock ERP, `tests/integration/erp-client.test.ts`. |
+| component test | The whole pipeline with its dependencies replaced: the model by labels or a fake, the ERP by the mock or a fake. In `tests/component/`. The test level (Clemson, Richardson), not a test of a React component. |
+| contract test | One side's answers checked against the agreed contract: `mock-erp/server.test.ts`, the mock ERP's answers against `contracts/erp-api.json`. |
+| end-to-end test | A test that enters where a user enters and runs most of the system: from Module 8, in `tests/e2e/`. Only this test level is called end-to-end. |
+| pipeline test | `tests/component/pipeline-cases.test.ts`: the pipeline cases, with the golden labels in place of the model's answer and the mock ERP over HTTP. A component test. |
 | provider (promptfoo) | The adapter promptfoo calls to get an answer: `evals/providers/extract-email.ts`. |
 | provider (LLM) | The company whose model we call: Anthropic, or Google for Gemini. |
 | prompt (promptfoo) | The template in `promptfooconfig.yaml`, `"{{email}}"`: the email text and nothing else. |
 | prompt (model) | The instructions the model gets inside `extractEmail`: the system prompt and the schema descriptions. "Change a prompt" means this one. |
 | test case (promptfoo) | One golden email with its labels, as promptfoo runs it. |
-| test (vitest) | One `test(...)` block in a `*.test.ts` file. Never calls the API. |
+
+**Changed terms**
+
+| Decided | Old wording | New wording | Why |
+|---|---|---|---|
+| 30.11.2026 | "pipeline" for what the eval runs ("the unchanged pipeline") | "extractor" ("the unchanged extractor") | Since 4.7 the pipeline is `processEmail`, which also runs the ERP stage. The eval never runs it. |
+| 30.11.2026 | "extraction" for the pipeline's first part | "the extraction stage" | "Extraction" is the extractor's answer. |
+| 30.11.2026 | "step" for a part of the pipeline | "stage" | One word for one thing. "Step" stays for course steps such as 4.9. |
+| 30.11.2026 | "Stage 1–5" in entry 5 | "Station 1–5" | Those are stations of one model request, not pipeline stages. |
+| 30.11.2026 | "workflow" alone | "CI workflow", "workflow in Anthropic's sense", "n8n workflow" | Three different things. |
+| 30.11.2026 | "end-to-end test" for the test of the pipeline cases | "pipeline test" (a component test) | An end-to-end test enters where a user enters (Fowler, Clemson, Richardson); this one starts at `processEmail` with the model replaced. |
+| 30.11.2026 | "the planned end-to-end eval" | "an eval of the whole pipeline" | "End-to-end" names only the test level. Eval writing also uses it for grading a whole pipeline (Anthropic's RAG cookbook prints "Evaluating End-to-End"). |
+| 30.11.2026 | test "layers" | test "levels" | The usual name for unit, integration, component and end-to-end tests. |
+| 02.12.2026 | "unit tests" for every vitest test (CI step, `README.md`, this file) | "tests (vitest)" | Since 4.9, `tests/` holds integration and component tests too. |
 
 ---
 
@@ -73,7 +103,7 @@ Some words mean two things in this project. This file always says which one.
 
 ### 1. What is promptfoo, and why do we use it?
 
-**In short.** promptfoo is a test runner for model calls. We give it the 22 golden emails with their labels. It sends each email through our real `extractEmail`, checks every field of the answer against its label, and stores every result. That gives one accuracy number per field, which we can repeat ten times, compare between versions of the pipeline, and use to fail a CI run.
+**In short.** promptfoo is a test runner for model calls. We give it the 22 golden emails with their labels. It sends each email through our real `extractEmail`, checks every field of the answer against its label, and stores every result. That gives one accuracy number per field, which we can repeat ten times, compare between versions of the extractor, and use to fail a CI run.
 
 **In detail**
 
@@ -145,7 +175,7 @@ npx promptfoo view
 
 ### 2. Why not just vitest?
 
-**In short.** We use both. vitest tests the code around the model: the comparison rules, `deriveMessageUrgency`, the gate. That code gives the same answer every time and never calls an API. The extraction does neither: it calls the API, and with nothing changed its score moves between 145 and 148 of 154. Measuring that needs repeated runs, numbers per field and stored results, which is what promptfoo provides.
+**In short.** We use both. vitest tests the code around the model: the comparison rules, `deriveMessageUrgency`, the gate. That code gives the same answer every time and never calls an API. The extractor does neither: it calls the API, and with nothing changed its score moves between 145 and 148 of 154. Measuring that needs repeated runs, numbers per field and stored results, which is what promptfoo provides.
 
 **In detail**
 
@@ -154,7 +184,7 @@ Unit tests follow three rules. An eval of a model breaks all three:
 | Rule of a unit test | Why an eval breaks it |
 |---|---|
 | Never call the network. | The model is the thing being measured, so an eval has to call it. One eval run costs about 12.5 US cents. |
-| Same input, same answer. | The model doesn't give the same answer twice. Ten eval runs of the unchanged pipeline got 148, 146, 145, 146, 145, 146, 148, 146, 147 and 148 of 154 field comparisons right. |
+| Same input, same answer. | The model doesn't give the same answer twice. Ten eval runs of the unchanged extractor got 148, 146, 145, 146, 145, 146, 148, 146, 147 and 148 of 154 field comparisons right. |
 | Pass or fail as a whole. | An eval needs a number per field and per email, over many runs, stored so that a later version can be compared with it. |
 
 The second row is the one that matters most. Think of a bathroom scale that shows a slightly different weight each time you step on it, even though you haven't changed. One reading tells you little; you would only trust a difference bigger than the scale's wobble. The eval is that scale, and its wobble is three field comparisons (145 to 148).
@@ -265,9 +295,9 @@ Files: `assertions/fields.ts`, `assertions/schema-valid.ts`.
 
 An **assertion** is a function promptfoo calls with one answer. It returns pass or fail and a reason, for example `got ["A-44821"], expected ["A-44821","A-44907"]`. Each email gets eight: `schemaValid` for the shape of the answer, and one per field. All seven field assertions are built by one wrapper, `fieldAssertion`, which does two checks before any field is compared. Because every field goes through it, no field can skip them.
 
-**The separating question: does the problem say something about the pipeline, or about our own setup?**
+**The separating question: does the problem say something about the extractor, or about our own setup?**
 
-- **Pipeline → FAIL.** The model's answer isn't a valid extraction. For example, it returned `"intents": []`, the AI SDK rejected it, and the adapter passed the raw text on. That is a measured result. Every field check returns "wrong" with the reason `no valid extraction`, and the email stays in every count.
+- **Extractor → FAIL.** The model's answer isn't a valid extraction. For example, it returned `"intents": []`, the AI SDK rejected it, and the adapter passed the raw text on. That is a measured result. Every field check returns "wrong" with the reason `no valid extraction`, and the email stays in every count.
 - **Our setup → ERROR.** The labels are missing, for example because the metadata line was deleted from `golden-tests.ts`. Nothing about the model can be measured then, so the check throws on purpose and promptfoo marks the test case ERROR.
 - **Also our setup → ERROR, for every test case:** an export name in the config is misspelt (`fields.ts:intent` instead of `fields.ts:intents`). `tsc` doesn't catch that.
 - **No answer at all → ERROR:** an API call that fails gives the assertions nothing to check.
@@ -302,7 +332,7 @@ promptfoo adds results up per metric: after ten runs, the `intents` box shows on
 
 **Why a total can't judge an experiment.** Two reasons:
 
-- **A single total is inside the noise.** Suppose a prompt change scores 148 in one eval run. That proves nothing: the unchanged pipeline also scored 148, in runs 1, 7 and 10.
+- **A single total is inside the noise.** Suppose a prompt change scores 148 in one eval run. That proves nothing: the unchanged extractor also scored 148, in runs 1, 7 and 10.
 - **A total can hide a trade.** An invented example: a change fixes E-07 `orderNumbers` and breaks E-02 `intents`. The total stays the same; the report shows one check going up and one going down.
 
 So an experiment is ten runs before against ten runs after, judged check by check. For each check, the question is: if the change had done nothing, how likely is a split at least this lopsided, by chance alone? Below 5 %, the difference counts as real. That test is Fisher's exact test, one-sided, at the 5 % level. Its verdicts for ten runs against ten are written down once, as a fixed table in `CLAUDE.md` (Noise and comparing runs), so during an experiment they are looked up, not computed. Examples from that table:
@@ -327,12 +357,12 @@ npm run eval:report -- <export.json>
 
 Files: `gate.ts`, `gate-cli.ts`, `baseline/`.
 
-This is the part that answers that question. On every push to any branch, every night and on demand, a CI run does a type check, the unit tests, one eval run (22 API calls, about 12.5 US cents) and then the gate. A CI run takes about a minute.
+This is the part that answers that question. On every push to any branch, every night and on demand, a CI run does a type check, the tests (vitest), one eval run (22 API calls, about 12.5 US cents) and then the gate. A CI run takes about a minute.
 
 **Why not a simple threshold.** The obvious rule is "red when fewer than N field comparisons are right". Both ways of choosing N fail. Using the ten real totals (148, 146, 145, 146, 145, 146, 148, 146, 147, 148):
 
 - **"Red below 148":** seven of the ten unchanged runs would have been red. CI would go red at random, and people learn to ignore a red build.
-- **"Red below 145":** never red by chance. But the best the unchanged pipeline scored was 148, so a change that breaks three checks that never failed before can land at 145 and stay green.
+- **"Red below 145":** never red by chance. But the best the unchanged extractor scored was 148, so a change that breaks three checks that never failed before can land at 145 and stay green.
 
 **The rule the gate uses instead:** did a check fail in this eval run that was right in every baseline run? 165 checks were right in all ten baseline runs; those are the guarded ones. For every check that is wrong in the eval run:
 
@@ -362,8 +392,8 @@ npm run eval:gate -- <export.json>
 
 **Why `baseline/` is a folder, not one file.**
 
-- **A red CI run with no code changed.** Run the ten-run comparison by hand. If the table says "not harmed" (say the check comes out right 9 of 10), the pipeline is the same, so that export goes into `evals/baseline/` as a second file. The gate then counts 20 runs; the check is right in 19 of 20 and is no longer guarded.
-- **An experiment is adopted.** Its ten-run export replaces everything in the folder, because the old files measured a different pipeline.
+- **A red CI run with no code changed.** Run the ten-run comparison by hand. If the table says "not harmed" (say the check comes out right 9 of 10), the extractor is the same, so that export goes into `evals/baseline/` as a second file. The gate then counts 20 runs; the check is right in 19 of 20 and is no longer guarded.
+- **An experiment is adopted.** Its ten-run export replaces everything in the folder, because the old files measured a different extractor.
 
 So the gate gets stricter as fixes land: a check that is right in every run of a new baseline becomes guarded.
 
@@ -377,7 +407,7 @@ So the gate gets stricter as fixes land: a check that is right in every run of a
 
 ### 6. What does the baseline do, and how is it updated after a change?
 
-**In short.** The baseline is ten eval runs of the unchanged pipeline. It answers two different questions with two different tools. The CI gate asks "did a check break that never broke before?": it guards the 165 of 176 checks that were right in all ten runs, from one eval run. An experiment asks "did my change make a check better or worse?": it runs ten times and compares each check with its ten baseline runs, using a lookup table worked out once with Fisher's exact test. The table exists because intuition fails here: 4 of 10 after 0 of 10 is a real fix, but 7 of 10 after 4 of 10 happens by chance almost one time in five. When a change is adopted, its ten runs replace the baseline in the same commit.
+**In short.** The baseline is ten eval runs of the unchanged extractor. It answers two different questions with two different tools. The CI gate asks "did a check break that never broke before?": it guards the 165 of 176 checks that were right in all ten runs, from one eval run. An experiment asks "did my change make a check better or worse?": it runs ten times and compares each check with its ten baseline runs, using a lookup table worked out once with Fisher's exact test. The table exists because intuition fails here: 4 of 10 after 0 of 10 is a real fix, but 7 of 10 after 4 of 10 happens by chance almost one time in five. When a change is adopted, its ten runs replace the baseline in the same commit.
 
 **In detail**
 
@@ -506,7 +536,7 @@ npm run eval:report -- <export.json>
 
 Why replace, not add:
 
-- **The old runs measured a different pipeline.** Mixed in, they blur both. An invented example: the change makes E-07 `orderNumbers` right in 10 of 10. Added to the old baseline, it would be right in 10 of 20, so it wouldn't be guarded, and the next break of E-07 would go unnoticed. Replaced, it is 10 of 10, guarded from now on.
+- **The old runs measured a different extractor.** Mixed in, they blur both. An invented example: the change makes E-07 `orderNumbers` right in 10 of 10. Added to the old baseline, it would be right in 10 of 20, so it wouldn't be guarded, and the next break of E-07 would go unnoticed. Replaced, it is 10 of 10, guarded from now on.
 - **The next experiment must change one thing.** Compared with the old baseline, it would measure two changes at once, its own and the adopted one.
 
 That is also how the gate gets stricter over time: every check a fix brings to 10 of 10 joins the guarded ones. A fix that only reaches, say, 7 of 10 makes that check wobbling: better, but not guarded.
@@ -515,7 +545,7 @@ That is also how the gate gets stricter over time: every check a fix brings to 1
 
 1. The order is fixed: `POLICY.md` first, with a version bump; then the label; never the other way round.
 2. The gate now gives no verdict (exit code 2), because the baseline was graded against other labels or emails.
-3. Run the unchanged pipeline ten times against the new golden set and let that export replace `evals/baseline/`, in the same commit as the label or email change.
+3. Run the unchanged extractor ten times against the new golden set and let that export replace `evals/baseline/`, in the same commit as the label or email change.
 
 **D. Red, although nothing changed.** For example, a nightly run on an unchanged `main`. The gate is an alarm, not a verdict: a guarded check can fail once by chance. An example: if 1 of 11 results is wrong and nothing changed, the wrong one lands in the new run 1 time in 11, about 9 %.
 
@@ -536,7 +566,7 @@ The rules cover the "not harmed" case. I found no written rule for a check that 
 
 The roadmap's Module 5 lists which three experiments run first and in what order. The steps above, as one sequence, are only in this entry. The rules in `CLAUDE.md` are the ones that count.
 
-**Recap in technical terms.** The baseline is a repeated-trials measurement of the unchanged pipeline: per-check pass rates over ten runs. The CI gate is a regression gate guarding only the checks with a perfect baseline record; flaky and consistently failing checks are reported but quarantined from the verdict. Experiments are A/B comparisons, ten runs against ten, judged per check with one-sided Fisher's exact test at α = 0.05, precomputed into a decision table. Adopting a change replaces the baseline atomically with the experiment's runs, so the gate ratchets: fixes become guarded. Changes to the golden set invalidate the baseline, and the gate refuses to judge until it is re-measured. A false alarm on an unchanged pipeline is resolved by re-measuring and adding the alarm run itself to the baseline.
+**Recap in technical terms.** The baseline is a repeated-trials measurement of the unchanged extractor: per-check pass rates over ten runs. The CI gate is a regression gate guarding only the checks with a perfect baseline record; flaky and consistently failing checks are reported but quarantined from the verdict. Experiments are A/B comparisons, ten runs against ten, judged per check with one-sided Fisher's exact test at α = 0.05, precomputed into a decision table. Adopting a change replaces the baseline atomically with the experiment's runs, so the gate ratchets: fixes become guarded. Changes to the golden set invalidate the baseline, and the gate refuses to judge until it is re-measured. A false alarm on an unchanged extractor is resolved by re-measuring and adding the alarm run itself to the baseline.
 
 **As of** 08.11.2026, Module 4. The baseline from 02.10.2026, as recorded at the end of Module 3. Table and experiment rule: `CLAUDE.md`, Noise and comparing runs. Gate and baseline rules: `CLAUDE.md`, CI, including the two-file rule added in Module 3.9. The order of steps in B is put together from those rules and the roadmap's Module 5; it isn't written as a sequence anywhere else. Not checked against the current files.
 
@@ -728,9 +758,9 @@ For the last two rows, `deriveMessageUrgency` would have to decide which field t
 
 **In detail**
 
-**From our code to Anthropic and back.** `extractEmail` calls `generateText` with `Output.object({ schema: emailExtractionSchema })`. One call goes through these stages:
+**From our code to Anthropic and back.** `extractEmail` calls `generateText` with `Output.object({ schema: emailExtractionSchema })`. One call goes through these stations:
 
-| Stage | Where | Who | What happens |
+| Station | Where | Who | What happens |
 |---|---|---|---|
 | 1 | our machine, before the call | the AI SDK | Converts the Zod schema to JSON Schema and puts it in the request body under `output_config.format.schema`. |
 | 2 | Anthropic's servers, while the model writes | Anthropic | Uses that JSON Schema to restrict which tokens the model may choose next. |
@@ -738,7 +768,7 @@ For the last two rows, `deriveMessageUrgency` would have to decide which field t
 | 4 | our machine, after the reply | the AI SDK | Reads the text as JSON and checks it against the full Zod schema. Passes: `output` is typed data. Fails: the call throws. |
 | 5 | the eval only | our assertions | Check the shape once more, then compare each field with its label (entries 1 and 3). |
 
-**Stage 1: what survives the conversion.** JSON Schema can't express everything a Zod schema says, so part of the schema never reaches Anthropic as a rule. We checked this by dumping the request body (`docs/request-body-reference.json`), twice:
+**Station 1: what survives the conversion.** JSON Schema can't express everything a Zod schema says, so part of the schema never reaches Anthropic as a rule. We checked this by dumping the request body (`docs/request-body-reference.json`), twice:
 
 | In `src/schema.ts` | What Anthropic receives | Enforced by Anthropic? |
 |---|---|---|
@@ -754,7 +784,7 @@ For the last two rows, `deriveMessageUrgency` would have to decide which field t
 
 The last row matters on its own: every `.describe()` sentence is prompt text that happens to be stored in the schema file. Changing one changes what the model is told.
 
-**Stage 2: what "only what the schema allows" means.** A model writes one token at a time. At each step it computes a probability for every token it could write next and picks one. With a schema, Anthropic first removes every token that would make the answer break the schema, and the model picks among the rest. This is called constrained decoding. It isn't the model obeying a rule; the model simply can't choose a token that was removed. Examples:
+**Station 2: what "only what the schema allows" means.** A model writes one token at a time. At each step it computes a probability for every token it could write next and picks one. With a schema, Anthropic first removes every token that would make the answer break the schema, and the model picks among the rest. This is called constrained decoding. It isn't the model obeying a rule; the model simply can't choose a token that was removed. Examples:
 
 | The answer so far | What the model may write next |
 |---|---|
@@ -776,7 +806,7 @@ Three ways an answer can still break the shape, even with constrained decoding:
 - **The answer is cut off** at `maxOutputTokens` (2,000 in our code). The JSON stops in the middle. The highest output we have measured was 484 tokens, so this is unlikely but possible.
 - **The model refuses** instead of answering.
 
-**Stage 4: the check on our side.** The AI SDK always does this check; we don't write it. It uses the full Zod schema, so it catches what Anthropic didn't enforce. Two errors are possible, and both are created by the AI SDK on our machine, not sent by Anthropic:
+**Station 4: the check on our side.** The AI SDK always does this check; we don't write it. It uses the full Zod schema, so it catches what Anthropic didn't enforce. Two errors are possible, and both are created by the AI SDK on our machine, not sent by Anthropic:
 
 | What came back | Result |
 |---|---|
@@ -785,7 +815,7 @@ Three ways an answer can still break the shape, even with constrained decoding:
 | no text at all, for example cut off before any was written | `NoOutputGeneratedError` |
 | an HTTP error from Anthropic: 401 (bad key), 429 (too many requests), 529 (overloaded) | No answer to check. For errors that may pass, such as 429 or 529, the AI SDK first sends the same request again a few times; then it throws `APICallError` or `RetryError`. |
 
-**Nothing retries a failed check.** The automatic retry in the last row only resends the same request after an HTTP error. It knows nothing about the schema. When the check in stage 4 fails, the call throws once and the error goes to whoever called `extractEmail`. The model is not called again and never sees the Zod error. A retry that shows the model its error would be a loop we write ourselves: catch the error, add its message to the conversation, call again. As far as the chats record, `extractEmail` has never had such a loop.
+**Nothing retries a failed check.** The automatic retry in the last row only resends the same request after an HTTP error. It knows nothing about the schema. When the check in station 4 fails, the call throws once and the error goes to whoever called `extractEmail`. The model is not called again and never sees the Zod error. A retry that shows the model its error would be a loop we write ourselves: catch the error, add its message to the conversation, call again. As far as the chats record, `extractEmail` has never had such a loop.
 
 **Where the error ends up today:**
 
@@ -794,7 +824,7 @@ Three ways an answer can still break the shape, even with constrained decoding:
 
 **How often it has happened.** In Module 3.5, a stand-in API (not the real model) returned HTTP 200 with `"intents": []`, and the AI SDK threw `NoObjectGeneratedError` as expected. The real model has produced no answer with the wrong shape in our runs: 20 of 20 at the end of Module 2, and 220 of 220 in the ten baseline runs.
 
-**Stage 5: shape is not content.** All four stages check the shape. The eval checks the content, with three invented answers to an email about order A-61150:
+**Station 5: shape is not content.** All four stations check the shape. The eval checks the content, with three invented answers to an email about order A-61150:
 
 | The model's answer | Shape | Content | Caught by |
 |---|---|---|---|

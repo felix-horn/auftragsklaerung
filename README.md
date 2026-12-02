@@ -20,17 +20,17 @@ Modulen; nichts wird automatisch versendet.
 
 ## What it does today
 
-| Step | Done by | What happens | Code |
+| Stage | Done by | What happens | Code |
 |---|---|---|---|
-| 1. Extraction | model, one request | Records the intents, order and customer numbers, the requested action, a stated deadline and escalation signals. Structured output, validated with Zod. | `src/extract.ts`, `src/schema.ts` |
+| 1. Extraction stage | model, one request | Records the intents, order and customer numbers, the requested action, a stated deadline and escalation signals. Structured output, validated with Zod. | `src/extract.ts`, `src/schema.ts` |
 | 2. Urgency of the message | code | low, medium or high, from the escalation signals and the deadline (R-13) | `src/urgency.ts` |
-| 3. ERP lookup | code | Finds the customer by the sender address (R-14), looks up each recorded order number (R-15), shows only the sender's own orders (R-16) | `src/erp-stage.ts`, `src/erp-client.ts` |
+| 3. ERP stage | code | Finds the customer by the sender address (R-14), looks up each recorded order number (R-15), shows only the sender's own orders (R-16) | `src/erp-stage.ts`, `src/erp-client.ts` |
 | 4. Urgency after the lookup | code | Raised to at least medium for an overdue delivery promise or a cancellation before shipping (R-17) | `src/urgency.ts` |
 
-`processEmail` in `src/process-email.ts` runs the four steps in order. R-xx are
-rule IDs in [`docs/POLICY.md`](docs/POLICY.md). The eight intent categories:
-order status, complaint, purchase inquiry, invoice question, cancellation,
-document request, spam, other.
+`processEmail` in `src/process-email.ts`, the processing pipeline, runs the four
+stages in order. R-xx are rule IDs in [`docs/POLICY.md`](docs/POLICY.md). The
+eight intent categories: order status, complaint, purchase inquiry, invoice
+question, cancellation, document request, spam, other.
 
 Planned (see [Status](#status)): retrieval over the company's terms, German
 reply drafts, a human approval queue.
@@ -84,18 +84,18 @@ of the model's answer, against the mock ERP over HTTP.
   prompt cannot move a label. The prompt is an implementation under test.
 - **The model records facts; code makes the decisions.** Urgency and which ERP
   lookups run follow from recorded facts by fixed rules, so they are code with
-  unit tests. No model calls the ERP and no ERP answer reaches the extraction,
-  so the extraction can only record what the email says (R-01). Model-driven
+  unit tests. No model calls the ERP and no ERP answer reaches the extractor,
+  so the extractor can only record what the email says (R-01). Model-driven
   tool calling was built and compared first: over raw HTTP in Module 1, then
   with the AI SDK in `04_module/` (the loop by hand,
   the loop run by the SDK, a ReAct-style action field, tool choice settings),
-  then rejected for this step. Reasons and rejected designs: `CLAUDE.md`,
+  then rejected for this stage. Reasons and rejected designs: `CLAUDE.md`,
   section "ERP stage".
 - **Evals where the model decides, tests where code does.** After the extraction
-  only code runs, and the eval already grades every field the ERP stage reads.
-  So the whole pipeline is checked by a test with the golden labels in place of
-  the model's answer, not by a second eval. An eval of the whole pipeline earns
-  its place once another model step follows: the reply drafts.
+  stage only code runs, and the eval already grades every field the ERP stage
+  reads. So the whole pipeline is checked by a test with the golden labels in
+  place of the model's answer, not by a second eval. An eval of the whole pipeline
+  earns its place once another model stage follows: the reply drafts.
 - **Permissions are enforced in code, not in the prompt.** The requester is the
   registered sender address, never a customer number in the text. Another
   customer's order and a missing order get the same answer, so the answer does
@@ -119,7 +119,7 @@ of the model's answer, against the mock ERP over HTTP.
 | Golden set | 22 German emails as typed TypeScript, Zod-validated on load, labelled from `POLICY.md` alone; each case records the policy version that decided it |
 | Second annotator | Gemini in a fresh session with only `POLICY.md`, `LABELLING.md` and the email texts: 148 of 154 field labels agreed (96.1%) before reconciliation. This measures how clearly the policy decides, not the model. |
 | Checks | 8 per email (schema validity and 7 fields), 176 per run |
-| Ten runs of the unchanged pipeline (25.11.2026) | 145–148 of 154 field comparisons right per run; 15–17 of 22 emails with every field right; 165 of 176 checks right in all ten runs, 5 wrong in all ten, 6 varying |
+| Ten runs of the unchanged extractor (25.11.2026) | 145–148 of 154 field comparisons right per run; 15–17 of 22 emails with every field right; 165 of 176 checks right in all ten runs, 5 wrong in all ten, 6 varying |
 | Cost | about 12.5 US cents per run of 22 emails, about 0.6 US cents per email (one request to claude-sonnet-5) |
 
 The six checks that are wrong in every run are known. Each has a recorded
@@ -127,11 +127,11 @@ experiment in `CLAUDE.md` (Open experiments); Module 5 runs three of them.
 `npm run eval:report` lists them.
 
 **CI gate.** GitHub Actions runs on every push, every night and on demand:
-generated code check, type check, unit tests, one eval run against the real API,
+generated code check, type check, tests (vitest), one eval run against the real API,
 then the gate. The gate turns the build red when a check that was right in all
 baseline runs is wrong, and gives no verdict on API errors or changed labels.
 Checks that were wrong in some or all baseline runs are listed but never decide
-a single run. Whether a change made the pipeline better or worse is a ten-run
+a single run. Whether a change made the extractor better or worse is a ten-run
 comparison, judged per check with a fixed table from Fisher's exact test
 (one-sided, α = 0.05). A CI run takes about a minute. Demonstrated on 07.10.2026
 on a throwaway branch: removing one sentence from a schema field description
@@ -189,7 +189,7 @@ cp .env.example .env   # add ANTHROPIC_API_KEY for the API commands
 
 | Command | What it does | API |
 |---|---|---|
-| `npm test` | unit tests (vitest) | no |
+| `npm test` | all tests (vitest): unit, integration, component | no |
 | `npx tsc --noEmit` | type check | no |
 | `npm run golden:check` | validates the golden set | no |
 | `npm run golden:coverage` | which golden emails exercise each rule situation, and the gaps | no |

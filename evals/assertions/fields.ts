@@ -32,13 +32,13 @@ function fieldAssertion(check: FieldCheck) {
     // 1. The labels arrive as test metadata (golden-tests.ts), which promptfoo
     //    types as `any`; safeParse checks them and gives back their type.
     //    Missing labels are a problem of the harness, not a result of the
-    //    pipeline, so this throws and promptfoo reports an ERROR.
+    //    extractor, so this throws and promptfoo reports an ERROR.
     const labels = goldenLabelsSchema.safeParse(context.test.metadata?.labels);
     if (!labels.success) {
       throw new Error(`${context.test.description}: no labels in metadata`);
     }
 
-    // 2. A schema failure is a result of the pipeline: the output is then the
+    // 2. A schema failure is a result of the extractor: the output is then the
     //    model's raw text, and every field counts as wrong. This returns a
     //    failed result instead of throwing, because a throw would make the
     //    case an ERROR and remove it from every field's count.

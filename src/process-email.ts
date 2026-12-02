@@ -42,11 +42,12 @@ export type ProcessedEmail = {
 };
 
 /**
- * The pipeline for one email, one step after the other:
- * 1. the extraction: one model request;
+ * The processing pipeline for one email: its four stages, one after the
+ * other:
+ * 1. the extraction stage: one model request;
  * 2. the urgency of the message alone, from escalation signals and a
  *    stated deadline (R-13);
- * 3. the ERP lookup: the customer found by the sender address (R-14), the
+ * 3. the ERP stage: the customer found by the sender address (R-14), the
  *    extracted order numbers looked up (R-15), only that customer's orders
  *    shown (R-16);
  * 4. the urgency after the lookup: raised by an overdue promise or a
