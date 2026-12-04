@@ -1,0 +1,118 @@
+# Measurements
+
+Every measured number, moved from CLAUDE.md on 04.12.2026, wording
+unchanged. A section named in the text ("Noise and comparing runs") is a
+file in docs/decisions/.
+
+## Observed numbers (20-email set, module-2 tag)
+
+- Input: ~1890–2000 tokens per email
+- Output: 75–484 tokens per email; reasoning tokens 0 on clean cases, 200–350 on
+  hard ones
+- All 20 schema-valid
+
+## Observed numbers (22-case set, first promptfoo run, 29.09.2026)
+
+- All 22 schema-valid. 18 s at promptfoo's default concurrency of 4.
+- Input: 1892–2004 tokens per email, 42,924 in total
+- Output: 75–594 tokens per email (mean 178), 3,920 in total. Highest: E-17 594,
+  E-18 430, E-16 251. Lowest: E-05 and E-19, 75 each.
+- Cost of one full run: about 12.5 US cents ($2 / $10 per million input / output
+  tokens for claude-sonnet-5; output includes thinking).
+
+## Observed numbers (22-case set, 3.6 baseline, 01.10.2026)
+
+- Single-run baseline until 3.7: eval-iSz-2026-10-01T16:56:58, 0 errors.
+  Tokens 42,924 input / 3,961 output, about 12.5 US cents.
+- Correct out of 22: schemaValid 22, intents 20, requestedAction 21, orderNumbers
+  19, customerNumbers 21, escalationSignals 22, deadlineStated 22, urgency 22.
+  Field comparisons 147/154 (95.5%; the 3.3 annotator agreement was 148/154 on the
+  same seven fields, but it measured the policy's clarity, not the model). Cases
+  with every field right: 16/22.
+- The 29.09 answers (eval-qe7-2026-09-29T16:58:53), graded with the same checks in
+  a scratch copy: 146/154, 15/22 cases. Same misses as the baseline in E-07, E-14,
+  E-16, E-18, E-21; differences: see Golden set, seen in the first runs.
+
+## Observed numbers (22-case set, 3.7, ten runs, 02.10.2026)
+
+- Baseline until 25.11.2026: eval-6y4-2026-10-02T13:59:42 (`--repeat 10`; in
+  the repo from 3.8 to 4.8 as evals/baseline/eval-3.7-repeat10.json, since then
+  in git history only), 220
+  results, 0 errors. Tokens 429,240 input /
+  40,425 output, about 1.26 US dollars.
+- Correct out of 220: schemaValid 220, intents 195, requestedAction 210,
+  orderNumbers 198, customerNumbers 210, escalationSignals 220, deadlineStated 212,
+  urgency 220. Answers with every check right: 159/220.
+- Per run (run k = the k-th result of each case): field comparisons 148, 146, 145,
+  146, 145, 146, 148, 146, 147, 148 (145–148 of 154); emails fully right 17, 15,
+  15, 15, 16, 16, 17, 15, 16, 17 (15–17 of 22). The 01.10 (147, 16) and 29.09
+  (146, 15) runs lie inside this range.
+- Of 176 checks per run, 165 were right in all ten runs, 6 wrong in all ten and 5
+  changed (Golden set, seen in the 3.7 ten runs). Only the 5 move a run's total;
+  the 6 cap it at 148.
+
+## Observed numbers (4.7, E-06 through the pipeline, 17. and 19.11.2026)
+
+Felix's runs of `npm run process:golden-email -- E-06 <sender>` on his Mac,
+real model, mock ERP with mock-erp/data.json.
+- 19.11.2026, lookup day 2026-11-19, mock running:
+  einkauf@kessler-fluidtechnik.example → customer K-51320, A-44821
+  in_progress, promised 2026-11-06, urgency low → medium (raised by R-17);
+  bestellung@wendt-maschinenbau.example → customer K-58047, A-44821 „Kein
+  Auftrag mit dieser Nummer für diesen Kunden.“, low;
+  info@unbekannt.example → „Absender ist keinem Kunden zugeordnet.“, low.
+  The module's done-when was met.
+- 17.11.2026, mock stopped, the same three senders: `no_connection …
+  ECONNREFUSED` on stderr, „Auftragsbestand nicht erreichbar.“, low each
+  time; the model request ran anyway.
+- The six extractions of E-06 were all right. requestedAction: „Status der
+  Bestellung A-44821 mitteilen“ 3×, „Status der Bestellung mitteilen“ 2×,
+  „Versandstatus zu Bestellung A-44821 mitteilen“ 1×. 1,957 input tokens
+  each; 98–134 output tokens.
+
+## Observed numbers (22-case set, 4.8, ten runs, 25.11.2026)
+
+- Baseline since 25.11.2026: eval-NyC-2026-11-25T12:51:55 (`--repeat 10`,
+  evals/baseline/eval-4.8-repeat10.json), 220 results, 0 errors. Tokens
+  429,230 input / 39,592 output, about 1.25 US dollars, 2 min 5 s. Run because
+  E-08's text changed (Golden set); the extractor is unchanged since 3.7.
+- Correct out of 220: schemaValid 220, intents 195, requestedAction 211,
+  orderNumbers 199, customerNumbers 210, escalationSignals 220, deadlineStated
+  215, urgency 220. Answers with every check right: 161/220.
+- Per run: field comparisons 147, 148, 145, 148, 147, 146, 147, 148, 147, 147
+  (145–148 of 154, as in 3.7); emails fully right 16, 17, 15, 17, 16, 15, 16,
+  17, 16, 16 (15–17 of 22, as in 3.7).
+- Of 176 checks per run, 165 were right in all ten runs, 5 wrong in all ten and
+  6 changed:
+  - Wrong in all ten: E-07 orderNumbers `["78432"]`; E-16 intents (adds
+    `complaint`; also `other` in 5); E-18 intents (adds `order_status`; once
+    `order_status` alone); E-21 K-62418 in orderNumbers, customerNumbers empty.
+  - Changed between runs: E-08 deadlineStated 8/10 ("Freitag" 2×); E-12 intents
+    6/10 (adds `complaint` 4×); E-12 orderNumbers 9/10 (`[]` 1×); E-12
+    deadlineStated 7/10 ("30.04." 3×); E-14 requestedAction 1/10 (null once;
+    wrong in all ten in 3.7); E-17 intents 9/10 (`other` 1×).
+- E-08 with „Bestellung 52880“ next to „Kundennummer 66017“: orderNumbers
+  `["52880"]` and customerNumbers `["66017"]` in all ten runs, so the model
+  keeps both unprefixed numbers apart (R-09 Stufe 2).
+- Against 3.7, per check with the table (Noise and comparing runs): no check of
+  the 21 unchanged emails moved far enough to count. E-14 requestedAction
+  0/10 → 1/10 and E-12 deadlineStated 4/10 → 7/10 are within chance.
+
+## Observed numbers (22-case set, CI, from 06.10.2026)
+
+- First CI eval runs on main (one run each, gate green): 06.10 eval-nmJ 16/22
+  emails, 147/154 fields (the 6 always-wrong checks plus E-12 deadlineStated
+  "30.04."); 07.10 eval-OL4 17/22, 148/154 (the 6 only). Both inside the 3.7 range.
+- Scheduled runs (the false-alarm count, see Gate false alarms under Deferred
+  design questions): 08.10 eval-ot3, gate green, 17/22 emails, 148/154 fields
+  (the 6 always-wrong checks only), inside the 3.7 range. Due at 03:17 UTC,
+  started at 10:43 UTC: 7 h 26 min late (GitHub documents delays under load).
+  08.–16.10 (runs #8 to #22, read off the Actions list on 17.10): one scheduled
+  run every day, none dropped, all nine green; started 5 h 00 min to 7 h 44 min
+  late (08:17–11:01 UTC). False alarms so far: 0 in 9 scheduled runs.
+- Tokens per run 42,924 input / 3,937–4,189 output, about 12.5–12.8 US cents. Eval
+  step 15–17 s at concurrency 4; whole CI run 57–83 s.
+- Step 5 demo (branch demo/break-prompt, deleted afterwards): removing "Do not
+  include requested or promised delivery dates." from the deadlineStated
+  description made E-10 answer deadlineStated "15.04." (label null), and urgency
+  followed (medium, label low). Both checks were 10/10 in the baseline: gate red.

@@ -15,7 +15,7 @@ import { deriveMessageUrgency } from "../../src/2-message-urgency/message-urgenc
 // The config loads each one by name (file://assertions/fields.ts:intents)
 // and gives it a metric of the same name,
 // so promptfoo counts the results field by field.
-// The comparison rules are in CLAUDE.md, section Eval comparison (Module 3.4).
+// The comparison rules are in docs/decisions/eval-comparison.md.
 
 type FieldCheck = (
   extraction: EmailExtraction,
@@ -116,7 +116,7 @@ export const deadlineStated = fieldAssertion((extraction, labels) => {
 // whether a deadline is stated. This check passes the answer through that
 // rule and grades the urgency of the message, before the ERP lookup. It
 // fails only when escalationSignals or deadlineStated fails too
-// (CLAUDE.md, Eval assertions).
+// (docs/decisions/eval-assertions.md).
 export const urgency = fieldAssertion((extraction, labels) => {
   const got = deriveMessageUrgency(extraction);
   return graded(got === labels.urgency, show(got), show(labels.urgency));

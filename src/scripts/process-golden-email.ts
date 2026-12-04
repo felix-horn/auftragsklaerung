@@ -6,8 +6,8 @@
 // Then, for example:
 //   npm run process:golden-email -- E-06 einkauf@kessler-fluidtechnik.example
 //
-// The golden set has no sender addresses (CLAUDE.md, ERP stage, Test
-// data), so the address is typed in: the bare address, because the
+// The golden set has no sender addresses (docs/decisions/erp-stage.md,
+// Test data), so the address is typed in: the bare address, because the
 // customer is found by the sender address alone (R-14). The lookup day is
 // today in Germany. A lookup that ends as "unreachable" prints its problem
 // for developers on stderr, before the result.

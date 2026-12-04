@@ -2,7 +2,8 @@ import { z } from "zod";
 
 // The gate (Module 3.8): judges one eval run against the baseline.
 // The baseline is every export of the unchanged extractor in evals/baseline/,
-// added up whatever the number of runs per file (which files: CLAUDE.md, CI).
+// added up whatever the number of runs per file
+// (which files: docs/decisions/ci.md).
 // A check (one of the eight results for one email) that was right in every
 // baseline run is guarded: if it is wrong in the eval run, the gate turns red.
 // A check that was wrong in some or all baseline runs is listed, but never
@@ -122,7 +123,7 @@ export function judge(baselines: EvalExport[], run: EvalExport): Verdict {
     return {
       outcome: "no verdict",
       reasons: [
-        `${run.evalId} has ${repeated[0][1].length} results for ${repeated[0][0]}: the gate judges one eval run. Compare repeated runs with the table in CLAUDE.md.`,
+        `${run.evalId} has ${repeated[0][1].length} results for ${repeated[0][0]}: the gate judges one eval run. Compare repeated runs with the table in evals/README.md.`,
       ],
     };
   }

@@ -1,6 +1,6 @@
 # Explanations
 
-Quick lookups for this repo: what a file is for, and why something is built the way it is. Each entry should take under a minute to read. The full reasoning is in `CLAUDE.md` and in the code comments; where this file disagrees with them, they are right.
+Quick lookups for this repo: what a file is for, and why something is built the way it is. Each entry should take under a minute to read. The full reasoning is in `docs/decisions/` and in the code comments; where this file disagrees with them, they are right.
 
 [Words used in this project](#words-used-in-this-project), at the end, is the project's glossary: every term has one meaning, and `CLAUDE.md`, `README.md`, code comments and commit messages use it in that meaning. A new or renamed term goes into that table in the same commit (`CLAUDE.md`, Conventions).
 
@@ -106,7 +106,7 @@ mock-erp/server.ts
 | `.env.example` | `ERP_BASE_URL=http://127.0.0.1:4100`: the mock's address |
 | `.github/workflows/ci.yml` | The step "Generated code matches contracts/" fails if `npm run erp:generate` was forgotten or a generated file was edited. |
 
-Deleted in 4.9: `04_module/try-erp-client.ts` and the practice server. Older chats mention them; read them with `git show module-4:04_module/<file>`. When the ERP team sends a new document: `CLAUDE.md`, *ERP contract (Module 4.5)*, has the steps.
+Deleted in 4.9: `04_module/try-erp-client.ts` and the practice server. Older chats mention them; read them with `git show module-4:04_module/<file>`. When the ERP team sends a new document: `docs/decisions/erp-contract.md` has the steps.
 
 *As of 02.12.2026, end of Module 4.*
 
@@ -163,7 +163,7 @@ About 2,100 lines of code and labels, plus one 67,000-line data file: the baseli
 |---|---|---|
 | Question | Did a check break that never broke? | Did my change make a check better or worse? |
 | Runs | 1, on every push and every night | 10, by hand, against the baseline's 10 |
-| Rule | wrong now, but right in all 10 baseline runs → red | the table in `CLAUDE.md` (worked out from Fisher's exact test): 0/10 counts as fixed from 4/10; 10/10 counts as harmed at 6/10 |
+| Rule | wrong now, but right in all 10 baseline runs → red | the table in `docs/decisions/noise-and-comparing-runs.md` (worked out from Fisher's exact test): 0/10 counts as fixed from 4/10; 10/10 counts as harmed at 6/10 |
 
 165 of the 176 checks are guarded checks: right in all ten baseline runs, so only they can turn CI red. The other 11 are listed, but don't decide.
 
@@ -173,7 +173,7 @@ About 2,100 lines of code and labels, plus one 67,000-line data file: the baseli
 - **A label or golden email changes:** the gate gives no verdict until the extractor has been run ten times again (done on 25.11.2026, after E-08's text changed).
 - **CI is red, but nothing changed:** run ten times by hand. If the table says "not harmed", add the ten-run export and the red run's own result file.
 
-The rules are in `CLAUDE.md`, *Noise and comparing runs* and *CI*. [`evals/README.md`](../evals/README.md) explains them in practice: which checks are guarded and why a check right in 9 of 10 runs can't decide a CI run, and which runs go into the baseline (not every run: green runs never do).
+The rules are in `docs/decisions/noise-and-comparing-runs.md` and `docs/decisions/ci.md`. [`evals/README.md`](../evals/README.md) explains them in practice: which checks are guarded and why a check right in 9 of 10 runs can't decide a CI run, and which runs go into the baseline (not every run: green runs never do).
 
 *As of 02.12.2026: baseline `eval-4.8-repeat10.json` from 25.11.2026.*
 
@@ -251,7 +251,8 @@ Each word below has one meaning in this project, and `CLAUDE.md`, `README.md`, c
 |---|---|
 | golden set | The 22 German emails in `evals/golden/cases.ts`, each with its correct labels. |
 | label | The correct value of one field for one golden email, decided from `POLICY.md` alone. |
-| rule | One numbered business rule in `POLICY.md`, such as R-12 (Fristen). Its ID is never renumbered or reused. |
+| rule | One numbered business rule in `POLICY.md`, such as R-12 (Fristen). Its ID is never renumbered or reused. A file in `.claude/rules/` is a Claude Code rule, always called that. |
+| Claude Code rule | A file in `.claude/rules/`: instructions for one part of the repo, which Claude Code loads when it reads or edits a file that the rule's `paths:` names (since 04.12.2026). `CLAUDE.md`, "Where things are", lists them. Not a business rule. |
 | convention | One instruction in `LABELLING.md` on how to write a label down. It never decides what the label is. |
 | annotator | Whoever labels the golden set: Felix, and in Module 3.3 a second annotator, Gemini, in a fresh session with only `POLICY.md`, `LABELLING.md` and the emails. |
 | pipeline (processing pipeline) | `processEmail` in `src/process-email.ts`: email text, sender address and lookup day in, its four stages run one after the other. Never CI, never what the eval runs. |
@@ -266,7 +267,7 @@ Each word below has one meaning in this project, and `CLAUDE.md`, `README.md`, c
 | Zod schema | `emailExtractionSchema` in `src/1-extraction/schema.ts`: the full definition of an extraction, including rules that JSON Schema can't express. |
 | JSON Schema | A standard format for describing JSON. The AI SDK converts the Zod schema into it, and that copy is what Anthropic receives. |
 | token | The unit a model writes in: a word or a piece of one. |
-| eval | A measurement that calls the model: promptfoo sends the 22 golden emails through the extractor and grades every field of each answer. The answers vary, so runs are repeated, and each run costs money. "Eval of the whole pipeline" names an eval that would grade the pipeline's result instead; we have none (`CLAUDE.md`, ERP stage). |
+| eval | A measurement that calls the model: promptfoo sends the 22 golden emails through the extractor and grades every field of each answer. The answers vary, so runs are repeated, and each run costs money. "Eval of the whole pipeline" names an eval that would grade the pipeline's result instead; we have none (`docs/decisions/erp-stage.md`). |
 | eval run | One pass of all 22 golden emails through the extractor: 22 API calls, about 12.5 US cents. |
 | check | One assertion on one email, such as E-08 `deadlineStated`. 22 emails × 8 assertions = 176 checks per eval run. |
 | guarded check | A check that was right in all ten baseline runs. If it is wrong in a CI run, the gate turns red. The baseline decides per email which checks are guarded: 165 of 176 today. |
@@ -277,7 +278,7 @@ Each word below has one meaning in this project, and `CLAUDE.md`, `README.md`, c
 | CI | GitHub Actions running `.github/workflows/ci.yml` on every push, every night and on demand. Not a pipeline, and not CI/CD: nothing is deployed. |
 | CI run | One run of the CI workflow: type check, tests (vitest), one eval run, then the gate. On a push, the eval run and the gate only when the push changed an eval input; scheduled and manual runs always run them. |
 | eval input | A file whose change can move an eval run or the gate's verdict: every file under `evals/`, every file the eval's entry points import (as the TypeScript compiler resolves them, so `src/2-message-urgency/message-urgency.ts` too), and `package.json`, `package-lock.json`, `tsconfig.json`, the CI workflow. A push that changes none runs no eval (`evals/eval-inputs.ts`). |
-| workflow | Always qualified: the CI workflow (`.github/workflows/ci.yml`); a workflow in Anthropic's sense (predefined code paths, as opposed to an agent that picks its own steps; the pipeline is one, `CLAUDE.md`, ERP stage); an n8n workflow (Module 14). |
+| workflow | Always qualified: the CI workflow (`.github/workflows/ci.yml`); a workflow in Anthropic's sense (predefined code paths, as opposed to an agent that picks its own steps; the pipeline is one, `docs/decisions/erp-stage.md`); an n8n workflow (Module 14). |
 | test (vitest) | One `test(...)` block in a `*.test.ts` file. Same result every run, free, pass or fail; never calls the API. Its level says how much of the system it runs (entry 8). |
 | unit test | A test of one function or file, with no server: `src/3-erp/erp-stage.test.ts`. Sits next to its file. |
 | integration test | Our code against a real HTTP server: the ERP client against the mock ERP, `tests/integration/erp-client.test.ts`. |
@@ -316,7 +317,7 @@ Each word below has one meaning in this project, and `CLAUDE.md`, `README.md`, c
 | 02.12.2026 | "pipeline test", "pipeline case" (`tests/component/pipeline-cases.test.ts` and `pipeline-cases.ts`) | "policy test", "policy case" (`tests/component/policy-cases.test.ts`, one file) | The other component test runs the same pipeline; what sets this one apart is that it checks the code against `POLICY.md` as Felix reads it. |
 | 02.12.2026 | "expected outcome" for what a policy case states (`ExpectedOutcome`) | "expected result" (`ExpectedResult`) | "Outcome" means what one order lookup gives the clerk (R-16); an expected result holds one outcome per order. |
 | 04.12.2026 | `tests/component/policy-cases.test.ts` for the policy cases and the policy test together | `tests/component/policy-acceptance-cases.ts` (the cases) and `tests/component/process-email-against-policy-cases.test.ts` (the policy test) | A file named `x.test.ts` reads as the test of `x.ts`, so the old name read as a test of the cases themselves. The new names say what the cases are and what the test runs. Not `policy-cases-decided-by-felix.ts` (briefly used the same day): code names roles, not people. |
-| 04.12.2026 | "Felix" and "Claude" for who decides or writes something, in code comments | "the policy owner", "the code's author" | A company names roles; people change jobs. `CLAUDE.md` and commit messages still say who decided what. |
+| 04.12.2026 | "Felix" and "Claude" for who decides or writes something, in code comments | "the policy owner", "the code's author" | A company names roles; people change jobs. `docs/decisions/` and commit messages still say who decided what. |
 | 04.12.2026 | "the model request" for what `processEmail` gets passed in (`ExtractEmail`); "fake model request" in tests | "the extractor"; "fake extractor" (`fakeExtractor`) | What is passed in is `extractEmail` or a fake of it, and the extractor is `extractEmail`. "Model request" still names the one request the extractor sends. |
 | 04.12.2026 | "record" in four other meanings: documentation ("recorded in `CLAUDE.md`", step 4.9 "Records"); what the extractor puts into a field ("the extraction recorded", "recorded order number"); `POLICY.md`'s „festgehalten“ for an ERP outcome text; a check's history ("perfect baseline record") | "documentation", "documented"; "extracted"; "returns"; "right in all ten baseline runs" or "guarded" | "Record" keeps one meaning: a customer record or an order record in the ERP's data. Older text, such as commits and the roadmap's revision history, keeps the old wording. |
 | 04.12.2026 | `src/entry-points/` for the folder of what `npm run` starts | `src/scripts/` | "Entry point" is the wider term: the promptfoo provider is one too, and Modules 7 and 8 bring the application's own. The folder holds developer scripts only. "Entry point" keeps its meaning. |

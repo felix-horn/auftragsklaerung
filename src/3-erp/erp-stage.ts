@@ -1,11 +1,11 @@
 import type { Customer, Order } from "./erp-contract.js";
 
-// Rules of the ERP stage (CLAUDE.md, ERP stage): who is asking, found by the
-// sender address (R-14); which extracted numbers are looked up (R-15); what
-// the sender's customer may see (R-16).
+// Rules of the ERP stage (docs/decisions/erp-stage.md): who is asking,
+// found by the sender address (R-14); which extracted numbers are looked
+// up (R-15); what the sender's customer may see (R-16).
 // They belong to our code, not to the ERP: the ERP compares addresses
-// exactly, never adds "A-" and returns any order to any caller (CLAUDE.md,
-// Mock ERP).
+// exactly, never adds "A-" and returns any order to any caller
+// (docs/decisions/mock-erp.md).
 
 /**
  * R-14: the sender address in lower case, because upper and lower case
@@ -90,9 +90,10 @@ export function revealOrderOnlyToOwner(
   }
 }
 
-// What the ERP stage needs from an ERP: the two lookups (CLAUDE.md, ERP
-// stage). The stage gets an Erp passed in instead of building one: the
-// caller decides which ERP it talks to, and tests pass an in-memory fake.
+// What the ERP stage needs from an ERP: the two lookups
+// (docs/decisions/erp-stage.md). The stage gets an Erp passed in instead
+// of building one: the caller decides which ERP it talks to, and tests
+// pass an in-memory fake.
 // src/3-erp/erp-client.ts implements it over HTTP; an entry point builds that
 // client from ERP_BASE_URL (src/scripts/utils/config.ts), for the mock
 // or a real ERP.

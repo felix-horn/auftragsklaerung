@@ -93,8 +93,8 @@ ownership in `.github/CODEOWNERS`).
   tool calling was built and compared first: over raw HTTP in Module 1, then
   with the AI SDK in Module 4.1 (the loop by hand, the loop run by the SDK, a
   ReAct-style action field, tool choice settings; scripts at the tag `module-4`),
-  then rejected for this stage. Reasons and rejected designs: `CLAUDE.md`,
-  section "ERP stage".
+  then rejected for this stage. Reasons and rejected designs:
+  [`docs/decisions/erp-stage.md`](docs/decisions/erp-stage.md).
 - **Evals where the model decides, tests where code does.** After the extraction
   stage only code runs, and the eval already grades every field the ERP stage
   reads. So the whole pipeline is checked by a test with the golden labels in
@@ -127,7 +127,7 @@ ownership in `.github/CODEOWNERS`).
 | Cost | about 12.5 US cents per run of 22 emails, about 0.6 US cents per email (one request to claude-sonnet-5) |
 
 The five checks that are wrong in every run are known. Each has a documented
-experiment in `CLAUDE.md` (Open experiments); Module 5 runs three of them.
+experiment in `docs/backlog.md` (Open experiments); Module 5 runs three of them.
 `npm run eval:report` lists them.
 
 **CI gate.** GitHub Actions runs on every push, every night and on demand:
@@ -172,13 +172,14 @@ As of 02.12.2026. Built module by module along a self-designed curriculum.
 | `evals/` | promptfoo config, custom provider, assertions, golden set, gate, ten-run baseline |
 | `mock-erp/` | stand-in for the company's ERP: `node:http`, one JSON file of invented customers and orders, no business rules |
 | `contracts/` | the ERP's OpenAPI document, owned by the (imagined) ERP team |
-| `docs/` | `POLICY.md` and `LABELLING.md` (German), `EXPLANATIONS.md`, the second annotator's prompt and answer, the reference request body |
-| `CLAUDE.md` | project memory for Claude Code: conventions, verified stack facts, decisions with rejected alternatives, every measured number |
+| `docs/` | `POLICY.md` and `LABELLING.md` (German), `EXPLANATIONS.md`, `decisions/` (one file per area: what was decided, why, what was rejected), `measurements.md` (every measured number), `backlog.md` (open experiments, deferred questions), the second annotator's prompt and answer, the reference request body |
+| `CLAUDE.md`, `.claude/rules/` | what Claude Code follows: `CLAUDE.md` in every session, each Claude Code rule in `.claude/rules/` when it works on the files the rule names |
 
 Where to read more: business rules in [`docs/POLICY.md`](docs/POLICY.md), how
 they are applied to the golden set in [`docs/LABELLING.md`](docs/LABELLING.md),
 why things are built this way in [`docs/EXPLANATIONS.md`](docs/EXPLANATIONS.md),
-decisions and measured numbers in [`CLAUDE.md`](CLAUDE.md).
+decisions in [`docs/decisions/`](docs/decisions/), measured numbers in
+[`docs/measurements.md`](docs/measurements.md).
 
 ## Running it
 
@@ -211,8 +212,9 @@ every run. The gate decides instead: `npm run eval -- -o eval-result.json`, then
 
 ## How it is built
 
-Developed with Claude Code in VS Code. `CLAUDE.md` is what Claude Code reads
-between steps, and it is kept true at every commit. Claude Code shows the diff;
+Developed with Claude Code in VS Code. `CLAUDE.md` and the Claude Code rules
+in `.claude/rules/` are what Claude Code reads between steps; they and
+`docs/decisions/` are kept true at every commit. Claude Code shows the diff;
 I review it and commit.
 
 ## License

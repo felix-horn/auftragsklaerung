@@ -88,6 +88,6 @@ Only the first two files follow by themselves: replace `contracts/erp-api.json`,
 | `server.test.ts` | renames schemas (its imports, as in `data-schema.ts`); adds or removes a lookup or an answer (a case in `answerCases`, and the answer in `server.ts`) | `npx tsc --noEmit` for the names; its last test for an answer without a case, naming the answer |
 | `main.ts` | rarely: it only checks the seed and starts the server | — |
 
-The full steps, our side (`src/3-erp/erp-contract.ts`, the client) included, are in `CLAUDE.md`, *ERP contract (Module 4.5)*. The document, both generated files and every hand change go into one commit, so that one commit is one contract version.
+The full steps, our side (`src/3-erp/erp-contract.ts`, the client) included, are in `docs/decisions/erp-contract.md`. The document, both generated files and every hand change go into one commit, so that one commit is one contract version.
 
 More: `docs/EXPLANATIONS.md`, entry 9 (the ERP files one by one, both sides).

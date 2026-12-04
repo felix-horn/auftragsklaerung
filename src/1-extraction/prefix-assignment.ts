@@ -16,7 +16,7 @@ const CUSTOMER_NUMBER = /^K-\d{5}$/;
  * in; nothing is added, removed or merged.
  *
  * TODO(Module 5): try inside extractEmail, as the experiment "Prefix
- * assignment" (CLAUDE.md, Open experiments).
+ * assignment" (docs/backlog.md, Open experiments).
  */
 export function assignIdentifiersByPrefix(input: Identifiers): Identifiers {
   const orderNumbers: string[] = [];

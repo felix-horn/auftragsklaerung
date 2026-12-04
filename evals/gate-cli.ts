@@ -83,5 +83,7 @@ console.log(
 );
 
 if (verdict.outcome === "red") {
-  console.log("\nA red run is a reason to look, not proof: see CLAUDE.md.");
+  console.log(
+    "\nA red run is a reason to look, not proof: see evals/README.md.",
+  );
 }

@@ -56,7 +56,7 @@ import { policyCases } from "./policy-acceptance-cases.js";
 //
 // "Not an end-to-end test"
 // It starts at `processEmail`, not where an email arrives,
-// and the model is replaced (CLAUDE.md, ERP stage).
+// and the model is replaced (docs/decisions/erp-stage.md).
 
 const data = mockErpDataSchema.parse(
   JSON.parse(

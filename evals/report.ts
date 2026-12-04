@@ -63,7 +63,7 @@ if (!parsed.success) {
 }
 const data = parsed.data;
 
-// The rule from CLAUDE.md (Eval assertions): numbers only from an eval
+// The rule from docs/decisions/eval-assertions.md: numbers only from an eval
 // without ERRORs. An ERROR has no answer, so its checks have no results.
 const errors = data.results.results.filter(
   (result) => result.failureReason === 2,
@@ -94,7 +94,7 @@ for (const id of ids) {
 }
 
 // The checks in the order of the config. schemaValid is not a field, so the
-// field totals leave it out (22 × 7 = 154, as in CLAUDE.md).
+// field totals leave it out (22 × 7 = 154, as in docs/measurements.md).
 const fields = [
   "intents",
   "requestedAction",

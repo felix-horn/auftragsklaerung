@@ -191,7 +191,8 @@ test("R-15: only the extracted order numbers are looked up, never the customer n
 });
 
 test("a failed extraction stops the pipeline: its error comes through unchanged, the ERP is not asked", async () => {
-  // The model finished without an answer to check (CLAUDE.md, Eval harness).
+  // The model finished without an answer to check
+  // (docs/decisions/eval-harness.md).
   const failure = new NoOutputGeneratedError();
   const extractEmail: ExtractEmail = async () => {
     throw failure;

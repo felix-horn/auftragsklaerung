@@ -11,9 +11,9 @@ import {
 } from "./2-message-urgency/message-urgency.js";
 import { deriveUrgencyAfterLookup } from "./4-urgency-after-lookup/urgency-after-lookup.js";
 
-// The pipeline for one email (CLAUDE.md, Pipeline (Module 4.7)): the
-// model's extraction, the urgency of the message, the ERP lookup, and the
-// urgency after the lookup.
+// The pipeline for one email (docs/decisions/pipeline.md): the model's
+// extraction, the urgency of the message, the ERP lookup, and the urgency
+// after the lookup.
 
 // The extractor: one email text in, the extraction and the request's
 // token usage out. extractEmail in src/1-extraction/extract.ts has this

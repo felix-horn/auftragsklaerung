@@ -18,7 +18,7 @@ export function hasSameItems(
 
 // The model reports each intent with a confidence; a label holds only the code
 // value. Confidence is dropped, not used as a filter: every reported intent
-// stays, whatever its confidence (see CLAUDE.md, Open experiments).
+// stays, whatever its confidence (see docs/backlog.md, Open experiments).
 export function intentTypes(intents: EmailExtraction["intents"]) {
   return intents.map((intent) => intent.type);
 }

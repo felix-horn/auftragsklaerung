@@ -52,7 +52,7 @@ So the gate only guards checks that have never failed. That is a tripwire placed
 
 ### Fisher's exact test, in practice
 
-Fisher's exact test answers this question: if two sets of runs had the same failure rate, how often would chance alone spread the failures this unevenly between them? We count a difference as real when chance would produce it less than 1 time in 20 (one-sided, α = 0.05). For 10 runs against 10, that gives this table (source: `CLAUDE.md`, *Noise and comparing runs*):
+Fisher's exact test answers this question: if two sets of runs had the same failure rate, how often would chance alone spread the failures this unevenly between them? We count a difference as real when chance would produce it less than 1 time in 20 (one-sided, α = 0.05). For 10 runs against 10, that gives this table (source: `docs/decisions/noise-and-comparing-runs.md`):
 
 | Right in the baseline | Counts as better from | Counts as worse at |
 |---|---|---|
@@ -72,12 +72,12 @@ What this means for us:
 
 - **One CI run proves nothing, even for a guarded check.** If a 10/10 check fails once, that is 10/10 against 0/1. Chance puts the single failure into the new run 1 time in 11 (about 9 %), which misses the 1-in-20 bar. For a 9/10 check failing once (9/10 against 0/1) it is 2 times in 11 (about 18 %), which can't be told apart from noise. So a red run is a reason to look, and ten runs give the answer.
 - **The answer comes from ten runs.** `npm run eval -- --repeat 10` costs about 1.25 US dollars. Read the check in `npm run eval:report`. A check that was 10/10 in the baseline counts as harmed at 6/10 or lower. At 7/10 to 9/10 it is not shown to be harmed.
-- **Wobbling checks are judged only this way, and only for harm.** With a baseline of 7/10 to 9/10, ten runs can't show an improvement. Even if the changed extractor is right in every run, it takes 20 runs per side at 7/10, 25 at 8/10 and 50 at 9/10. Experiments and their verdicts: `CLAUDE.md`, *Open experiments*.
-- **Guarded doesn't mean never wrong.** A check that fails 1 time in 20 is still right in all ten runs in about 60 % of ten-run evals (0.95¹⁰ ≈ 0.60). So the gate can raise a false alarm. The nightly runs count how often that happens (`CLAUDE.md`, *Observed numbers (CI)*). What to do after one: the next section.
+- **Wobbling checks are judged only this way, and only for harm.** With a baseline of 7/10 to 9/10, ten runs can't show an improvement. Even if the changed extractor is right in every run, it takes 20 runs per side at 7/10, 25 at 8/10 and 50 at 9/10. Experiments and their verdicts: `docs/backlog.md`, *Open experiments*.
+- **Guarded doesn't mean never wrong.** A check that fails 1 time in 20 is still right in all ten runs in about 60 % of ten-run evals (0.95¹⁰ ≈ 0.60). So the gate can raise a false alarm. The nightly runs count how often that happens (`docs/measurements.md`, the CI section). What to do after one: the next section.
 
 ### What the unguarded checks cost
 
-An unguarded check can't tell you that something broke. E-12's deadline wobbles on its wording, so if E-12 dropped its deadline altogether, CI would stay green. E-16's intents check is wrong in every run because the model adds `complaint`. If a change also made the model drop `cancellation`, the check would still be wrong, the gate would still be green, and R-17's urgency raise for a cancellation would go untested. The planned fix is finer checks: for example, whether a deadline is present, as a check of its own apart from its wording. In the 220 baseline answers, deadline presence is right in every one, so it would be guarded (Module 5, first step; `CLAUDE.md`, *Deferred design questions*).
+An unguarded check can't tell you that something broke. E-12's deadline wobbles on its wording, so if E-12 dropped its deadline altogether, CI would stay green. E-16's intents check is wrong in every run because the model adds `complaint`. If a change also made the model drop `cancellation`, the check would still be wrong, the gate would still be green, and R-17's urgency raise for a cancellation would go untested. The planned fix is finer checks: for example, whether a deadline is present, as a check of its own apart from its wording. In the 220 baseline answers, deadline presence is right in every one, so it would be guarded (Module 5, first step; `docs/backlog.md`, *Deferred design questions*).
 
 ---
 
@@ -115,4 +115,4 @@ A check that a false alarm has unguarded stays unguarded until the folder is rep
 
 The gate gives **no verdict** (exit code 2), never green, when a result is an ERROR (no answer to check), when the export has more than one run per email, or when its emails or labels differ from the baseline's.
 
-More: `docs/EXPLANATIONS.md`, entries 1, 2, 3, 5 and 6. The rules in full are in `CLAUDE.md`, *Noise and comparing runs* and *CI*.
+More: `docs/EXPLANATIONS.md`, entries 1, 2, 3, 5 and 6. The rules in full are in `docs/decisions/noise-and-comparing-runs.md` and `docs/decisions/ci.md`.

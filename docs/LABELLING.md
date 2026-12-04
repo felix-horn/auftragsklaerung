@@ -25,7 +25,7 @@ Wohin eine Frage gehört, hängt davon ab, was ihre Antwort ändert:
 |---|---|
 | … was das Unternehmen will | `docs/POLICY.md`, mit Versionssprung |
 | … nur, wie eine bereits getroffene Bewertung eingetragen wird | dieser Leitfaden |
-| … Prompt, Schema oder Code | `CLAUDE.md` |
+| … Prompt, Schema oder Code | `docs/decisions/`, die Datei des Bereichs |
 
 Der Leitfaden enthält keine fachlichen Regeln und keine Lösung für einen
 einzelnen Testfall. Er wird auch dem zweiten Annotator vorgelegt; eine

@@ -138,7 +138,7 @@ export type PolicyCase = {
 // these cases would add nothing to that person's own tests:
 // like the urgency tests on the golden labels,
 // which passed by construction because R-13 was written from the function
-// (CLAUDE.md, Eval comparison),
+// (docs/decisions/eval-comparison.md),
 // they could catch drift, never a misreading.
 export const policyCases: PolicyCase[] = [
   {

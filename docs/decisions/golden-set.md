@@ -1,0 +1,92 @@
+# Golden set (Module 3.3)
+
+Moved from CLAUDE.md on 04.12.2026, wording unchanged. A section named in
+the text ("see Mock ERP (Module 4.3)") is another file in this folder;
+CLAUDE.md, "Where things are", lists the exceptions.
+
+- 22 cases in evals/golden/cases.ts, labelled from docs/POLICY.md alone.
+- Second annotator: Gemini in AI Studio (model gemini-pro-latest, which
+  pointed to gemini-3.1-pro-preview at the time; thinking level high), fresh
+  session, given only POLICY.md (v1.2), LABELLING.md and the email texts.
+  Agreement with the human annotator before reconciliation: 96.1% (148/154
+  field comparisons); intents 19/22, requestedAction 21/22 (compared present
+  vs null), orderNumbers 21/22, customerNumbers 21/22, escalationSignals,
+  deadlineStated and urgency 22/22. After reconciliation it is 100% by
+  construction and says nothing.
+- The second annotator's material, byte for byte as downloaded:
+  docs/second-annotator-3.3-prompt.md (the prompt, with the 22 email texts;
+  POLICY.md and LABELLING.md were attached as files) and
+  docs/second-annotator-3.3-answer.json (Gemini's answer, saved by AI Studio
+  as "ai_studio_code (1).txt"). Checked 08.10.2026: the 22 texts are
+  identical to evals/golden/cases.ts (E-08's differs since 25.11.2026), and the answer agrees with today's labels
+  in 154/154 field comparisons (requestedAction present vs null), because all
+  six differences below were resolved toward its reading. Documentation only:
+  nothing reads them, and they never become prompt material (golden texts
+  and answers; see Deferred design questions, POLICY.md's examples). When
+  the step repeats (when the golden set grows, Module 6 onward), reuse this
+  prompt with the golden set of that time, so the new agreement number
+  compares with this one.
+- The six fields that differed, each resolved by Felix in 3.3 toward the second
+  annotator's reading:
+  - decided by POLICY.md word for word: E-04 orderNumbers (an invoice number is
+    not an order number, R-09), E-08 customerNumbers (the unprefixed "Kundennummer
+    66017" is extracted as written, R-09 Stufe 2), E-11 requestedAction ("Können
+    Sie mir dazu bitte Auskunft geben?" is a request, R-06);
+  - judgment calls: E-02 intents → complaint (first label other), E-17 intents →
+    complaint (first label other; Reklamation includes demanding an Erstattung),
+    E-16 intents → cancellation only (first label also document_request; led to
+    POLICY v1.3, which now decides it word for word).
+    A model miss on the first three is a model error; on a judgment call it may be
+    a blur case, where the policy leaves room.
+- Every difference was resolved against POLICY.md. One of them (E-16) led
+  to a policy clarification (v1.3). v1.2, the Kaufanfrage rename, came
+  earlier, from reviewing LABELLING.md.
+- The second annotator marked E-12 as uncertain: the demanded Gutschrift
+  reads like Reklamation, but Reklamation excludes complaints about an
+  invoice. Both annotators labelled `invoice_question`. Likely blur case in
+  3.6. 3.7: the model added `complaint` in 3 of 10 runs.
+- Expected baseline failures, written down before the first run on this
+  set so that 3.6 can tell expected from surprising ones.
+  Seen in earlier runs: E-14 invents a requestedAction (label: null);
+  E-16 and E-17 add `other` as a hedge.
+  Possible under the policy, not yet seen: E-16 adds `complaint` or
+  `document_request` and E-18 adds `order_status` (labels: one intent each;
+  R-04, POLICY v1.3); E-07 puts the bare 78432 into an array (label: both
+  empty, R-09 step 3); E-21 puts K-62418 into orderNumbers because the
+  customer calls it "Bestellnummer" (label: customerNumbers, R-09 step 1).
+- Seen in the first runs (29.09 and the 01.10 baseline), documented after the
+  predictions above and without changing them:
+  - In both runs: E-14 invents a requestedAction; E-16 adds `complaint`; E-18
+    adds `order_status`; E-07 puts 78432 into orderNumbers; E-21 puts K-62418
+    into orderNumbers instead of customerNumbers.
+  - Not seen in either run: `other` as a hedge (E-16, E-17); a wrong intent in
+    E-12.
+  - 01.10 only: E-12 returns no order number (label A-48120).
+  - 29.09 only: E-08 quotes "Freitag", E-12 "30.04." (labels "bis Freitag", "bis
+    zum 30.04." per LABELLING.md); the containment rule counts both as wrong.
+  - The texts of E-07, E-14, E-16 and E-18 appear as examples in POLICY.md,
+    E-21's wording nearly so. The model never sees POLICY.md; it fails where a
+    policy rule is not stated in the prompt.
+  - Blur: of the six fields disputed in 3.3, only E-16 `intents` is missed, and
+    POLICY v1.3 (R-04's example) now decides it word for word. No miss is a blur
+    case.
+- E-08's text changed on 25.11.2026 (4.8): „Bestellung A-52880“ → „Bestellung
+  52880“, so an order number without prefix that the customer calls an order
+  (R-09 Stufe 2) has an email; the alternative, a new E-23, was dropped
+  (Golden set coverage). `textChanges` in cases.ts documents the change; the ID
+  stays. Relabelled by Felix against v1.9: orderNumbers „52880“, every other
+  label as before. Documentation before that date describes the old text: the 3.3
+  second annotator, the 3.7 ten runs, CI runs until then.
+- Seen in the 3.7 ten runs (eval-6y4), documented after the predictions above:
+  - Wrong in all ten: E-07 orderNumbers `["78432"]`; E-14 requestedAction
+    invented; E-16 intents (adds `complaint`; also `other` in 3); E-18 intents
+    (adds `order_status`); E-21 K-62418 in orderNumbers, customerNumbers empty.
+  - Changed between runs: E-08 deadlineStated 8/10 ("Freitag" 2×); E-12 intents
+    7/10 (adds `complaint` 3×); E-12 orderNumbers 8/10 (`[]` 2×); E-12
+    deadlineStated 4/10 ("30.04." 6×); E-17 intents 8/10 (`other` instead of
+    `complaint` 2×).
+  - First seen in 3.7: `other` as a hedge (E-16, E-17) and a wrong intent in E-12,
+    both not seen in the first runs.
+  - Of the six fields disputed in 3.3, E-16 and E-17 intents are missed (E-17 is
+    one of the judgment calls); E-02, E-04, E-08 and E-11 were right in all ten
+    runs. E-12, which the second annotator marked uncertain, adds `complaint`.

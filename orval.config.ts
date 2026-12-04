@@ -5,7 +5,7 @@ import { defineConfig } from "orval";
 // mock-erp/generated/ for the mock ERP, so neither imports the other's
 // code; the document is the only link. Run: npm run erp:generate. The
 // generated files are committed; never edit them by hand. When the ERP team sends a new
-// document: CLAUDE.md, ERP contract (Module 4.5), the numbered steps.
+// document: docs/decisions/erp-contract.md, the numbered steps.
 //
 // TODO(when @hey-api/openapi-ts supports TypeScript 7): switch the Zod
 // generation from orval to hey-api. hey-api keeps the component names of
