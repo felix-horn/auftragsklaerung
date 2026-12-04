@@ -271,7 +271,8 @@ Each word below has one meaning in this project, and `CLAUDE.md`, `README.md`, c
 | baseline | Ten eval runs of the unchanged extractor, stored in `evals/baseline/`. Every comparison is made against it. |
 | gate | The step at the end of a CI run that compares its one eval run with the baseline and decides green or red. |
 | CI | GitHub Actions running `.github/workflows/ci.yml` on every push, every night and on demand. Not a pipeline, and not CI/CD: nothing is deployed. |
-| CI run | One run of the CI workflow: type check, tests (vitest), one eval run, then the gate. |
+| CI run | One run of the CI workflow: type check, tests (vitest), one eval run, then the gate. On a push, the eval run and the gate only when the push changed an eval input; scheduled and manual runs always run them. |
+| eval input | A file whose change can move an eval run or the gate's verdict: every file under `evals/`, every file the eval's entry points import (as the TypeScript compiler resolves them, so `src/urgency.ts` too), and `package.json`, `package-lock.json`, `tsconfig.json`, the CI workflow. A push that changes none runs no eval (`evals/eval-inputs.ts`). |
 | workflow | Always qualified: the CI workflow (`.github/workflows/ci.yml`); a workflow in Anthropic's sense (predefined code paths, as opposed to an agent that picks its own steps; the pipeline is one, `CLAUDE.md`, ERP stage); an n8n workflow (Module 14). |
 | test (vitest) | One `test(...)` block in a `*.test.ts` file. Same result every run, free, pass or fail; never calls the API. Its level says how much of the system it runs (entry 8). |
 | unit test | A test of one function or file, with no server: `src/erp/erp-stage.test.ts`. Sits next to its file. |

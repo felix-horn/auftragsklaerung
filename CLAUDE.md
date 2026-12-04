@@ -508,6 +508,10 @@ real model, mock ERP with mock-erp/data.json.
 - `npm run eval:gate -- <export.json>` — the CI gate (see CI) on one eval run
   against every export in evals/baseline/. No API call. Exit code 0 green, 1 red,
   2 no verdict.
+- `npm run eval:needed -- <commit before> <commit after>` — whether a push
+  from the first to the second commit needs the eval (see CI, Eval inputs),
+  with the changed eval inputs. No API call. Try `npm run eval:needed --
+  HEAD~1 HEAD`.
 - Every model answer of an export, indented (no API call):
   `node -e 'const data=JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8")); for (const result of data.results.results.sort((first,second)=>first.testIdx-second.testIdx)) console.log(result.testCase.description, JSON.stringify(result.response?.output, null, 2))' <export.json>`
 - `npx promptfoo view` — browser view of past runs: accuracy per field above the
@@ -692,7 +696,8 @@ tested in the .test.ts file next to it.
   pushes start no run), every night at 03:17 UTC on the newest commit of main
   (`schedule`, off the full hour because GitHub delays and may drop scheduled runs
   then), and the "Run workflow" button (`workflow_dispatch`).
-- Steps, cheapest first (a failing step skips the rest): `npm ci`,
+- Steps, cheapest first (a failing step skips the rest): `npm ci`, "Eval
+  needed?" (pushes only), generated code against contracts/, Prettier,
   `npx tsc --noEmit`, `npm test`, one eval run (`npm run eval -- -o
 eval-result.json`, 22 API calls, about 12.5 US cents), upload of
   eval-result.json as an artifact (unzipped, kept 90 days, uploaded before the gate
@@ -702,7 +707,30 @@ eval-result.json`, 22 API calls, about 12.5 US cents), upload of
   install scripts of `npm ci` never see it. GitHub masks it as `***`. This `env:`
   belongs to the CI workflow's step; the promptfoo config still never gets an `env:`
   block.
-- One eval run per push, never ten: CI asks "did a check break that never broke
+- Eval inputs (04.12.2026, Felix's request; Claude's design): on a push,
+  the eval, its upload and the gate run only when the push changed an eval
+  input; scheduled and manual runs always run them, so the nightly run is
+  also the safety net. The free steps run on every push. An eval input is
+  a file whose change can move an eval run or the gate's verdict: every
+  file under evals/; every file the eval's entry points import, as the
+  compiler resolves them (`tsc -p evals/tsconfig.eval-inputs.json
+  --listFilesOnly`: 17 files with TypeScript 7.0.2, under a second);
+  package.json, package-lock.json, tsconfig.json and ci.yml. Logic in
+  evals/eval-inputs.ts, command evals/eval-needed-cli.ts (`git diff
+  --name-only --no-renames` between `github.event.before` and the pushed
+  commit, so checkout has `fetch-depth: 0`); a base of forty zeros (a new
+  branch) or one missing from the clone (a force push) runs the eval.
+  Why the compiler, not a path list: the obvious list, evals/ and
+  src/extraction/, misses src/urgency.ts, which the eval runs for its
+  urgency check, and a hand list goes stale when an import is added.
+  Not a workflow-level `paths:` filter: it skips the free steps too.
+  A comment-only change to an eval input still runs the eval: telling
+  comments from code would need a parser. evals/eval-inputs.test.ts (10
+  tests) checks the decision with invented paths, that
+  tsconfig.eval-inputs.json lists exactly the files promptfooconfig.yaml
+  names plus gate-cli.ts, and that the compiler's list reaches
+  src/urgency.ts. A skipped eval leaves no artifact; the step log says why.
+- One eval run per push that needs it, never ten: CI asks "did a check break that never broke
   before?", one run answers that. Is the extractor better or worse is still the
   ten-run comparison (Noise and comparing runs), by hand.
 - The gate (evals/gate.ts, logic; evals/gate-cli.ts, command): every wrong check

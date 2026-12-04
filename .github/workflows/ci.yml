@@ -2,6 +2,10 @@
 # night, and on demand: install, generated code, formatting, type check,
 # tests (vitest), then one eval run (22 API calls, about 12.5 US cents)
 # judged by the gate against evals/baseline/.
+# The eval and the gate are the only steps that cost money. On a push they
+# run only when the push changed an eval input (evals/eval-inputs.ts says
+# which files are); every scheduled and every manual run runs them, so the
+# nightly run is also the safety net.
 name: CI
 
 on:
@@ -24,6 +28,10 @@ jobs:
     steps:
       - name: Check out the repository
         uses: actions/checkout@v7
+        with:
+          # The whole history, so the commit before the push is in the
+          # clone and "Eval needed?" can compare the two.
+          fetch-depth: 0
 
       - name: Set up Node.js
         uses: actions/setup-node@v7
@@ -32,6 +40,17 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      # Compares the commit before the push with the pushed one and sets
+      # steps.eval_decision.outputs.isEvalNeeded. Prints the verdict and the
+      # changed eval inputs. Only on a push: other runs always run the eval.
+      - name: Eval needed?
+        id: eval_decision
+        if: github.event_name == 'push'
+        run: npm run eval:needed -- "$BASE_COMMIT" "$PUSHED_COMMIT"
+        env:
+          BASE_COMMIT: ${{ github.event.before }}
+          PUSHED_COMMIT: ${{ github.sha }}
 
       # The Zod schemas in src/erp/generated/ must be what orval generates from
       # the documents in contracts/ today. Fails, and shows the difference,
@@ -54,6 +73,7 @@ jobs:
         run: npm test
 
       - name: Eval (one run, real API)
+        if: github.event_name != 'push' || steps.eval_decision.outputs.isEvalNeeded == 'true'
         run: npm run eval -- -o eval-result.json
         env:
           # Stored under Settings → Secrets and variables → Actions.
@@ -64,10 +84,12 @@ jobs:
           PROMPTFOO_FAILED_TEST_EXIT_CODE: 0
 
       - name: Keep the eval result
+        if: github.event_name != 'push' || steps.eval_decision.outputs.isEvalNeeded == 'true'
         uses: actions/upload-artifact@v7
         with:
           path: eval-result.json
           archive: false
 
       - name: Gate
+        if: github.event_name != 'push' || steps.eval_decision.outputs.isEvalNeeded == 'true'
         run: npm run eval:gate -- eval-result.json

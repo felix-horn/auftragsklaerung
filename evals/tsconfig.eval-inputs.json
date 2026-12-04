@@ -1,0 +1,11 @@
+{
+  "extends": "../tsconfig.json",
+  "files": [
+    "providers/extract-email.ts",
+    "golden-tests.ts",
+    "assertions/schema-valid.ts",
+    "assertions/fields.ts",
+    "gate-cli.ts"
+  ],
+  "include": []
+}

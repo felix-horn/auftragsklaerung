@@ -14,7 +14,8 @@ Auftrags- und Kundennummern, Fristen, Eskalationsmerkmale. Regeln im Code leiten
 daraus die Dringlichkeit ab und fragen das ERP ab; ein Kunde erhält dabei nur
 Auskunft zu seinen eigenen Aufträgen. Die fachlichen Regeln stehen unabhängig
 von jedem Prompt in [`docs/POLICY.md`](docs/POLICY.md). Ein Golden Set aus 22
-E-Mails prüft das System bei jedem Push und jede Nacht in GitHub Actions.
+E-Mails prüft das System jede Nacht und bei jedem Push, der die Auswertung
+beeinflussen kann, in GitHub Actions.
 Antwortentwürfe und die Freigabe durch eine Mitarbeiterin folgen in späteren
 Modulen; nichts wird automatisch versendet.
 
@@ -130,8 +131,11 @@ experiment in `CLAUDE.md` (Open experiments); Module 5 runs three of them.
 `npm run eval:report` lists them.
 
 **CI gate.** GitHub Actions runs on every push, every night and on demand:
-generated code check, type check, tests (vitest), one eval run against the real API,
-then the gate. The gate turns the build red when a check that was right in all
+generated code check, formatting, type check, tests (vitest), one eval run
+against the real API, then the gate. On a push, the eval and the gate run only
+when the push changed an eval input: a file under `evals/`, a file the eval
+imports as the TypeScript compiler resolves it, or a dependency version. A
+docs-only push costs nothing. The gate turns the build red when a check that was right in all
 baseline runs is wrong, and gives no verdict on API errors or changed labels.
 Checks that were wrong in some or all baseline runs are listed but never decide
 a single run. Whether a change made the extractor better or worse is a ten-run
