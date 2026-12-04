@@ -80,7 +80,7 @@ mock-erp/server.ts
 | File | What it is |
 |---|---|
 | `mock-erp/main.ts` | Starts the mock: `npm run erp`, port 4100. Refuses to start if `data.json` breaks the rules. |
-| `mock-erp/server.ts` | The two endpoints. Hands any record to any caller; the rules are the ERP stage's job. |
+| `mock-erp/server.ts` | The two endpoints. Hands any customer or order record to any caller; the rules are the ERP stage's job. |
 | `mock-erp/data.json` | The invented customers and orders. |
 | `mock-erp/data-schema.ts` | The rules for `data.json`: the contract, plus lower-case addresses and no duplicates. |
 | `mock-erp/generated/erp-api.ts` | The mock's own generated copy. Never edited. |
@@ -97,7 +97,7 @@ mock-erp/server.ts
 | `tests/component/process-email-against-policy-cases.test.ts` | component, the policy test: the policy cases of `tests/component/policy-acceptance-cases.ts` (golden email, its golden labels, invented sender, lookup day, the rules that decide the result, expected result) against the mock, with each case's golden labels in place of the model's answer |
 | `mock-erp/server.test.ts` | contract: every answer of the mock against `contracts/erp-api.json` |
 | `mock-erp/data.test.ts` | `data.json` against its rules, without starting the server |
-| `mock-erp/data-schema.test.ts` | the data rules themselves, with invented records |
+| `mock-erp/data-schema.test.ts` | the data rules themselves, with invented customer and order records |
 
 **Elsewhere**
 
@@ -279,15 +279,16 @@ Each word below has one meaning in this project, and `CLAUDE.md`, `README.md`, c
 | component test | The whole pipeline with its dependencies replaced: the model by labels or a fake, the ERP by the mock or a fake. In `tests/component/`. The test level (Clemson, Richardson), not a test of a React component. |
 | contract test | One side's answers checked against the agreed contract: `mock-erp/server.test.ts`, the mock ERP's answers against `contracts/erp-api.json`. |
 | end-to-end test | A test that enters where a user enters and runs most of the system: from Module 8, in `tests/e2e/`. Only this test level is called end-to-end. |
-| snapshot test | A test whose expected values were recorded from the code's own output (vitest's `toMatchSnapshot`). It notices that a result changed, never that it is wrong. None in this project: the policy cases are decided from `POLICY.md`, never by running the code. |
-| policy owner | The owner of `POLICY.md` and of everything decided from it: the golden labels and the policy cases' expected results. Felix; recorded in `.github/CODEOWNERS`. Code and docs name the role, not the person (`CLAUDE.md`, Goal). |
+| snapshot test | A test whose expected values were taken from the code's own output (vitest's `toMatchSnapshot`). It notices that a result changed, never that it is wrong. None in this project: the policy cases are decided from `POLICY.md`, never by running the code. |
+| policy owner | The owner of `POLICY.md` and of everything decided from it: the golden labels and the policy cases' expected results. Felix; documented in `.github/CODEOWNERS`. Code and docs name the role, not the person (`CLAUDE.md`, Goal). |
 | code's author | Whoever writes the pipeline code and its other tests, a person or an AI assistant; here mostly Claude. |
 | policy case | A golden email with a copy of its golden labels, an invented sender address, a lookup day, the rules that decide its result, and the expected result: what the pipeline must return for it under R-13 to R-17, decided by the policy owner from `POLICY.md`. The acceptance cases of the stages after the extraction: the owner of a requirement decides what is accepted. In `tests/component/policy-acceptance-cases.ts`, which also says why the policy owner decides them. |
 | expected result | The part of the pipeline's result a policy case states: the urgency of the message, the sender's customer, each order number as looked up with the kind of its outcome, and the urgency after the lookup. |
 | outcome | What one order lookup gives the clerk (R-16): the order, refused, invalid or unreachable (`OrderOutcome`). Its text is in `src/entry-points/utils/outcome-texts.ts`. |
-| policy test | `tests/component/process-email-against-policy-cases.test.ts`: the policy cases, with their golden labels in place of the model's answer and the mock ERP over HTTP. A component test. It checks the code's reading of `POLICY.md` against the policy owner's; `tests/component/process-email.test.ts` checks, with invented records and a fake ERP, which stage's result goes where. |
+| policy test | `tests/component/process-email-against-policy-cases.test.ts`: the policy cases, with their golden labels in place of the model's answer and the mock ERP over HTTP. A component test. It checks the code's reading of `POLICY.md` against the policy owner's; `tests/component/process-email.test.ts` checks, with invented customer and order records and a fake ERP, which stage's result goes where. |
 | mock ERP | The stand-in for the ERP team's server, in `mock-erp/`: a real HTTP server, started with `npm run erp`. |
 | fake ERP | A plain object in a test file that implements the `Erp` interface directly, with no HTTP: `src/erp/erp-stage.test.ts`, `tests/component/process-email.test.ts`. |
+| record | An entry in the ERP's data and nothing else: a customer record or an order record, always called that (`erpRecord` in code holds one or the other). Documentation is "documentation"; what the extractor puts into a field is "extracted"; the outcome text of an ERP lookup is "returned"; a check right in every baseline run is "right in all ten baseline runs" or "guarded". |
 | provider (promptfoo) | The adapter promptfoo calls to get an answer: `evals/providers/extract-email.ts`. |
 | provider (LLM) | The company whose model we call: Anthropic, or Google for Gemini. |
 | prompt (promptfoo) | The template in `promptfooconfig.yaml`, `"{{email}}"`: the email text and nothing else. |
@@ -312,3 +313,4 @@ Each word below has one meaning in this project, and `CLAUDE.md`, `README.md`, c
 | 04.12.2026 | `tests/component/policy-cases.test.ts` for the policy cases and the policy test together | `tests/component/policy-acceptance-cases.ts` (the cases) and `tests/component/process-email-against-policy-cases.test.ts` (the policy test) | A file named `x.test.ts` reads as the test of `x.ts`, so the old name read as a test of the cases themselves. The new names say what the cases are and what the test runs. Not `policy-cases-decided-by-felix.ts` (briefly used the same day): code names roles, not people. |
 | 04.12.2026 | "Felix" and "Claude" for who decides or writes something, in code comments | "the policy owner", "the code's author" | A company names roles; people change jobs. `CLAUDE.md` and commit messages still say who decided what. |
 | 04.12.2026 | "the model request" for what `processEmail` gets passed in (`ExtractEmail`); "fake model request" in tests | "the extractor"; "fake extractor" (`fakeExtractor`) | What is passed in is `extractEmail` or a fake of it, and the extractor is `extractEmail`. "Model request" still names the one request the extractor sends. |
+| 04.12.2026 | "record" in four other meanings: documentation ("recorded in `CLAUDE.md`", step 4.9 "Records"); what the extractor puts into a field ("the extraction recorded", "recorded order number"); `POLICY.md`'s „festgehalten“ for an ERP outcome text; a check's history ("perfect baseline record") | "documentation", "documented"; "extracted"; "returns"; "right in all ten baseline runs" or "guarded" | "Record" keeps one meaning: a customer record or an order record in the ERP's data. Older text, such as commits and the roadmap's revision history, keeps the old wording. |

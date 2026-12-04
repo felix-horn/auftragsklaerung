@@ -4,7 +4,7 @@
 # without that approval. The last matching line wins.
 #
 # This repository has neither pull requests nor branch protection
-# (CLAUDE.md, Goal), so here the file records ownership and enforces
+# (CLAUDE.md, Goal), so here the file documents ownership and enforces
 # nothing. In a company the owners would be team handles such as
 # @example-org/customer-service, not one person.
 

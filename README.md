@@ -1,7 +1,7 @@
 # Auftragsklärung
 
 LLM-based triage of German B2B customer emails for a fictional industrial parts
-supplier. A model records the facts of each email; code applies the business
+supplier. A model extracts the facts of each email; code applies the business
 rules and looks the orders up in an ERP. A versioned business specification, a
 hand-labelled golden set and an eval gate in CI measure every change.
 
@@ -22,9 +22,9 @@ Modulen; nichts wird automatisch versendet.
 
 | Stage | Done by | What happens | Code |
 |---|---|---|---|
-| 1. Extraction stage | model, one request | Records the intents, order and customer numbers, the requested action, a stated deadline and escalation signals. Structured output, validated with Zod. | `src/extraction/extract.ts`, `src/extraction/schema.ts` |
+| 1. Extraction stage | model, one request | Extracts the intents, order and customer numbers, the requested action, a stated deadline and escalation signals. Structured output, validated with Zod. | `src/extraction/extract.ts`, `src/extraction/schema.ts` |
 | 2. Urgency of the message | code | low, medium or high, from the escalation signals and the deadline (R-13) | `src/urgency.ts` |
-| 3. ERP stage | code | Finds the customer by the sender address (R-14), looks up each recorded order number (R-15), shows only the sender's own orders (R-16) | `src/erp/erp-stage.ts`, `src/erp/erp-client.ts` |
+| 3. ERP stage | code | Finds the customer by the sender address (R-14), looks up each extracted order number (R-15), shows only the sender's own orders (R-16) | `src/erp/erp-stage.ts`, `src/erp/erp-client.ts` |
 | 4. Urgency after the lookup | code | Raised to at least medium for an overdue delivery promise or a cancellation before shipping (R-17) | `src/urgency.ts` |
 
 `processEmail` in `src/process-email.ts`, the processing pipeline, runs the four
@@ -57,7 +57,7 @@ The extraction as the model returned it in 9 of the 10 baseline runs
 }
 ```
 
-A-44100 only gives context, so it is not recorded (R-08). There is no escalation
+A-44100 only gives context, so it is not extracted (R-08). There is no escalation
 signal and no deadline, so the urgency of the message is low.
 
 What the ERP lookup of A-44821 returns depends on who sent the email (mock ERP,
@@ -85,10 +85,10 @@ ownership in `.github/CODEOWNERS`).
   states the business rules in business terms, with stable rule IDs. The golden
   labels are derived from it, never from the system prompt, so rewording the
   prompt cannot move a label. The prompt is an implementation under test.
-- **The model records facts; code makes the decisions.** Urgency and which ERP
-  lookups run follow from recorded facts by fixed rules, so they are code with
+- **The model extracts facts; code makes the decisions.** Urgency and which ERP
+  lookups run follow from extracted facts by fixed rules, so they are code with
   unit tests. No model calls the ERP and no ERP answer reaches the extractor,
-  so the extractor can only record what the email says (R-01). Model-driven
+  so the extractor can only extract what the email says (R-01). Model-driven
   tool calling was built and compared first: over raw HTTP in Module 1, then
   with the AI SDK in Module 4.1 (the loop by hand, the loop run by the SDK, a
   ReAct-style action field, tool choice settings; scripts at the tag `module-4`),
@@ -119,13 +119,13 @@ ownership in `.github/CODEOWNERS`).
 
 | | |
 |---|---|
-| Golden set | 22 German emails as typed TypeScript, Zod-validated on load, labelled from `POLICY.md` alone; each case records the policy version that decided it |
+| Golden set | 22 German emails as typed TypeScript, Zod-validated on load, labelled from `POLICY.md` alone; each case names the policy version that decided it |
 | Second annotator | Gemini in a fresh session with only `POLICY.md`, `LABELLING.md` and the email texts: 148 of 154 field labels agreed (96.1%) before reconciliation. This measures how clearly the policy decides, not the model. |
 | Checks | 8 per email (schema validity and 7 fields), 176 per run |
 | Ten runs of the unchanged extractor (25.11.2026) | 145–148 of 154 field comparisons right per run; 15–17 of 22 emails with every field right; 165 of 176 checks right in all ten runs, 5 wrong in all ten, 6 varying |
 | Cost | about 12.5 US cents per run of 22 emails, about 0.6 US cents per email (one request to claude-sonnet-5) |
 
-The five checks that are wrong in every run are known. Each has a recorded
+The five checks that are wrong in every run are known. Each has a documented
 experiment in `CLAUDE.md` (Open experiments); Module 5 runs three of them.
 `npm run eval:report` lists them.
 

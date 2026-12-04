@@ -1,7 +1,7 @@
 import { validateGoldenSet, type GoldenCaseInput } from "./case-schema.js";
 
 // The golden set: every test email with its correct answers.
-// - Labels derive from docs/POLICY.md alone, recorded as docs/LABELLING.md describes.
+// - Labels derive from docs/POLICY.md alone, written as docs/LABELLING.md describes.
 // - labels: null and policyVersion: null mean "not yet labelled".
 // - IDs are never renumbered or reused.
 // - If an email text changes, every label of that case is rechecked.

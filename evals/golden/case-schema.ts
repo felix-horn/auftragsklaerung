@@ -44,7 +44,7 @@ export const goldenCaseSchema = z
     id: z.string().regex(/^E-\d{2}$/),
     email: z.string().min(1),
     // Changes to the email text since the case was first written, oldest
-    // first. The ID stays; results recorded before a date are about the old
+    // first. The ID stays; results documented before a date are about the old
     // text.
     textChanges: z
       .array(z.strictObject({ date: z.iso.date(), change: z.string().min(1) }))
@@ -73,7 +73,7 @@ export const goldenCaseSchema = z
       path: ["policyVersion"],
     },
   )
-  // R-02: order/customer numbers and deadlines are recorded in the wording of the email,
+  // R-02: order/customer numbers and deadlines are extracted in the wording of the email,
   // so every such value has to occur in the email text.
   .superRefine((goldenCase, context) => {
     if (goldenCase.labels === null) return;

@@ -22,7 +22,7 @@ export type ExtractEmail = (
 // the urgency, and the urgency of the message alone stays valid next to
 // the raised one (R-17).
 export type ProcessedEmail = {
-  // What the model recorded from the text. The ERP stage changes nothing
+  // What the model extracted from the text. The ERP stage changes nothing
   // in it (POLICY.md, Abgleich mit dem Auftragsbestand).
   extraction: EmailExtraction;
   // Tokens of the extraction request; output tokens include thinking.

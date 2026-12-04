@@ -12,7 +12,7 @@ work here, take it and say what it buys in a team. This goal outranks the
 reasons in older entries of this file that rest on "one person works on
 it"; such a decision is revisited when its area is next touched.
 
-- Bound (Felix's standing limit, recorded 04.12.2026): the extra work has
+- Bound (Felix's standing limit, documented 04.12.2026): the extra work has
   to teach something a simpler setup wouldn't. Where both teach the same
   lesson, take the simpler one and say what the realistic one would add.
 - Exceptions (Felix's call): no feature branches and no pull request
@@ -20,8 +20,8 @@ it"; such a decision is revisited when its area is next touched.
   (Module 3.8)).
 - Code and docs name roles, not people: the policy owner (owner of
   POLICY.md and of everything decided from it: golden labels, the policy
-  cases' expected results), the code's author. Ownership is recorded in
-  .github/CODEOWNERS. This file and commit messages still record who
+  cases' expected results), the code's author. Ownership is documented in
+  .github/CODEOWNERS. This file and commit messages still document who
   decided what (Felix, Claude).
 
 ## What this is
@@ -222,10 +222,10 @@ read at the tag: `git show module-4:04_module/<file>`).
   source indentation inside a template literal is sent over the wire.
 - Urgency is derived in code (`deriveMessageUrgency` and, after the ERP lookup,
   `deriveUrgencyAfterLookup` in src/urgency.ts), never asked of the model.
-- The extraction records facts from the email. A decision that follows from
-  recorded facts by a fixed rule is made in code, never asked of the model:
+- The extractor extracts facts from the email. A decision that follows from
+  extracted facts by a fixed rule is made in code, never asked of the model:
   urgency, and which ERP lookups run (see ERP stage). If a decision needs
-  something the extraction doesn't record, add a fact field, not a field that
+  something the extraction doesn't contain, add a fact field, not a field that
   names the action.
 - Golden eval labels derive from docs/POLICY.md (Module 3), never from the system
   prompt. Rewording a prompt must not be able to move a label.
@@ -260,7 +260,7 @@ read at the tag: `git show module-4:04_module/<file>`).
   application, the code that runs when an email is processed (the pipeline
   and its entry points); evals/ measures it; mock-erp/ stands in for
   another team's system; contracts/ holds documents received from other
-  teams; docs/ our specifications and records; tests/ the tests that run
+  teams; docs/ our specifications and documentation; tests/ the tests that run
   several parts together (4.9). A file that belongs to two topics (R-17
   reads extraction and ERP data) still has one role.
 - Inside src/ (04.12.2026, Felix's call): one folder per stage that has
@@ -281,7 +281,7 @@ read at the tag: `git show module-4:04_module/<file>`).
     `bin/` next to it.
   src/README.md shows the tree; EXPLANATIONS.md entry 10 points to it.
   Unit tests stay next to their files. File names kept their erp- prefix,
-  so searches and older records still find them. Why: src/ held the
+  so searches and older documentation still find them. Why: src/ held the
   pipeline's core next to helpers that only an entry point uses, with
   nothing to tell them apart, and Felix found the core hard to find
   (04.12.2026). In 4.5, src/erp/ alone was deferred until about eight
@@ -788,7 +788,7 @@ happen, not how often.
     plus `nextAction` getOrderStatus "A-44821", no tool call. 2,696 input tokens
     (the extraction alone 1,892–2,004), 172 output (41 thinking).
   - `execute` plus `stopWhen: isStepCount(3)`
-    (experiment-extraction-after-lookup.ts; the tool's record names customer
+    (experiment-extraction-after-lookup.ts; the order record the tool returned names customer
     K-40928): request 1 called getOrderStatus, request 2 returned the
     extraction, and `output` was parsed from it. customerNumbers stayed `[]`
     (label `[]`): the ERP's number did not leak in this run. 2,461 + 2,604
@@ -806,14 +806,14 @@ built from 4.3 on.
   Then urgency: R-13 from the extraction, raised by R-17 from order data.
   Later: reply drafts (6b), approval queue (8).
 - The ERP stage is code only. Rules in code pick its lookups from what the
-  extraction records and from the sender address. No model calls a tool, and
+  extractor extracted and from the sender address. No model calls a tool, and
   no ERP answer reaches the extractor, so R-01 holds by construction. A
   workflow in Anthropic's sense (predefined code paths), shaped as prompt
   chaining with a code step between model requests.
 - Two ERP functions in Module 4 (mock ERP, 4.3):
   - findCustomerByEmailAddress: every email (R-14). The match ignores case; a
     customer number in the text identifies nobody.
-  - findOrderByNumber: every recorded order number when the sender is assigned
+  - findOrderByNumber: every extracted order number when the sender is assigned
     to a customer, whatever the intent (R-15). Five digits with "A-", "a-",
     "A" or "a" in front, or with nothing in front, are looked up as "A-" plus
     the five digits (POLICY.md v1.6); nothing else is looked up.
@@ -821,7 +821,7 @@ built from 4.3 on.
     customer; the result is one of the R-16 outcomes. Customer numbers are
     never looked up, so no "K-" is added anywhere.
   - The permission check and the R-16 texts are enforced in code. A refused
-    lookup records only its outcome text, nothing about the order.
+    lookup returns only its outcome text, nothing about the order.
 - Mock ERP (built in 4.3): a plain `node:http` server in this repo, started as
   its own process, serving one JSON file of invented customers (with contact
   addresses) and orders. The seed holds what the policy cases need (see
@@ -847,13 +847,13 @@ built from 4.3 on.
   questions); checkStockLevel has no consumer (POLICY.md Kontext: the Vertrieb
   makes offers).
 - When the model should choose the action instead (a `nextAction` field or
-  tool calling): only when no recorded field decides the choice and calling
+  tool calling): only when no extracted field decides the choice and calling
   every candidate is not acceptable (functions that change data, or a large
   tool set). Not the case in Module 4.
 - Rejected in 4.2 (evidence: one run each in 4.1, Ways to use a tool):
   - Routing inside the extraction (`nextAction`, Felix's 4.1 design). It
     restates what `orderNumbers` decides and can contradict it; a field with
-    one order forces a guess on E-02 (R-08: record both); its golden labels
+    one order forces a guess on E-02 (R-08: extract both); its golden labels
     would need a POLICY.md rule that code can apply directly.
   - Extraction after a lookup in one SDK loop. The extraction is written with
     ERP data in context (R-01; no leak in the one run, rate unmeasured), and an
@@ -916,7 +916,7 @@ built from 4.3 on.
   order number as looked up with its outcome kind, and the urgency after the
   lookup; any problem the client reports fails the case. A failure is never
   the model's: the code and the expected result read POLICY.md differently,
-  the seed lacks a record, or a golden label changed and the case still
+  the seed lacks a customer or order record, or a golden label changed and the case still
   shows the old one.
   Cases: E-06 ×3 (the done-when and R-14), E-08 (R-15 adds "A-" to „52880“),
   E-16 (R-17, cancellation before shipping). Not cases: E-07 and E-21 (their
@@ -928,7 +928,7 @@ built from 4.3 on.
   TypeScript narrow `expected`; checked with vitest 5.0.1, 02.12.2026).
 - Policy test and tests/component/process-email.test.ts run the same
   pipeline and ask different things (02.12.2026, Felix's question): the
-  latter uses invented records and a fake ERP, and its expected values come
+  latter uses invented customer and order records and a fake ERP, and its expected values come
   from the code's author, so it checks which stage's result goes where; the
   policy test uses golden emails, the seed over HTTP and Felix's labels, so
   it checks the code's reading of POLICY.md. Its urgency after the lookup
@@ -943,7 +943,7 @@ built from 4.3 on.
   acceptance cases in the usual sense, where the owner of a requirement
   decides what is accepted. policy-cases-decided-by-felix.ts, the name for
   a few hours on 04.12.2026, was dropped: a company names the role, not the
-  person, and records the owner in .github/CODEOWNERS (Goal). The
+  person, and documents the owner in .github/CODEOWNERS (Goal). The
   CODEOWNERS entry enforces nothing here (no pull requests); it is kept for
   the practice.
 - Why it isn't called an end-to-end test (4.8, Felix's question; sources:
@@ -999,10 +999,10 @@ Stands in for the company's ERP. Built in 4.3; our ERP client calls it from
   - `GET /orders/<orderNumber>` → 200 the order; 404 `no order with this
     number`.
   - Anything else → 404 `no such endpoint`. The different 404 texts let the
-    client tell a missing record from a wrong base URL. Since 4.5 the
+    client tell a missing customer or order record from a wrong base URL. Since 4.5 the
     OpenAPI document allows exactly one text per documented 404, so the
     client reads them through the generated Zod schemas.
-  One record or 404, not a list: the contract allows at most one customer per
+  One customer record or 404, not a list: the contract allows at most one customer per
   address.
 - No business rule in the mock: it answers like an ERP to our service
   account. The address match is exact (lowercasing the sender is R-14, our
@@ -1046,15 +1046,15 @@ Stands in for the company's ERP. Built in 4.3; our ERP client calls it from
 - What the seed covers: the client (4.5), the entry point (4.7) and the
   policy cases (tests/component/policy-acceptance-cases.ts, 4.8). The R-14 to R-17
   situations are tested with in-memory fakes in vitest (4.4, 4.6).
-- Mock data and the golden set: a record must not change when a golden
+- Mock data and the golden set: a customer or order record must not change when a golden
   label changes. Order numbers from an email's text are allowed (the company's
-  orders exist whatever we label); records derived from labels are not. No
+  orders exist whatever we label); customer or order records derived from labels are not. No
   sender address is built from a signature, and POLICY.md's example customers
   are not reused. Names and numbers were checked against golden texts,
   labels, POLICY.md and tests.
 - Zod 4.5.4: `z.iso.date()` rejects "23.10.2026" and "2026-02-30";
   `z.email()` accepts ASCII only, so `.lowercase()` (no A–Z) covers every
-  address it accepts; a missing key fails `.nullable()`; parsed records come
+  address it accepts; a missing key fails `.nullable()`; parsed customer and order records come
   back in the schema's field order (`promisedDeliveryDate` before `status`).
 - node:http (Node 24.21.0): `res.writeHead()` then `res.end(body)` sent
   `Transfer-Encoding: chunked`; `res.statusCode` + `res.setHeader()` +
@@ -1066,7 +1066,7 @@ Stands in for the company's ERP. Built in 4.3; our ERP client calls it from
 ## ERP stage rules (Module 4.4)
 
 POLICY.md R-14 to R-16 (v1.7) in src/erp/erp-stage.ts, tested in
-src/erp/erp-stage.test.ts (24 tests, invented records: K-20001 with
+src/erp/erp-stage.test.ts (24 tests, invented customer and order records: K-20001 with
 einkauf@/m.weber@alpha.example, K-20002 with bestellung@beta.example,
 A-10001 to A-10003). No API call, no server.
 
@@ -1079,7 +1079,7 @@ A-10001 to A-10003). No API call, no server.
     plus the five digits, anything else `null` (= invalid, never sent to
     the ERP). "A 10001", "A--10001", "K-20001" are invalid. Limit: five
     bare digits are looked up whether R-09 Stufe 2 or Stufe 3; E-07's
-    "78432" (recorded in 10/10 baseline runs) becomes a lookup of A-78432,
+    "78432" (extracted in 10/10 baseline runs) becomes a lookup of A-78432,
     E-21's "K-62418" (10/10) is invalid.
   - `revealOrderOnlyToOwner(senderCustomerNumber, orderSearchResult)`:
     R-16. Another customer's order and a missing one give the same `refused`.
@@ -1106,7 +1106,7 @@ A-10001 to A-10003). No API call, no server.
   when deployments change). The AI SDK works the same way:
   `generateText({ model })`, with test doubles in `ai/test`.
 - The fake ERP lives in src/erp/erp-stage.test.ts: exact matching like the mock,
-  no business rule, records every lookup in `calls`, and fails for every
+  no business rule, notes every lookup in `calls`, and fails for every
   address or order number in its `unreachable` list.
 - Outcome texts: the code holds kinds (`refused`, …); the German texts
   are one table, `outcomeTexts` in src/entry-points/utils/outcome-texts.ts (4.7), for entry
@@ -1123,7 +1123,7 @@ A-10001 to A-10003). No API call, no server.
   text failed; a deleted entry failed tsc (TS2741).
 - Felix's decisions (POLICY.md, by committing the recommendation): v1.6
   R-15, lower-case prefix or missing hyphen is looked up, a space stays
-  invalid; v1.7 R-14, ERP unreachable at the sender lookup records
+  invalid; v1.7 R-14, ERP unreachable at the sender lookup returns
   „Auftragsbestand nicht erreichbar.“ (not „keinem Kunden zugeordnet“).
 - Renamed by Felix on 26.10.2026 (no behaviour change): decideOrderOutcome
   → revealOrderOnlyToOwner, ErpAnswer's `record` → `erpRecord`,
@@ -1134,7 +1134,7 @@ A-10001 to A-10003). No API call, no server.
   order, not only its status; the 4.1 tools in 04_module/, now deleted,
   kept the old name, since they returned a status only), and in src/erp/erp-stage.ts
   `sender` → `senderSearchResult` and `answer` → `orderSearchResult`
-  (an ErpAnswer may hold no record), runErpStage's input `orderNumbers` →
+  (an ErpAnswer may hold no customer or order record), runErpStage's input `orderNumbers` →
   `extractedOrderNumbers` (the email's form, before R-15 adds "A-"), and
   revealOrderOnlyToOwner's `askingCustomerNumber` → `senderCustomerNumber`.
 
@@ -1163,7 +1163,7 @@ TypeScript 7.0.2, zod 4.5.4, orval 8.44.0.
   `example`, `servers`, `tags`, `summary` (a JSDoc line).
 - Each documented 404 has its own schema whose `error` allows exactly one
   text (CustomerNotFoundResponse, OrderNotFoundResponse), so the generated
-  404 schemas tell a missing record from any other 404 (wrong base URL,
+  404 schemas tell a missing customer or order record from any other 404 (wrong base URL,
   another server's error page).
 - Generator: orval, chosen in 4.5 after testing the candidates against
   TypeScript 7.0.2 and zod 4.5.4 (@hey-api/openapi-ts crashes on TypeScript 7,
@@ -1271,7 +1271,7 @@ Felix's Mac.
 ## Urgency after the lookup (Module 4.6)
 
 POLICY.md R-17 (v1.9) in src/urgency.ts, tested in src/urgency.test.ts
-(20 tests, invented records: K-20001's orders A-10001 to A-10003). No API
+(20 tests, invented customer and order records: K-20001's orders A-10001 to A-10003). No API
 call, no server.
 
 - `deriveUrgencyAfterLookup({ messageUrgency, intents, erpStageResult,
@@ -1322,7 +1322,7 @@ call, no server.
 ## Pipeline (Module 4.7)
 
 src/process-email.ts, tested in tests/component/process-email.test.ts (5
-tests, a fake extractor and a fake ERP; invented records as in
+tests, a fake extractor and a fake ERP; invented customer and order records as in
 src/erp/erp-stage.test.ts). No API call, no server. The tests check the
 joining, which result goes where; the rules are tested next to their
 functions.
@@ -1416,7 +1416,7 @@ The others wait for the larger golden set (Module 6 onward).
   (adds complaint; intents 0/10, also adds `other` in 3), E-18 (adds order_status;
   0/10).
 - Unnamed numbers (R-09 Stufe 3): say in the number descriptions that a number the
-  customer does not call an order or customer number is recorded in neither list.
+  customer does not call an order or customer number is extracted into neither list.
   Target: E-07 (orderNumbers 0/10).
 - Deadline extent: say in the `deadlineStated` description to quote the time
   together with the word that introduces it ("bis", "spätestens"). Target: E-12
@@ -1460,7 +1460,7 @@ The others wait for the larger golden set (Module 6 onward).
   the pass/fail results stored with each answer (evals/gate.ts), so the
   step grades the stored answers with the new checks, and only the checks
   change, not the answers (no fresh noise, no API cost).
-- ESLint for code quality (4.9; Felix asked that it be recorded): planned for
+- ESLint for code quality (4.9; Felix asked that it be documented): planned for
   Module 8, when React brings the hook rules. typescript-eslint with typed
   rules (for example `no-floating-promises`: a missing `await`, and the
   pipeline is async throughout), eslint-plugin-react-hooks, and
@@ -1541,13 +1541,13 @@ The others wait for the larger golden set (Module 6 onward).
   is needed (Module 6 onward), not before. 3.7: calibration and any confidence
   threshold need more emails with wrong intents; only four exist.
 - Lookups for reply drafts (6b), each with the extraction field it needs, a
-  POLICY.md rule for recording it, labels for the existing emails and a
+  POLICY.md rule for extracting it, labels for the existing emails and a
   ten-run eval: getCustomerHistory (order questions and complaints without a
   valid order number, e.g. E-14); an invoice lookup (needs an invoice-number
   field: E-04 and E-22 name only an invoice, E-12 and E-18 also an order); a
   document lookup (needs a field for the requested document, e.g. E-15). Build
   one only if it teaches something the Module 4 lookups don't. POLICY.md
-  Bekannte Lücken (since v1.4) records the business side.
+  Bekannte Lücken (since v1.4) documents the business side.
 - Reply drafting is Module 6b (added to the roadmap in 3.1 as Module 5b). The
   LLM-as-judge eval for drafts and the reply-language decision go with it.
 - Do `requestedAction` and `customerNumbers` earn their place in the approval
@@ -1580,7 +1580,7 @@ The others wait for the larger golden set (Module 6 onward).
   as "ai_studio_code (1).txt"). Checked 08.10.2026: the 22 texts are
   identical to evals/golden/cases.ts (E-08's differs since 25.11.2026), and the answer agrees with today's labels
   in 154/154 field comparisons (requestedAction present vs null), because all
-  six differences below were resolved toward its reading. Records only:
+  six differences below were resolved toward its reading. Documentation only:
   nothing reads them, and they never become prompt material (golden texts
   and answers; see Deferred design questions, POLICY.md's examples). When
   the step repeats (when the golden set grows, Module 6 onward), reuse this
@@ -1590,7 +1590,7 @@ The others wait for the larger golden set (Module 6 onward).
   annotator's reading:
   - decided by POLICY.md word for word: E-04 orderNumbers (an invoice number is
     not an order number, R-09), E-08 customerNumbers (the unprefixed "Kundennummer
-    66017" is recorded as written, R-09 Stufe 2), E-11 requestedAction ("Können
+    66017" is extracted as written, R-09 Stufe 2), E-11 requestedAction ("Können
     Sie mir dazu bitte Auskunft geben?" is a request, R-06);
   - judgment calls: E-02 intents → complaint (first label other), E-17 intents →
     complaint (first label other; Reklamation includes demanding an Erstattung),
@@ -1614,7 +1614,7 @@ The others wait for the larger golden set (Module 6 onward).
   R-04, POLICY v1.3); E-07 puts the bare 78432 into an array (label: both
   empty, R-09 step 3); E-21 puts K-62418 into orderNumbers because the
   customer calls it "Bestellnummer" (label: customerNumbers, R-09 step 1).
-- Seen in the first runs (29.09 and the 01.10 baseline), recorded after the
+- Seen in the first runs (29.09 and the 01.10 baseline), documented after the
   predictions above and without changing them:
   - In both runs: E-14 invents a requestedAction; E-16 adds `complaint`; E-18
     adds `order_status`; E-07 puts 78432 into orderNumbers; E-21 puts K-62418
@@ -1633,11 +1633,11 @@ The others wait for the larger golden set (Module 6 onward).
 - E-08's text changed on 25.11.2026 (4.8): „Bestellung A-52880“ → „Bestellung
   52880“, so an order number without prefix that the customer calls an order
   (R-09 Stufe 2) has an email; the alternative, a new E-23, was dropped
-  (Golden set coverage). `textChanges` in cases.ts records the change; the ID
+  (Golden set coverage). `textChanges` in cases.ts documents the change; the ID
   stays. Relabelled by Felix against v1.9: orderNumbers „52880“, every other
-  label as before. Records before that date describe the old text: the 3.3
+  label as before. Documentation before that date describes the old text: the 3.3
   second annotator, the 3.7 ten runs, CI runs until then.
-- Seen in the 3.7 ten runs (eval-6y4), recorded after the predictions above:
+- Seen in the 3.7 ten runs (eval-6y4), documented after the predictions above:
   - Wrong in all ten: E-07 orderNumbers `["78432"]`; E-14 requestedAction
     invented; E-16 intents (adds `complaint`; also `other` in 3); E-18 intents
     (adds `order_status`); E-21 K-62418 in orderNumbers, customerNumbers empty.

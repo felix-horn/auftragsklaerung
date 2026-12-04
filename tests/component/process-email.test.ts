@@ -10,7 +10,7 @@ import type { EmailExtraction } from "../../src/extraction/schema.js";
 // The rules themselves are tested next to their functions
 // (src/urgency.test.ts, src/erp/erp-stage.test.ts).
 //
-// Invented records, the same invented customers as src/erp/erp-stage.test.ts
+// Invented customer and order records, the same invented customers as src/erp/erp-stage.test.ts
 // (K-20001 at alpha.example, K-20002 at beta.example). None is copied from
 // the golden set, from POLICY.md or from mock-erp/data.json.
 

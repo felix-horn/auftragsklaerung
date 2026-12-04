@@ -242,7 +242,7 @@ export const policyCases: PolicyCase[] = [
       "R-13": "a deadline, „bis Freitag“: medium",
       "R-14":
         "the sender address is a contact address of K-63370; „Kundennummer 66017“ in the text assigns nobody",
-      "R-15": "52880, recorded without prefix, is looked up as A-52880",
+      "R-15": "52880, extracted without prefix, is looked up as A-52880",
       "R-16": "A-52880 is K-63370's order: the clerk sees its data",
       "R-17":
         "a cancellation, and A-52880 is in progress, not shipped: at least medium, which the message already is",

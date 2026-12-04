@@ -31,7 +31,7 @@ const LOOKUP_FORM = /^([Aa]-?)?\d{5}$/;
  *
  * Limit: five digits without prefix are looked up even when the extraction
  * should not have extracted them: a bare number the customer doesn't call
- * an order is not recorded (R-09, Stufe 3), only one he calls an order is
+ * an order is not extracted (R-09, Stufe 3), only one he calls an order is
  * (Stufe 2). Telling
  * the two apart needs the words around the number, which only the model
  * sees.
@@ -103,8 +103,8 @@ export interface Erp {
   findOrderByNumber(orderNumber: string): Promise<ErpAnswer<Order>>;
 }
 
-// One extracted order number and its outcome. The number stays as the
-// extraction recorded it, in the email's own form (R-02); only the lookup
+// One extracted order number and its outcome. The number stays as it was
+// extracted, in the email's own form (R-02); only the lookup
 // adds "A-" (R-15).
 export type OrderLookup = {
   extractedOrderNumber: string;

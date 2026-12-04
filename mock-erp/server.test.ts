@@ -16,7 +16,7 @@ import { createMockErp } from "./server.js";
 // that status, JSON, and a body the generated Zod schema accepts. A real
 // HTTP connection on this machine, no network beyond it, no API call.
 //
-// Invented records, the same invented customers as data-schema.test.ts.
+// Invented customer and order records, the same invented customers as data-schema.test.ts.
 // None is copied from the golden set, from POLICY.md or from
 // mock-erp/data.json.
 const data: MockErpData = {

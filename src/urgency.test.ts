@@ -31,7 +31,7 @@ test("R-13: repeated contact with a deadline stays medium", () => {
   expect(urgency).toBe("medium");
 });
 
-// The urgency after the lookup (R-17). Invented records, as in
+// The urgency after the lookup (R-17). Invented customer and order records, as in
 // src/erp/erp-stage.test.ts (customer K-20001, orders A-10001 to A-10003).
 // None is copied from the golden set, from POLICY.md or from
 // mock-erp/data.json. No server, no API call.

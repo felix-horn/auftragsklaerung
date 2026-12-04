@@ -38,7 +38,7 @@ import { policyCases } from "./policy-acceptance-cases.js";
 // It is never the model's fault: no model runs here.
 // Either the code and the expected result read POLICY.md differently
 // (settle it against POLICY.md),
-// or mock-erp/data.json lacks a record,
+// or mock-erp/data.json lacks a customer or order record,
 // or a golden label changed and the case still shows the old one
 // (the test says so).
 // Never change an expected result just to make the test pass.
@@ -46,7 +46,7 @@ import { policyCases } from "./policy-acceptance-cases.js";
 //
 // "Compared with tests/component/process-email.test.ts"
 // That file runs the same deterministic stages,
-// but with invented records, a fake ERP instead of the mock,
+// but with invented customer and order records, a fake ERP instead of the mock,
 // and expected values written by the code's author.
 // It checks which stage's result goes where.
 // This file checks the code's reading of POLICY.md against the policy owner's.

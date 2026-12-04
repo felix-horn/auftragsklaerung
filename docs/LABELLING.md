@@ -5,8 +5,8 @@
 
 > **Note for English-speaking readers.** This is the annotation guide for the
 > golden set used to evaluate the Auftragsklärung system. `docs/POLICY.md`
-> states what the business wants; this guide states how an annotator records
-> those decisions as labels, so that two annotators applying the same policy
+> states what the business wants; this guide states how an annotator turns
+> those decisions into labels, so that two annotators applying the same policy
 > produce the same labels. It contains no business rules and no answers for
 > individual test cases.
 

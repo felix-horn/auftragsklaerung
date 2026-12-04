@@ -4,7 +4,7 @@ import {
   GetOrder200Response,
 } from "./generated/erp-api.js";
 
-// The mock ERP's data file, mock-erp/data.json. Every record must be what
+// The mock ERP's data file, mock-erp/data.json. Every customer and order record must be what
 // the ERP's contract promises: the Zod schemas the mock generates from
 // contracts/erp-api.json (npm run erp:generate), under orval's names
 // (operationId plus status code). On top of that, two rules that hold for
@@ -13,7 +13,7 @@ import {
 //   description ("stored in lower case"), which orval turns into
 //   .describe() text, not into a check.
 // - No customer number, contact address or order number appears twice,
-//   because a lookup by any of them must find at most one record.
+//   because a lookup by any of them must find at most one customer or order record.
 // The mock ERP refuses to start on a file that breaks them (main.ts).
 
 const customerRecord = FindCustomerByEmail200Response.extend({
