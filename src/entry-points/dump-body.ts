@@ -1,5 +1,5 @@
 import "dotenv/config";
-import { extractEmail } from "./extract.js";
+import { extractEmail } from "../extraction/extract.js";
 
 // `npm run dump:reference`: one real API call,
 // so that extract.ts can write the request body to the file DUMP_REQUEST_BODY_PATH names.

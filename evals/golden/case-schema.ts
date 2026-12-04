@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { emailExtractionSchema } from "../../src/schema.js";
+import { emailExtractionSchema } from "../../src/extraction/schema.js";
 import { situations } from "./situations.js";
 
 // Code values come from the extraction schema, so they cannot drift apart:

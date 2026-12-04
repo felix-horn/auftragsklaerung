@@ -9,7 +9,7 @@ import {
 
 // The ERP's contract, under the names our code uses. The ERP team owns it:
 // its source is their OpenAPI document, contracts/erp-api.json. orval
-// generates the Zod schemas from it into src/generated/erp-api.ts
+// generates the Zod schemas from it into src/erp/generated/erp-api.ts
 // (npm run erp:generate). Neither file is edited by hand: a new document
 // from the ERP team replaces contracts/erp-api.json as a whole, then
 // the schemas are generated again.

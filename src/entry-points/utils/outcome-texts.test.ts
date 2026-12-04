@@ -11,7 +11,7 @@ import { outcomeTexts } from "./outcome-texts.js";
 // zugeordnet.“ In Markdown a line break inside a paragraph is a space, so
 // every run of spaces and line breaks counts as one space.
 const policy = readFileSync(
-  new URL("../docs/POLICY.md", import.meta.url),
+  new URL("../../../docs/POLICY.md", import.meta.url),
   "utf8",
 ).replace(/\s+/g, " ");
 

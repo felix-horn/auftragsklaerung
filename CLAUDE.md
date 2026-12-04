@@ -1,5 +1,29 @@
 # CLAUDE.md
 
+## Goal
+
+Felix uses this project to learn how AI engineering is done in a company,
+for Felix's next job (04.12.2026, Felix's decision). So every decision is made
+as it would be in a corporate codebase with a team, other teams and an owner
+for each part, not as is cheapest for one person working alone: names,
+ownership, code comments, documentation, tests, CI, security and review
+practice as a company would have them. When the realistic way costs extra
+work here, take it and say what it buys in a team. This goal outranks the
+reasons in older entries of this file that rest on "one person works on
+it"; such a decision is revisited when its area is next touched.
+
+- Bound (Felix's standing limit, recorded 04.12.2026): the extra work has
+  to teach something a simpler setup wouldn't. Where both teach the same
+  lesson, take the simpler one and say what the realistic one would add.
+- Exceptions (Felix's call): no feature branches and no pull request
+  approvals. Commits go straight to main; CI still runs on every push (CI
+  (Module 3.8)).
+- Code and docs name roles, not people: the policy owner (owner of
+  POLICY.md and of everything decided from it: golden labels, the policy
+  cases' expected results), the code's author. Ownership is recorded in
+  .github/CODEOWNERS. This file and commit messages still record who
+  decided what (Felix, Claude).
+
 ## What this is
 
 German B2B email triage ("Auftragsklärung"). Extraction → derived urgency →
@@ -11,22 +35,25 @@ Since Module 4.7 one function, the processing pipeline, joins the two halves:
 - Pipeline: src/process-email.ts (`processEmail`): email text, sender
   address and lookup day in; the extraction, both urgencies and the ERP
   stage result out. See Pipeline (Module 4.7). Entry point:
-  src/process-golden-email.ts (`npm run process:golden-email`), one
-  golden email from a sender address typed in.
-- Extractor: src/extract.ts (`extractEmail`, one model request); its answer
-  is the extraction, which src/urgency.ts (`deriveMessageUrgency`, R-13)
-  reads. Entry points: src/extract-golden-set.ts (`npm run
-  extract:golden-set`) and the promptfoo provider. extract-golden-set.ts
-  stays the extractor-only runner, because the golden set has no sender
-  addresses.
-- ERP: src/erp-stage.ts (`runErpStage`, R-14 to R-16) with src/erp-client.ts
-  (HTTP, see ERP client (Module 4.5)) or a fake; src/config.ts reads
-  `ERP_BASE_URL`. Entry point: src/process-golden-email.ts, through the
-  whole pipeline (Pipeline (Module 4.7)).
+  src/entry-points/process-golden-email.ts (`npm run
+  process:golden-email`), one golden email from a sender address typed in.
+- Extractor: src/extraction/extract.ts (`extractEmail`, one model
+  request); its answer is the extraction, which src/urgency.ts
+  (`deriveMessageUrgency`, R-13) reads. Entry points:
+  src/entry-points/extract-golden-set.ts (`npm run extract:golden-set`)
+  and the promptfoo provider. extract-golden-set.ts stays the
+  extractor-only runner, because the golden set has no sender addresses.
+- ERP: src/erp/erp-stage.ts (`runErpStage`, R-14 to R-16) with
+  src/erp/erp-client.ts (HTTP, see ERP client (Module 4.5)) or a fake;
+  src/entry-points/utils/config.ts reads `ERP_BASE_URL`. Entry point:
+  src/entry-points/process-golden-email.ts, through the whole pipeline
+  (Pipeline (Module 4.7)).
 - R-17 (Module 4.6): `deriveUrgencyAfterLookup` in src/urgency.ts reads
-  both halves' results and a lookup day passed in; src/calendar-date.ts
-  turns an instant into that day. processEmail calls
-  deriveUrgencyAfterLookup; see Urgency after the lookup (Module 4.6).
+  both halves' results and a lookup day passed in;
+  src/entry-points/utils/calendar-date.ts turns an instant into that day.
+  processEmail calls deriveUrgencyAfterLookup; see Urgency after the
+  lookup (Module 4.6).
+- Where these files sit inside src/: Conventions, "Inside src/".
 
 ## Stack facts — verified, do not re-derive
 
@@ -163,7 +190,7 @@ read at the tag: `git show module-4:04_module/<file>`).
   signature included; the SDK does this. Real run.
 - AI SDK 7 renames: `instructions` replaces `system` (deprecated, still
   works); `isStepCount` replaces `stepCountIs` (kept as an alias). Source.
-  src/extract.ts passes `instructions` since 4.9 (the option of the same name
+  src/extraction/extract.ts passes `instructions` since 4.9 (the option of the same name
   too); the request body didn't change: the wire field stays `system`, as the
   dumped body shows (docs/request-body-reference.json).
 
@@ -191,7 +218,7 @@ read at the tag: `git show module-4:04_module/<file>`).
 - Use `messages`, never the `prompt` shorthand. "The prompt" as a term means the
   system prompt, the user message and the schema descriptions together — all three
   are sent to the model and all three can move a result.
-- The system prompt is `DEFAULT_SYSTEM` in src/extract.ts. Do not inline it again;
+- The system prompt is `DEFAULT_SYSTEM` in src/extraction/extract.ts. Do not inline it again;
   source indentation inside a template literal is sent over the wire.
 - Urgency is derived in code (`deriveMessageUrgency` and, after the ERP lookup,
   `deriveUrgencyAfterLookup` in src/urgency.ts), never asked of the model.
@@ -210,7 +237,7 @@ read at the tag: `git show module-4:04_module/<file>`).
   is a policy change: amend POLICY.md first, with a version bump, then the
   implementation. Never the reverse.
 - Code values live in two places that nothing links: the enums in
-  src/schema.ts and the mapping tables in docs/LABELLING.md (section
+  src/extraction/schema.ts and the mapping tables in docs/LABELLING.md (section
   Zuordnung). After renaming an enum value, update LABELLING.md by hand.
   evals/golden/cases.ts needs no reminder: it imports the enums and fails to
   load on a stale value.
@@ -223,18 +250,49 @@ read at the tag: `git show module-4:04_module/<file>`).
   tests/e2e/. The vitest files in evals/ and mock-erp/ stay next to their
   files: they test the eval's own code and the other team's system. No test
   calls the API. Golden values are imported from evals/golden/cases.ts, never
-  copied into a test file; hand-written test values are invented. Check every
+  copied into a test file; hand-written test values are invented. One
+  exception (04.12.2026, Felix's request): each policy case shows a copy of
+  its email's golden labels, so that it reads without cases.ts; the policy
+  test checks every copy against cases.ts, so a relabelled email fails
+  instead of leaving an old copy (ERP stage, Test data). Check every
   change with `npm test` and `npx tsc --noEmit`.
 - Top-level folders are sorted by role, not by topic (4.5): src/ is our
-  application, the code that runs when an email is processed (pipeline, entry
-  points such as extract-golden-set.ts, config.ts, src/generated/); evals/
-  measures it; mock-erp/ stands in for another team's system; contracts/ holds
-  documents received from other teams; docs/ our specifications and records;
-  tests/ the tests that run several parts together (4.9). A file that belongs to two topics (R-17 reads extraction and ERP
-  data) still has one role.
-- Pipeline code lives directly in src/ (process-email.ts, urgency.ts,
-  prefix-assignment.ts, erp-stage.ts, erp-client.ts, calendar-date.ts).
-  The golden set and the code that compares
+  application, the code that runs when an email is processed (the pipeline
+  and its entry points); evals/ measures it; mock-erp/ stands in for
+  another team's system; contracts/ holds documents received from other
+  teams; docs/ our specifications and records; tests/ the tests that run
+  several parts together (4.9). A file that belongs to two topics (R-17
+  reads extraction and ERP data) still has one role.
+- Inside src/ (04.12.2026, Felix's call): one folder per stage that has
+  files of its own, and one for the entry points.
+  - src/process-email.ts (the pipeline) and src/urgency.ts (stages 2 and
+    4) sit directly in src/, so opening src/ shows the core first.
+  - src/extraction/: stage 1, the extractor (extract.ts, schema.ts) and
+    prefix-assignment.ts.
+  - src/erp/: stage 3 (erp-stage.ts, erp-client.ts, erp-contract.ts,
+    generated/).
+  - src/entry-points/: what `npm run` starts (extract-golden-set.ts,
+    process-golden-email.ts, dump-body.ts). Pipeline code never imports
+    from it.
+  - src/entry-points/utils/: the files only entry points use, which are
+    imported, not started (config.ts, calendar-date.ts, outcome-texts.ts).
+    `utils` is the common name for such a folder (Felix's call, Claude's
+    recommendation); `lib/` was the other candidate, but it pairs with a
+    `bin/` next to it.
+  src/README.md shows the tree; EXPLANATIONS.md entry 10 points to it.
+  Unit tests stay next to their files. File names kept their erp- prefix,
+  so searches and older records still find them. Why: src/ held the
+  pipeline's core next to helpers that only an entry point uses, with
+  nothing to tell them apart, and Felix found the core hard to find
+  (04.12.2026). In 4.5, src/erp/ alone was deferred until about eight
+  ERP files (Claude's recommendation); the core being hard to find is the
+  better reason, and the subfolders don't wait for a file count. Still
+  rejected (4.5): a top-level erp/ with the mock nested inside (Felix's
+  proposal then), because it splits our application over two folders and
+  mixes it with the stand-in. outcome-texts.ts leaves
+  src/entry-points/utils/ once the approval queue shows the texts
+  (Module 8).
+- The golden set and the code that compares
   model output with golden labels live in evals/golden/ (cases.ts, compare.ts,
   deadline.ts; moved from src/golden/ in 4.5) and are never called by the
   pipeline. Tests and entry points may import them (urgency.test.ts,
@@ -244,7 +302,7 @@ read at the tag: `git show module-4:04_module/<file>`).
 - contracts/ holds documents other teams own (contracts/erp-api.json, the
   ERP's OpenAPI document): never edited, replaced as a whole.
   Each side of a contract generates its own code from them (npm run
-  erp:generate): src/generated/ for our application, mock-erp/generated/
+  erp:generate): src/erp/generated/ for our application, mock-erp/generated/
   for the mock. Never edited by hand, committed, and checked by CI against
   a fresh generation.
 - mock-erp/ stands in for an outside system (Module 4.3): neither pipeline nor
@@ -262,6 +320,11 @@ read at the tag: `git show module-4:04_module/<file>`).
   lists all of it. Work that waits for an outside event names the event:
   `// TODO(when @hey-api/openapi-ts supports TypeScript 7): …`
   (orval.config.ts).
+- Comment blocks of more than a few lines: one clause or short sentence
+  per line, and a title in quotes above each part (`// "When a case
+  fails"`), as in tests/component/policy-acceptance-cases.ts (04.12.2026,
+  easier to scan). Short comments stay wrapped. Older blocks change when
+  they are next rewritten.
 - A comment that cites a POLICY.md rule says in plain English what the rule
   decides at that spot, then the ID in brackets as the pointer: "the
   urgency of the message alone, from escalation signals and a stated
@@ -289,7 +352,7 @@ read at the tag: `git show module-4:04_module/<file>`).
   it is: `const matchingCustomer = customers.find((customer) => …)`.
   Allowed: established acronyms (ERP, URL, JSON, API, `id`), names fixed
   by an outside format (promptfoo's `testIdx`, `process.env`) and
-  src/generated/ and mock-erp/generated/. Applies to the whole repo (renamed 26.10.2026); no
+  src/erp/generated/ and mock-erp/generated/. Applies to the whole repo (renamed 26.10.2026); no
   linter checks it.
 - Pipeline functions return data and print nothing. Entry points decide what to
   show: extract-golden-set.ts prints, the promptfoo provider reports to promptfoo.
@@ -454,7 +517,7 @@ real model, mock ERP with mock-erp/data.json.
 - `npm run erp` — the mock ERP on 127.0.0.1:4100 until Ctrl+C (see Mock ERP
   (Module 4.3)); no API call. Try
   `curl -s -w "\n%{http_code}\n" http://127.0.0.1:4100/orders/A-44821`.
-- `npm run erp:generate` — orval regenerates src/generated/erp-api.ts and
+- `npm run erp:generate` — orval regenerates src/erp/generated/erp-api.ts and
   mock-erp/generated/erp-api.ts from contracts/erp-api.json (see ERP
   contract (Module 4.5)); no API call. CI runs it too and fails if the
   result differs from the commit.
@@ -499,7 +562,7 @@ tested in the .test.ts file next to it.
   construction (R-13 was written from the function); their value is catching later
   drift between code and rule.
 - R-09 prefix assignment: `assignIdentifiersByPrefix` in
-  src/prefix-assignment.ts. Pipeline code, not called by extractEmail yet (see
+  src/extraction/prefix-assignment.ts. Pipeline code, not called by extractEmail yet (see
   Open experiments). Stufe 1 only: a number in the exact R-09 format goes to the
   list its prefix names; every other number stays in the list the model chose,
   because Stufe 2 and 3 depend on words only the model sees. Nothing is added, removed or merged. "Exact format" means capital `A-` or
@@ -715,7 +778,7 @@ happen, not how often.
   784, input `{ orderNumber: 44821 }`. Two short tools cost about 640 input
   tokens per request; one tool on top of the extraction about 460–570.
 - The extraction with a getOrderStatus tool, E-06, DEFAULT_SYSTEM and
-  src/schema.ts unchanged:
+  src/extraction/schema.ts unchanged:
   - no field for the choice (first version of experiment-extraction-plus-tool.ts,
     not committed): the answer was a tool call only, no extraction
     (`NoOutputGeneratedError`).
@@ -761,7 +824,7 @@ built from 4.3 on.
     lookup records only its outcome text, nothing about the order.
 - Mock ERP (built in 4.3): a plain `node:http` server in this repo, started as
   its own process, serving one JSON file of invented customers (with contact
-  addresses) and orders. The seed holds what the pipeline cases need (see
+  addresses) and orders. The seed holds what the policy cases need (see
   Mock ERP (Module 4.3)). Zod schemas are the contract: the mock validates
   its data with them on load, our client validates every response with
   them. Since 4.5 each side generates its own copy from the ERP's OpenAPI
@@ -805,17 +868,21 @@ built from 4.3 on.
   (routing example: the model classifies, code picks the next step from a
   table).
 - Test data. The sender address is email metadata, never extracted, and not
-  part of a golden case. Pipeline cases have a file of their own,
-  tests/component/pipeline-cases.ts (4.8; in evals/golden/ until 4.9): golden
-  email ID + invented sender + lookup day + expected outcome under R-14 to
-  R-17. One text serves several cases (E-06 from the order's owner, from
+  part of a golden case. Policy cases (pipeline cases until 02.12.2026)
+  live in tests/component/policy-acceptance-cases.ts (4.8; in
+  evals/golden/ until 4.9, in tests/component/pipeline-cases.ts until
+  02.12.2026, in the test's own file until 04.12.2026): golden email ID + a
+  copy of its golden labels + invented sender + lookup day + the rules that
+  decide the result, one line per rule + expected result under R-13 to
+  R-17. The rule lines explain each expected value; Claude worded them on
+  04.12.2026. One text serves several cases (E-06 from the order's owner, from
   another customer's contact, from an unknown address). An order number without
   prefix that the customer calls an order (R-09 Stufe 2): E-08 since 4.8
   („Bestellung 52880“, Golden set).
-- The expected outcomes are labels, decided by Felix from POLICY.md and the
+- The expected results are labels, decided by Felix from POLICY.md and the
   seed, never by running the code. Why Felix and not Claude, who wrote the
-  code and its unit tests and knew the outcomes (Felix's question, 4.8): an
-  expected outcome from the code's author shares the code's reading of
+  code and its unit tests and knew the results (Felix's question, 4.8): an
+  expected result from the code's author shares the code's reading of
   POLICY.md, so it catches slips but never a misreading. These cases join
   R-09's labels, the sender, the seed, R-15, R-16 and the lookup day (R-17)
   into one result that no single POLICY example states, and they check the
@@ -824,19 +891,61 @@ built from 4.3 on.
   and refused it; R-15 says nothing is looked up, R-14's example didn't
   say so: clarified in POLICY.md v1.10. Claude says why when it asks for
   labels it could fill in itself.
-- Pipeline test (4.8), tests/component/pipeline-cases.test.ts: each pipeline
-  case runs through processEmail with the golden email's labels in place of the
-  model's answer, the HTTP client and the mock ERP with mock-erp/data.json
-  (started on a free port, as in tests/integration/erp-client.test.ts). No API
-  call. It compares the sender's customer, each order number as looked up with
-  its outcome kind, and the urgency after the lookup; any problem the client
-  reports fails the case. A failure is never the model's: the code and the
-  expected outcome read POLICY.md differently, or the seed lacks a record.
+- Why the policy cases run on every change, not only once (04.12.2026,
+  Felix's question: the stages after the extraction are deterministic):
+  determinism decides test or eval, not who writes the expected values, and
+  a misreading is deterministic too. The code's author changes their own
+  tests along with the code; the policy cases are the only tests of that
+  reading the author doesn't change. Checked once in a scratch copy: R-15
+  changed to need the "A" prefix failed three tests in
+  src/erp/erp-stage.test.ts and "E-08 from the order's customer", while
+  tests/component/process-email.test.ts passed (it uses A-10001 only). The
+  need comes from two people, the code's author and the owner of POLICY.md,
+  not from the author being an AI: with one person, the cases would add
+  nothing over that person's own tests (as with R-13, Eval comparison).
+  Model-chosen tool calls (Module 13) would need Felix's labels whoever
+  writes the code, as the extraction does. The comment above `policyCases`
+  says this for the reader.
+- Policy test (4.8; the pipeline test until 02.12.2026),
+  tests/component/process-email-against-policy-cases.test.ts: each policy
+  case runs through processEmail with the case's golden labels in place of
+  the model's answer (checked against evals/golden/cases.ts first), the HTTP
+  client and the mock ERP with mock-erp/data.json (started on a free port,
+  as in tests/integration/erp-client.test.ts). No API call. It compares the
+  urgency of the message (since 04.12.2026), the sender's customer, each
+  order number as looked up with its outcome kind, and the urgency after the
+  lookup; any problem the client reports fails the case. A failure is never
+  the model's: the code and the expected result read POLICY.md differently,
+  the seed lacks a record, or a golden label changed and the case still
+  shows the old one.
   Cases: E-06 ×3 (the done-when and R-14), E-08 (R-15 adds "A-" to „52880“),
   E-16 (R-17, cancellation before shipping). Not cases: E-07 and E-21 (their
   labels hold no order number; the model's wrong numbers are the extraction
   eval's), the promised day itself (src/urgency.test.ts), an unreachable ERP
-  (tests/integration/erp-client.test.ts, src/erp-stage.test.ts).
+  (tests/integration/erp-client.test.ts, src/erp/erp-stage.test.ts).
+  One test per case through vitest's `test.for(policyCases)("$name", …)`; a
+  case whose expected result is null returns `skip(…)` (the `return` lets
+  TypeScript narrow `expected`; checked with vitest 5.0.1, 02.12.2026).
+- Policy test and tests/component/process-email.test.ts run the same
+  pipeline and ask different things (02.12.2026, Felix's question): the
+  latter uses invented records and a fake ERP, and its expected values come
+  from the code's author, so it checks which stage's result goes where; the
+  policy test uses golden emails, the seed over HTTP and Felix's labels, so
+  it checks the code's reading of POLICY.md. Its urgency after the lookup
+  stays: E-16 is the only check of R-17's cancellation raise with Felix's
+  values.
+- File names (04.12.2026, Felix's request): by the convention that
+  `<name>.test.ts` tests `<name>.ts`, policy-cases.test.ts read as a test of
+  the cases themselves, and before it pipeline-cases.test.ts next to
+  pipeline-cases.ts as cases that process-email.test.ts uses. Now the test
+  file names what it runs (processEmail against the policy cases), and the
+  cases file, policy-acceptance-cases.ts, says what the cases are:
+  acceptance cases in the usual sense, where the owner of a requirement
+  decides what is accepted. policy-cases-decided-by-felix.ts, the name for
+  a few hours on 04.12.2026, was dropped: a company names the role, not the
+  person, and records the owner in .github/CODEOWNERS (Goal). The
+  CODEOWNERS entry enforces nothing here (no pull requests); it is kept for
+  the practice.
 - Why it isn't called an end-to-end test (4.8, Felix's question; sources:
   martinfowler.com/testing, Clemson's "Testing Strategies in a Microservice
   Architecture", Richardson's "Microservices Patterns" ch. 10): an end-to-end
@@ -846,7 +955,8 @@ built from 4.3 on.
   mock: a component test in Clemson's and Richardson's levels (one service, its
   dependencies stubbed). The integration test in their sense is the client
   against the mock (tests/integration/erp-client.test.ts). Named after what it
-  runs, not its level: to a frontend reader "component test" means a UI
+  checks (the code against POLICY.md as Felix reads it; named after what it
+  runs, "pipeline test", until 02.12.2026), not its level: to a frontend reader "component test" means a UI
   component, and Module 8 adds a UI. Its folder, tests/component/, names the
   level (4.9). Eval writing also uses "end-to-end" for grading a whole pipeline
   (Anthropic's RAG cookbook prints "Evaluating End-to-End"); here the word
@@ -897,7 +1007,7 @@ Stands in for the company's ERP. Built in 4.3; our ERP client calls it from
 - No business rule in the mock: it answers like an ERP to our service
   account. The address match is exact (lowercasing the sender is R-14, our
   code), "A-" is never added (R-15, our code), and every order goes to every
-  caller (R-16, our code). Those rules are in src/erp-stage.ts (ERP stage
+  caller (R-16, our code). Those rules are in src/erp/erp-stage.ts (ERP stage
   rules (Module 4.4)).
 - Contract, Felix's decisions (4.3, by committing the recommendation): three
   order statuses, `in_progress` / `shipped` / `delivered` (POLICY.md's
@@ -924,7 +1034,7 @@ Stands in for the company's ERP. Built in 4.3; our ERP client calls it from
   lookup on 2026-11-05 or on the promised day 2026-11-06: not overdue; on
   2026-11-07 or later: overdue, POLICY.md v1.9). An unknown
   sender is by definition not in the file.
-- Seed for 4.8's pipeline cases: K-58316
+- Seed for 4.8's policy cases: K-58316
   (purchasing@halvorsen-hydraulics.example) owns A-52140 (in progress,
   promised 2026-12-03), for E-16; K-63370 (einkauf@moorfeld-armaturen.example)
   owns A-52880 (in progress, promised 2026-12-10), for E-08. The order
@@ -934,7 +1044,7 @@ Stands in for the company's ERP. Built in 4.3; our ERP client calls it from
   promises lie after the cases' lookup day, 2026-11-19, so only the
   cancellation can raise the urgency (R-17).
 - What the seed covers: the client (4.5), the entry point (4.7) and the
-  pipeline cases (tests/component/pipeline-cases.ts, 4.8). The R-14 to R-17
+  policy cases (tests/component/policy-acceptance-cases.ts, 4.8). The R-14 to R-17
   situations are tested with in-memory fakes in vitest (4.4, 4.6).
 - Mock data and the golden set: a record must not change when a golden
   label changes. Order numbers from an email's text are allowed (the company's
@@ -955,8 +1065,8 @@ Stands in for the company's ERP. Built in 4.3; our ERP client calls it from
 
 ## ERP stage rules (Module 4.4)
 
-POLICY.md R-14 to R-16 (v1.7) in src/erp-stage.ts, tested in
-src/erp-stage.test.ts (24 tests, invented records: K-20001 with
+POLICY.md R-14 to R-16 (v1.7) in src/erp/erp-stage.ts, tested in
+src/erp/erp-stage.test.ts (24 tests, invented records: K-20001 with
 einkauf@/m.weber@alpha.example, K-20002 with bestellung@beta.example,
 A-10001 to A-10003). No API call, no server.
 
@@ -995,16 +1105,16 @@ A-10001 to A-10003). No API call, no server.
   production code (an "is this the mock?" check on the URL, which drifts
   when deployments change). The AI SDK works the same way:
   `generateText({ model })`, with test doubles in `ai/test`.
-- The fake ERP lives in src/erp-stage.test.ts: exact matching like the mock,
+- The fake ERP lives in src/erp/erp-stage.test.ts: exact matching like the mock,
   no business rule, records every lookup in `calls`, and fails for every
   address or order number in its `unreachable` list.
 - Outcome texts: the code holds kinds (`refused`, …); the German texts
-  are one table, `outcomeTexts` in src/outcome-texts.ts (4.7), for entry
+  are one table, `outcomeTexts` in src/entry-points/utils/outcome-texts.ts (4.7), for entry
   points and later the approval queue. Its keys (`OutcomeWithText`) are
   every kind except `assigned` and `order`; `unreachable` is one key for
   the sender lookup (R-14) and an order lookup (R-16), which share the
   text. tsc refuses the table when a kind has no text.
-  src/outcome-texts.test.ts (4 tests) checks that each text occurs in
+  src/entry-points/utils/outcome-texts.test.ts (4 tests) checks that each text occurs in
   docs/POLICY.md inside „…“, every run of spaces and line breaks read as
   one space (the unknown-sender text is wrapped across two lines). A
   boolean with a message, not `toContain`, which prints all of POLICY.md
@@ -1022,7 +1132,7 @@ A-10001 to A-10003). No API call, no server.
   before that date use the old names. Renamed on 17.11.2026: the Erp
   interface's getOrderStatus → findOrderByNumber (it returns the whole
   order, not only its status; the 4.1 tools in 04_module/, now deleted,
-  kept the old name, since they returned a status only), and in src/erp-stage.ts
+  kept the old name, since they returned a status only), and in src/erp/erp-stage.ts
   `sender` → `senderSearchResult` and `answer` → `orderSearchResult`
   (an ErpAnswer may hold no record), runErpStage's input `orderNumbers` →
   `extractedOrderNumbers` (the email's form, before R-15 adds "A-"), and
@@ -1036,13 +1146,13 @@ generates; version 1.1.0). Checked in a scratch copy with Node 24.21.0,
 TypeScript 7.0.2, zod 4.5.4, orval 8.44.0.
 
 - Chain: contracts/erp-api.json → orval (orval.config.ts, `npm run
-  erp:generate`) → src/generated/erp-api.ts (Zod schemas, orval's names:
+  erp:generate`) → src/erp/generated/erp-api.ts (Zod schemas, orval's names:
   operationId plus status code, e.g. GetOrder200Response) →
-  src/erp-contract.ts (our names: customerSchema, orderSchema,
+  src/erp/erp-contract.ts (our names: customerSchema, orderSchema,
   customerNotFoundSchema, orderNotFoundSchema, missingEmailSchema; types
   Customer, Order). In src/, only erp-contract.ts knows orval's names.
 - The mock's side: the same document → a second orval target →
-  mock-erp/generated/erp-api.ts, identical to src/generated/erp-api.ts.
+  mock-erp/generated/erp-api.ts, identical to src/erp/generated/erp-api.ts.
   mock-erp/ uses orval's names directly (no rename file: it needs only
   the schemas for its seed and its server test). Two copies on purpose: in
   production the ERP team generates its side on its own; neither side
@@ -1063,18 +1173,18 @@ TypeScript 7.0.2, zod 4.5.4, orval 8.44.0.
   orval.config.ts.
 - Checks: mock-erp/server.test.ts (every documented answer of the mock
   against the generated schemas); CI step "Generated code matches
-  contracts/" (regenerates and fails on any difference in src/generated/
+  contracts/" (regenerates and fails on any difference in src/erp/generated/
   or mock-erp/generated/).
 
 When the ERP team sends a new version of the document:
 
 1. Replace contracts/erp-api.json with it as a whole; never edit it by
    hand. Its `info.version` names the version.
-2. `npm run erp:generate`, then `git diff src/generated/`: that diff is the
+2. `npm run erp:generate`, then `git diff src/erp/generated/`: that diff is the
    change in Zod terms. Read it before anything else. mock-erp/generated/
    shows the same diff.
 3. `npx tsc --noEmit`. A renamed operation or status code changes orval's
-   names: fix the imports in src/erp-contract.ts (our side) and in
+   names: fix the imports in src/erp/erp-contract.ts (our side) and in
    mock-erp/data-schema.ts and mock-erp/server.test.ts (the mock's side). A
    renamed or removed field then shows up in the code that uses Customer or
    Order.
@@ -1092,13 +1202,13 @@ When the ERP team sends a new version of the document:
 
 ## ERP client (Module 4.5)
 
-src/erp-client.ts implements `Erp` over HTTP against the paths of
-contracts/erp-api.json; src/config.ts gives it the base URL. Every fact
+src/erp/erp-client.ts implements `Erp` over HTTP against the paths of
+contracts/erp-api.json; src/entry-points/utils/config.ts gives it the base URL. Every fact
 below was checked in a scratch copy (Node 24.21.0, zod 4.5.4) or on
 Felix's Mac.
 
 - `createErpClient({ baseUrl, reportProblem, timeoutMilliseconds })`. An
-  entry point builds it: `loadConfig()` (src/config.ts, the only place that
+  entry point builds it: `loadConfig()` (src/entry-points/utils/config.ts, the only place that
   reads environment variables), then `baseUrl: config.erpBaseUrl`. Pipeline
   code gets the client passed in (4.4) and never imports config.ts, so unit
   tests and CI need no .env.
@@ -1116,7 +1226,7 @@ Felix's Mac.
   | not_json | the body is not JSON | `content type <type>` |
   | breaks_contract | a 200 or 404 that fails its schema | Zod's issues, `field: message`; for a 404 plus "is ERP_BASE_URL right?" |
   `describeErpProblem` turns one into a line for a log;
-  src/process-golden-email.ts prints it on stderr.
+  src/entry-points/process-golden-email.ts prints it on stderr.
 - Why a function and not a field in `ErpAnswer` (4.5, Claude's call; in
   4.4 Felix had been told "the client returns the details"): in the
   answer, the details would have to travel through `runErpStage`, whose
@@ -1150,7 +1260,7 @@ Felix's Mac.
   whose outcome carries no details; a wrong base URL against the mock with the
   exact log lines. A server with requests that never get an answer needs
   `closeAllConnections()` before `close()`, or close waits for them.
-- Config (src/config.ts, 5 tests): `parseConfig(env)` returns `valid` with
+- Config (src/entry-points/utils/config.ts, 5 tests): `parseConfig(env)` returns `valid` with
   the config or `invalid` with Zod's problems as text; `loadConfig()`
   prints them and exits with code 1. ERP_BASE_URL must be an http(s) URL
   (`z.url({ protocol: /^https?$/ })`; "localhost:4100" is a valid URL with
@@ -1192,10 +1302,10 @@ call, no server.
   eval fix it. With the seed and the real date, E-06 from a Kessler
   address changes from low to medium on 2026-11-07.
 - The lookup day is the calendar day in Germany:
-  `toCalendarDateInGermany(instant)` in src/calendar-date.ts, tested in
-  src/calendar-date.test.ts (6 tests, fixed instants; they pass with the
+  `toCalendarDateInGermany(instant)` in src/entry-points/utils/calendar-date.ts, tested in
+  src/entry-points/utils/calendar-date.test.ts (6 tests, fixed instants; they pass with the
   machine's TZ set to Europe/Berlin, America/New_York or Asia/Tokyo).
-  src/process-golden-email.ts (4.7) passes
+  src/entry-points/process-golden-email.ts (4.7) passes
   `toCalendarDateInGermany(new Date())`; pipeline code never reads the
   clock. Not `toISOString().slice(0, 10)`: that is
   the UTC day, which at 00:30 in Germany still names the day before (from
@@ -1212,8 +1322,8 @@ call, no server.
 ## Pipeline (Module 4.7)
 
 src/process-email.ts, tested in tests/component/process-email.test.ts (5
-tests, a fake model request and a fake ERP; invented records as in
-src/erp-stage.test.ts). No API call, no server. The tests check the
+tests, a fake extractor and a fake ERP; invented records as in
+src/erp/erp-stage.test.ts). No API call, no server. The tests check the
 joining, which result goes where; the rules are tested next to their
 functions.
 
@@ -1226,11 +1336,11 @@ functions.
   by an overdue promise or a cancellation before shipping, R-17). Both
   urgencies are kept: the urgency of the message alone stays valid next
   to the raised one (R-17).
-- The model request and the ERP are passed in, the way runErpStage gets
+- The extractor and the ERP are passed in, the way runErpStage gets
   its Erp (ERP stage rules (Module 4.4)). `ExtractEmail` is the shape of
   extractEmail (email text in, `{ output, usage }` out); an entry point
   passes extractEmail itself, tests pass a fake, so they need no API key.
-  src/extract.ts is unchanged.
+  src/extraction/extract.ts is unchanged.
 - The four stages one after the other: the extraction stage, urgency of the
   message, the ERP stage, urgency after the lookup (Claude's call, 4.7). The
   order lookups need the extracted numbers; only the sender lookup could run
@@ -1250,7 +1360,7 @@ functions.
   test: customer numbers added to the order numbers; the urgency of the
   message returned as the urgency after the lookup; a fixed lookup day instead
   of the one passed in; a fallback extraction on failure.
-- Entry point src/process-golden-email.ts (4.7 part 3): a golden case ID
+- Entry point src/entry-points/process-golden-email.ts (4.7 part 3): a golden case ID
   and a bare sender address as arguments (the golden set has no senders;
   entry points may import evals/golden/). It builds the ERP client from
   `loadConfig()`, takes today in Germany as the lookup day and passes
@@ -1316,7 +1426,7 @@ The others wait for the larger golden set (Module 6 onward).
 ## Deferred design questions
 
 - A check wrong in every baseline run guards nothing (4.8, when the planned
-  "end-to-end eval" became the pipeline test). E-16's intents check is wrong in
+  "end-to-end eval" became the policy test). E-16's intents check is wrong in
   all ten runs because the model adds `complaint`, although `cancellation`
   is always there. If a change made the model drop `cancellation`, the check
   would stay wrong and the gate green, and nothing else would notice; R-17's
@@ -1363,7 +1473,7 @@ The others wait for the larger golden set (Module 6 onward).
   default; Node 26 became LTS on 28.10.2026 (26.13.0); Node 24 has been in
   maintenance since 20.10.2026, end of life 30.04.2028 (checked 02.12.2026:
   nodejs.org release post for 26.0.0, release coverage for the LTS dates).
-  With Node 26, toCalendarDateInGermany (src/calendar-date.ts) could use
+  With Node 26, toCalendarDateInGermany (src/entry-points/utils/calendar-date.ts) could use
   `Temporal.Instant.fromEpochMilliseconds(instant.getTime())
   .toZonedDateTimeISO("Europe/Berlin").toPlainDate().toString()`, and the
   entry point `Temporal.Now.plainDateISO("Europe/Berlin").toString()`;
@@ -1375,29 +1485,24 @@ The others wait for the larger golden set (Module 6 onward).
   reason); retries with backoff for `unreachable` (Module 7); where
   problem lines are stored and for how long, since a customer lookup's
   line holds the sender address (Module 9).
-- A folder src/erp/ for the ERP's pipeline files (Claude's proposal in 4.5,
-  recorded at Felix's request). Today three files with the erp- prefix
-  (erp-client.ts, erp-contract.ts, erp-stage.ts, plus erp-stage.test.ts) sit
-  next to each other in src/. Module 6b adds lookups for reply drafts (customer
-  history, invoices, documents); at about eight files the subfolder pays for
-  itself. mock-erp/ and contracts/ stay where they are (folders by role).
-  Rejected in 4.5: a top-level erp/ with the mock nested inside (Felix's
-  proposal), because it splits our application over two folders and mixes it
-  with the stand-in.
 - apps/ and packages/ at the top, as in the monorepo of Felix's earlier
   work project (Felix's proposal in 4.5; deferred to Module 8 on Claude's
   recommendation). Target
   layout once the Next.js approval queue exists: apps/web/ (Module 8),
-  apps/erp-mock/ (today's mock-erp/), packages/pipeline/ (today's src/),
-  contracts/ and evals/ stay at the top. Why not now: src/ is imported by
+  apps/erp-mock/ (today's mock-erp/), packages/pipeline/ (today's src/,
+  its folders unchanged; whether src/entry-points/ stays in the package
+  or becomes scripts of an app is decided then), contracts/ and evals/
+  stay at the top. Why not now: src/ is imported by
   evals/, tests/ and later the web app, so in that layout it is a
   package, not an app (moving it to apps/ now means moving it again in
   Module 8); with one package.json and one tsconfig, apps/ would only name
   folders, not keep them apart as that project's workspaces do; and today there
   is one app of ours. Taken already in 4.5: each side generates its own
   code from contracts/ (mock-erp/generated/). Whether to add workspaces is
-  decided with the move. About 20 files reference src/ (imports, scripts,
-  orval.config.ts, CI, the promptfoo provider), plus CLAUDE.md.
+  decided with the move. 16 files outside src/ reference it (imports,
+  scripts, orval.config.ts, CI, .prettierignore, the promptfoo provider),
+  plus CLAUDE.md, README.md and docs/EXPLANATIONS.md (counted 04.12.2026,
+  after src/'s folders).
 
 - `other` used as a hedge (E-16, E-17): sharpen prose, remove the enum value,
   or require a justification field. After 3.6. Seen in 3.7: E-16 adds `other` in 3
@@ -1576,10 +1681,11 @@ The others wait for the larger golden set (Module 6 onward).
   sets policyVersion to the current version (cases.ts header; LABELLING.md,
   `policyVersion`).
 - A rule change in POLICY.md updates situations.ts and the cases'
-  `exercises` in the same commit.
+  `exercises` in the same commit; a change to R-13 to R-17 also rechecks
+  the policy cases' rule lines and expected results (ERP stage, Test data).
 - Outside the coverage: the wording of requestedAction is compared present
   vs null only, so an invented detail inside a stated action passes. R-14 to
   R-17 decide the ERP stage, which no golden-set check reaches; they are
-  tested in src/erp-stage.test.ts, src/urgency.test.ts,
+  tested in src/erp/erp-stage.test.ts, src/urgency.test.ts,
   tests/component/process-email.test.ts and
-  tests/component/pipeline-cases.test.ts (ERP stage).
+  tests/component/process-email-against-policy-cases.test.ts (ERP stage).

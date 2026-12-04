@@ -1,6 +1,6 @@
-import type { Order } from "./erp-contract.js";
-import type { ErpStageResult } from "./erp-stage.js";
-import type { EmailExtraction } from "./schema.js";
+import type { Order } from "./erp/erp-contract.js";
+import type { ErpStageResult } from "./erp/erp-stage.js";
+import type { EmailExtraction } from "./extraction/schema.js";
 
 export type Urgency = "low" | "medium" | "high";
 

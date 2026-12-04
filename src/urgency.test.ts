@@ -1,8 +1,8 @@
 import { expect, test } from "vitest";
 import { goldenCases } from "../evals/golden/cases.js";
-import type { Order } from "./erp-contract.js";
-import type { ErpStageResult, OrderOutcome } from "./erp-stage.js";
-import type { EmailExtraction } from "./schema.js";
+import type { Order } from "./erp/erp-contract.js";
+import type { ErpStageResult, OrderOutcome } from "./erp/erp-stage.js";
+import type { EmailExtraction } from "./extraction/schema.js";
 import {
   deriveMessageUrgency,
   deriveUrgencyAfterLookup,
@@ -32,7 +32,7 @@ test("R-13: repeated contact with a deadline stays medium", () => {
 });
 
 // The urgency after the lookup (R-17). Invented records, as in
-// src/erp-stage.test.ts (customer K-20001, orders A-10001 to A-10003).
+// src/erp/erp-stage.test.ts (customer K-20001, orders A-10001 to A-10003).
 // None is copied from the golden set, from POLICY.md or from
 // mock-erp/data.json. No server, no API call.
 

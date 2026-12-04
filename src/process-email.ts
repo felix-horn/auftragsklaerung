@@ -1,6 +1,6 @@
 import type { LanguageModelUsage } from "ai";
-import { type Erp, type ErpStageResult, runErpStage } from "./erp-stage.js";
-import type { EmailExtraction } from "./schema.js";
+import { type Erp, type ErpStageResult, runErpStage } from "./erp/erp-stage.js";
+import type { EmailExtraction } from "./extraction/schema.js";
 import {
   deriveMessageUrgency,
   deriveUrgencyAfterLookup,
@@ -11,9 +11,9 @@ import {
 // model's extraction, the urgency of the message, the ERP lookup, and the
 // urgency after the lookup.
 
-// The model request: one email text in, the extraction and the request's
-// token usage out. extractEmail in src/extract.ts has this shape; tests
-// pass a fake.
+// The extractor: one email text in, the extraction and the request's
+// token usage out. extractEmail in src/extraction/extract.ts has this
+// shape; tests pass a fake.
 export type ExtractEmail = (
   emailText: string,
 ) => Promise<{ output: EmailExtraction; usage: LanguageModelUsage }>;
@@ -53,10 +53,10 @@ export type ProcessedEmail = {
  * 4. the urgency after the lookup: raised by an overdue promise or a
  *    cancellation before shipping (R-17).
  *
- * The model request and the ERP are passed in: an entry point passes
- * extractEmail (src/extract.ts) and the HTTP client (src/erp-client.ts),
- * tests pass fakes. The lookup day is passed in too, never read from the
- * clock.
+ * The extractor and the ERP are passed in: an entry point passes
+ * extractEmail (src/extraction/extract.ts) and the HTTP client
+ * (src/erp/erp-client.ts), tests pass fakes. The lookup day is passed in
+ * too, never read from the clock.
  *
  * A failed extraction stops the pipeline: the error from extractEmail
  * comes through unchanged, NoObjectGeneratedError and
@@ -70,10 +70,14 @@ export async function processEmail(
   const { emailText, senderEmailAddress, lookupDate } = input;
   const { extractEmail, erp } = dependencies;
 
+  // 1. the extraction stage
   const { output: extraction, usage: extractionUsage } =
     await extractEmail(emailText);
+
+  // 2. the urgency of the message alone
   const messageUrgency = deriveMessageUrgency(extraction);
 
+  // 3. the ERP stage
   // The sender address and the extracted order numbers, nothing else:
   // customer numbers from the text never assign the sender (R-14).
   const erpStageResult = await runErpStage(
@@ -81,6 +85,7 @@ export async function processEmail(
     erp,
   );
 
+  // 4. the urgency after the lookup
   const urgencyAfterLookup = deriveUrgencyAfterLookup({
     messageUrgency,
     intents: extraction.intents,

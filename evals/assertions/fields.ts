@@ -2,7 +2,7 @@ import type { AssertionValueFunctionContext, GradingResult } from "promptfoo";
 import {
   emailExtractionSchema,
   type EmailExtraction,
-} from "../../src/schema.js";
+} from "../../src/extraction/schema.js";
 import {
   goldenLabelsSchema,
   type GoldenLabels,

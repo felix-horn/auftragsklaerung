@@ -22,9 +22,9 @@ Modulen; nichts wird automatisch versendet.
 
 | Stage | Done by | What happens | Code |
 |---|---|---|---|
-| 1. Extraction stage | model, one request | Records the intents, order and customer numbers, the requested action, a stated deadline and escalation signals. Structured output, validated with Zod. | `src/extract.ts`, `src/schema.ts` |
+| 1. Extraction stage | model, one request | Records the intents, order and customer numbers, the requested action, a stated deadline and escalation signals. Structured output, validated with Zod. | `src/extraction/extract.ts`, `src/extraction/schema.ts` |
 | 2. Urgency of the message | code | low, medium or high, from the escalation signals and the deadline (R-13) | `src/urgency.ts` |
-| 3. ERP stage | code | Finds the customer by the sender address (R-14), looks up each recorded order number (R-15), shows only the sender's own orders (R-16) | `src/erp-stage.ts`, `src/erp-client.ts` |
+| 3. ERP stage | code | Finds the customer by the sender address (R-14), looks up each recorded order number (R-15), shows only the sender's own orders (R-16) | `src/erp/erp-stage.ts`, `src/erp/erp-client.ts` |
 | 4. Urgency after the lookup | code | Raised to at least medium for an overdue delivery promise or a cancellation before shipping (R-17) | `src/urgency.ts` |
 
 `processEmail` in `src/process-email.ts`, the processing pipeline, runs the four
@@ -72,9 +72,12 @@ What the ERP lookup of A-44821 returns depends on who sent the email (mock ERP,
 Looked up on 2026-11-07 or later, the promise is overdue and the urgency after
 the lookup rises to medium (R-17).
 
-`tests/component/pipeline-cases.test.ts` checks these three outcomes, and two
-more emails, in every `npm test`: the pipeline with the golden labels in place
-of the model's answer, against the mock ERP over HTTP.
+`tests/component/process-email-against-policy-cases.test.ts` checks these
+three results, and two more emails, in every `npm test`: the pipeline with the
+golden labels in place of the model's answer, against the mock ERP over HTTP.
+The expected results come from `POLICY.md`, decided by its owner rather than
+by the code's author (`tests/component/policy-acceptance-cases.ts`;
+ownership in `.github/CODEOWNERS`).
 
 ## Design decisions
 
@@ -160,7 +163,7 @@ As of 02.12.2026. Built module by module along a self-designed curriculum.
 
 | Path | Role |
 |---|---|
-| `src/` | the application: pipeline, extraction, urgency rules, ERP stage and client, config; each file's unit tests next to it |
+| `src/` | the application: the pipeline (`process-email.ts`) and the urgency rules at the top, one folder per stage (`extraction/`, `erp/`), and `entry-points/` for what `npm run` starts; each file's unit tests next to it |
 | `tests/` | tests that run several parts together: the ERP client against the mock ERP (`integration/`), the pipeline with the model and the ERP replaced (`component/`) |
 | `evals/` | promptfoo config, custom provider, assertions, golden set, gate, ten-run baseline |
 | `mock-erp/` | stand-in for the company's ERP: `node:http`, one JSON file of invented customers and orders, no business rules |

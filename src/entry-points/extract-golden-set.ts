@@ -1,8 +1,8 @@
 import "dotenv/config";
 import { NoObjectGeneratedError, NoOutputGeneratedError } from "ai";
-import { extractEmail } from "./extract.js";
-import { deriveMessageUrgency } from "./urgency.js";
-import { goldenCases } from "../evals/golden/cases.js";
+import { extractEmail } from "../extraction/extract.js";
+import { deriveMessageUrgency } from "../urgency.js";
+import { goldenCases } from "../../evals/golden/cases.js";
 
 let failures = 0;
 

@@ -1,0 +1,15 @@
+# Who owns which files. GitHub reads this file: a pull request that changes
+# a matching file asks its owner for a review, and with the branch
+# protection setting "Require review from Code Owners" it can't be merged
+# without that approval. The last matching line wins.
+#
+# This repository has neither pull requests nor branch protection
+# (CLAUDE.md, Goal), so here the file records ownership and enforces
+# nothing. In a company the owners would be team handles such as
+# @example-org/customer-service, not one person.
+
+# The policy owner: the business rules and what is decided from them.
+/docs/POLICY.md @felix-horn
+/docs/LABELLING.md @felix-horn
+/evals/golden/cases.ts @felix-horn
+/tests/component/policy-acceptance-cases.ts @felix-horn

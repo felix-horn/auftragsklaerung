@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { goldenCases } from "../evals/golden/cases.js";
+import { goldenCases } from "../../evals/golden/cases.js";
 import { assignIdentifiersByPrefix } from "./prefix-assignment.js";
 
 // Part 1: invented numbers, shaped like the examples in the rule on order

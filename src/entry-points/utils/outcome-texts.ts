@@ -1,4 +1,4 @@
-import type { ErpStageResult, OrderOutcome } from "./erp-stage.js";
+import type { ErpStageResult, OrderOutcome } from "../../erp/erp-stage.js";
 
 // The outcomes of the ERP stage that the clerk reads as a text: every kind
 // except "assigned" (a customer number and one outcome per order) and
@@ -16,8 +16,9 @@ export type OutcomeWithText =
 // the approval queue, show these texts.
 //
 // The type makes tsc refuse this table when a kind has no text, so a new
-// kind cannot reach the clerk without one. src/outcome-texts.test.ts checks
-// that every text occurs in docs/POLICY.md as POLICY.md quotes it.
+// kind cannot reach the clerk without one.
+// src/entry-points/utils/outcome-texts.test.ts checks that every text
+// occurs in docs/POLICY.md as POLICY.md quotes it.
 export const outcomeTexts: Record<OutcomeWithText, string> = {
   unknown_sender: "Absender ist keinem Kunden zugeordnet.",
   unreachable: "Auftragsbestand nicht erreichbar.",

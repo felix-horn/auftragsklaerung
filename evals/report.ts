@@ -1,6 +1,9 @@
 import { readFileSync } from "node:fs";
 import { z } from "zod";
-import { emailExtractionSchema, type EmailExtraction } from "../src/schema.js";
+import {
+  emailExtractionSchema,
+  type EmailExtraction,
+} from "../src/extraction/schema.js";
 import { goldenLabelsSchema } from "./golden/case-schema.js";
 
 // Reads one exported eval (npx promptfoo export eval <id> -o <file>.json)

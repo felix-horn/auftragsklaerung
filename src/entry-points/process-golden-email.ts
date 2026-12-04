@@ -13,14 +13,14 @@
 // for developers on stderr, before the result.
 
 import "dotenv/config";
-import { goldenCases } from "../evals/golden/cases.js";
-import { toCalendarDateInGermany } from "./calendar-date.js";
-import { loadConfig } from "./config.js";
-import { createErpClient, describeErpProblem } from "./erp-client.js";
-import type { ErpStageResult } from "./erp-stage.js";
-import { extractEmail } from "./extract.js";
-import { outcomeTexts } from "./outcome-texts.js";
-import { processEmail } from "./process-email.js";
+import { goldenCases } from "../../evals/golden/cases.js";
+import { toCalendarDateInGermany } from "./utils/calendar-date.js";
+import { loadConfig } from "./utils/config.js";
+import { createErpClient, describeErpProblem } from "../erp/erp-client.js";
+import type { ErpStageResult } from "../erp/erp-stage.js";
+import { extractEmail } from "../extraction/extract.js";
+import { outcomeTexts } from "./utils/outcome-texts.js";
+import { processEmail } from "../process-email.js";
 
 const config = loadConfig();
 

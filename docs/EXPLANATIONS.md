@@ -9,6 +9,7 @@ Entry numbers are IDs and never change, so they aren't in order.
 ## Contents
 
 - Files
+  - [10. What's where in `src/`?](#10-whats-where-in-src)
   - [9. What are the ERP files for?](#9-what-are-the-erp-files-for)
 - Evals
   - [1. What is promptfoo, and why do we use it?](#1-what-is-promptfoo-and-why-do-we-use-it)
@@ -28,6 +29,12 @@ Entry numbers are IDs and never change, so they aren't in order.
 
 ## Files
 
+### 10. What's where in `src/`?
+
+[`src/README.md`](../src/README.md) has the tree: one folder per stage, and one for the entry points. Entry 9 lists the ERP files one by one.
+
+*As of 04.12.2026.*
+
 ### 9. What are the ERP files for?
 
 The ERP is the company's order system. The ERP stage asks it two things: which customer a sender address belongs to, and the data of an order. The ERP team describes both lookups in an OpenAPI document. `mock-erp/` is a stand-in server that answers the way the real ERP would.
@@ -38,10 +45,10 @@ The ERP is the company's order system. The ERP stage asks it two things: which c
 src/process-email.ts
   │ runErpStage(…, erp)
   ▼
-src/erp-stage.ts
+src/erp/erp-stage.ts
   │ erp.findOrderByNumber(…)
   ▼
-src/erp-client.ts
+src/erp/erp-client.ts
   │ GET {ERP_BASE_URL}/orders/…
   ▼
 mock-erp/server.ts
@@ -54,19 +61,19 @@ mock-erp/server.ts
 |---|---|
 | `contracts/erp-api.json` | The ERP team's OpenAPI document: both lookups and every possible answer. Never edited; a new version replaces it as a whole. |
 | `orval.config.ts` | Settings for `npm run erp:generate`, which turns the document into Zod schemas: one copy for us, one for the mock. |
-| `src/generated/erp-api.ts` | Our generated copy, with orval's names (`GetOrder200Response`). Never edited. |
-| `src/erp-contract.ts` | The same schemas under our names: `customerSchema`, `orderSchema`, and the types `Customer` and `Order`. |
+| `src/erp/generated/erp-api.ts` | Our generated copy, with orval's names (`GetOrder200Response`). Never edited. |
+| `src/erp/erp-contract.ts` | The same schemas under our names: `customerSchema`, `orderSchema`, and the types `Customer` and `Order`. |
 
-**Pipeline code and entry point (`src/`)**
+**Pipeline code (`src/erp/`, `src/process-email.ts`) and entry point (`src/entry-points/`)**
 
 | File | What it is |
 |---|---|
-| `src/erp-stage.ts` | The ERP stage's rules, with no HTTP: who is asking (R-14), which numbers are looked up (R-15), what the sender's customer may see (R-16). Defines the `Erp` interface. |
-| `src/erp-client.ts` | Implements `Erp` over HTTP: sends the requests, checks every answer against the contract, and returns found, not found or unreachable. The details of a failure go to developers, never to the clerk. |
-| `src/config.ts` | Reads `ERP_BASE_URL` from `.env` once, at startup, and checks it. Only entry points use it. |
-| `src/outcome-texts.ts` | The clerk's text for each outcome, word for word from `POLICY.md`, such as „Auftragsbestand nicht erreichbar.“ |
+| `src/erp/erp-stage.ts` | The ERP stage's rules, with no HTTP: who is asking (R-14), which numbers are looked up (R-15), what the sender's customer may see (R-16). Defines the `Erp` interface. |
+| `src/erp/erp-client.ts` | Implements `Erp` over HTTP: sends the requests, checks every answer against the contract, and returns found, not found or unreachable. The details of a failure go to developers, never to the clerk. |
+| `src/entry-points/utils/config.ts` | Reads `ERP_BASE_URL` from `.env` once, at startup, and checks it. Only entry points use it. |
+| `src/entry-points/utils/outcome-texts.ts` | The clerk's text for each outcome, word for word from `POLICY.md`, such as „Auftragsbestand nicht erreichbar.“ |
 | `src/process-email.ts` | The pipeline, `processEmail`: its four stages for one email, one after the other (the extraction stage, urgency of the message, the ERP stage, urgency after the lookup). |
-| `src/process-golden-email.ts` | Entry point: one golden email through the pipeline, from a sender address you type, against whatever answers at `ERP_BASE_URL`. One API call. |
+| `src/entry-points/process-golden-email.ts` | Entry point: one golden email through the pipeline, from a sender address you type, against whatever answers at `ERP_BASE_URL`. One API call. |
 
 **The mock ERP (`mock-erp/`)**: stands in for the ERP team's server. Nothing in `src/` imports it.
 
@@ -82,12 +89,12 @@ mock-erp/server.ts
 
 | File | What it tests |
 |---|---|
-| `src/erp-stage.test.ts` | unit: the rules, with a fake ERP |
-| `src/config.test.ts` | unit: the checks on `ERP_BASE_URL` |
-| `src/outcome-texts.test.ts` | unit: each text occurs word for word in `POLICY.md` |
+| `src/erp/erp-stage.test.ts` | unit: the rules, with a fake ERP |
+| `src/entry-points/utils/config.test.ts` | unit: the checks on `ERP_BASE_URL` |
+| `src/entry-points/utils/outcome-texts.test.ts` | unit: each text occurs word for word in `POLICY.md` |
 | `tests/integration/erp-client.test.ts` | integration: the client against the mock, and against a server that misbehaves on purpose |
-| `tests/component/process-email.test.ts` | component: the pipeline with a fake model request and a fake ERP |
-| `tests/component/pipeline-cases.test.ts` | component, the pipeline test: the cases in `pipeline-cases.ts` (golden email, invented sender, lookup day, expected outcome) against the mock, with the golden labels in place of the model's answer |
+| `tests/component/process-email.test.ts` | component: the pipeline with a fake extractor and a fake ERP |
+| `tests/component/process-email-against-policy-cases.test.ts` | component, the policy test: the policy cases of `tests/component/policy-acceptance-cases.ts` (golden email, its golden labels, invented sender, lookup day, the rules that decide the result, expected result) against the mock, with each case's golden labels in place of the model's answer |
 | `mock-erp/server.test.ts` | contract: every answer of the mock against `contracts/erp-api.json` |
 | `mock-erp/data.test.ts` | `data.json` against its rules, without starting the server |
 | `mock-erp/data-schema.test.ts` | the data rules themselves, with invented records |
@@ -178,7 +185,7 @@ Does it call the model? Then it's an eval, in `evals/`: the answers vary, so run
 
 | Kind | What runs for real | Where |
 |---|---|---|
-| unit test | one function or file | next to its file, e.g. `src/erp-stage.test.ts` |
+| unit test | one function or file | next to its file, e.g. `src/erp/erp-stage.test.ts` |
 | integration test | our ERP client against a real HTTP server | `tests/integration/` |
 | component test | the whole pipeline, with the model and the ERP replaced | `tests/component/` |
 | end-to-end test | everything, entered where a user enters | `tests/e2e/`, from Module 8 |
@@ -247,11 +254,12 @@ Each word below has one meaning in this project, and `CLAUDE.md`, `README.md`, c
 | annotator | Whoever labels the golden set: Felix, and in Module 3.3 a second annotator, Gemini, in a fresh session with only `POLICY.md`, `LABELLING.md` and the emails. |
 | pipeline (processing pipeline) | `processEmail` in `src/process-email.ts`: email text, sender address and lookup day in, its four stages run one after the other. Never CI, never what the eval runs. |
 | stage | One of the pipeline's four parts, in this order: 1. the extraction stage; 2. urgency of the message (R-13); 3. the ERP stage (R-14 to R-16); 4. urgency after the lookup (R-17). |
-| pipeline code | The code the stages run, in `src/`. Entry points (`src/extract-golden-set.ts`, `src/process-golden-email.ts`) and tests call it but aren't pipeline code. |
-| extractor | `extractEmail` in `src/extract.ts`: one model request that turns an email into an extraction. The eval runs the extractor, not the pipeline. |
+| pipeline code | The code the stages run: `src/process-email.ts`, `src/urgency.ts`, `src/extraction/` and `src/erp/`. Entry points and tests call it but aren't pipeline code. |
+| entry point | A file that is started, calls pipeline code and decides what to show: the scripts in `src/entry-points/` (`npm run extract:golden-set`, `process:golden-email`, `dump`) and the promptfoo provider, `evals/providers/extract-email.ts`. The files only they use are in `src/entry-points/utils/` (`config.ts`, `calendar-date.ts`, `outcome-texts.ts`). |
+| extractor | `extractEmail` in `src/extraction/extract.ts`: one model request that turns an email into an extraction. The eval runs the extractor, not the pipeline. |
 | extraction | The extractor's answer: one object that fits the Zod schema. The pipeline's part that produces it is the extraction stage. |
 | field | One part of the extraction. Seven are checked: `intents`, `requestedAction`, `orderNumbers`, `customerNumbers`, `escalationSignals`, `deadlineStated`, `urgency`. `urgency` is not in the model's answer: the eval passes the answer through stage 2 (`deriveMessageUrgency`) and checks the result. |
-| Zod schema | `emailExtractionSchema` in `src/schema.ts`: the full definition of an extraction, including rules that JSON Schema can't express. |
+| Zod schema | `emailExtractionSchema` in `src/extraction/schema.ts`: the full definition of an extraction, including rules that JSON Schema can't express. |
 | JSON Schema | A standard format for describing JSON. The AI SDK converts the Zod schema into it, and that copy is what Anthropic receives. |
 | token | The unit a model writes in: a word or a piece of one. |
 | eval | A measurement that calls the model: promptfoo sends the 22 golden emails through the extractor and grades every field of each answer. The answers vary, so runs are repeated, and each run costs money. "Eval of the whole pipeline" names an eval that would grade the pipeline's result instead; we have none (`CLAUDE.md`, ERP stage). |
@@ -266,14 +274,20 @@ Each word below has one meaning in this project, and `CLAUDE.md`, `README.md`, c
 | CI run | One run of the CI workflow: type check, tests (vitest), one eval run, then the gate. |
 | workflow | Always qualified: the CI workflow (`.github/workflows/ci.yml`); a workflow in Anthropic's sense (predefined code paths, as opposed to an agent that picks its own steps; the pipeline is one, `CLAUDE.md`, ERP stage); an n8n workflow (Module 14). |
 | test (vitest) | One `test(...)` block in a `*.test.ts` file. Same result every run, free, pass or fail; never calls the API. Its level says how much of the system it runs (entry 8). |
-| unit test | A test of one function or file, with no server: `src/erp-stage.test.ts`. Sits next to its file. |
+| unit test | A test of one function or file, with no server: `src/erp/erp-stage.test.ts`. Sits next to its file. |
 | integration test | Our code against a real HTTP server: the ERP client against the mock ERP, `tests/integration/erp-client.test.ts`. |
 | component test | The whole pipeline with its dependencies replaced: the model by labels or a fake, the ERP by the mock or a fake. In `tests/component/`. The test level (Clemson, Richardson), not a test of a React component. |
 | contract test | One side's answers checked against the agreed contract: `mock-erp/server.test.ts`, the mock ERP's answers against `contracts/erp-api.json`. |
 | end-to-end test | A test that enters where a user enters and runs most of the system: from Module 8, in `tests/e2e/`. Only this test level is called end-to-end. |
-| pipeline test | `tests/component/pipeline-cases.test.ts`: the pipeline cases, with the golden labels in place of the model's answer and the mock ERP over HTTP. A component test. |
+| snapshot test | A test whose expected values were recorded from the code's own output (vitest's `toMatchSnapshot`). It notices that a result changed, never that it is wrong. None in this project: the policy cases are decided from `POLICY.md`, never by running the code. |
+| policy owner | The owner of `POLICY.md` and of everything decided from it: the golden labels and the policy cases' expected results. Felix; recorded in `.github/CODEOWNERS`. Code and docs name the role, not the person (`CLAUDE.md`, Goal). |
+| code's author | Whoever writes the pipeline code and its other tests, a person or an AI assistant; here mostly Claude. |
+| policy case | A golden email with a copy of its golden labels, an invented sender address, a lookup day, the rules that decide its result, and the expected result: what the pipeline must return for it under R-13 to R-17, decided by the policy owner from `POLICY.md`. The acceptance cases of the stages after the extraction: the owner of a requirement decides what is accepted. In `tests/component/policy-acceptance-cases.ts`, which also says why the policy owner decides them. |
+| expected result | The part of the pipeline's result a policy case states: the urgency of the message, the sender's customer, each order number as looked up with the kind of its outcome, and the urgency after the lookup. |
+| outcome | What one order lookup gives the clerk (R-16): the order, refused, invalid or unreachable (`OrderOutcome`). Its text is in `src/entry-points/utils/outcome-texts.ts`. |
+| policy test | `tests/component/process-email-against-policy-cases.test.ts`: the policy cases, with their golden labels in place of the model's answer and the mock ERP over HTTP. A component test. It checks the code's reading of `POLICY.md` against the policy owner's; `tests/component/process-email.test.ts` checks, with invented records and a fake ERP, which stage's result goes where. |
 | mock ERP | The stand-in for the ERP team's server, in `mock-erp/`: a real HTTP server, started with `npm run erp`. |
-| fake ERP | A plain object in a test file that implements the `Erp` interface directly, with no HTTP: `src/erp-stage.test.ts`, `tests/component/process-email.test.ts`. |
+| fake ERP | A plain object in a test file that implements the `Erp` interface directly, with no HTTP: `src/erp/erp-stage.test.ts`, `tests/component/process-email.test.ts`. |
 | provider (promptfoo) | The adapter promptfoo calls to get an answer: `evals/providers/extract-email.ts`. |
 | provider (LLM) | The company whose model we call: Anthropic, or Google for Gemini. |
 | prompt (promptfoo) | The template in `promptfooconfig.yaml`, `"{{email}}"`: the email text and nothing else. |
@@ -293,3 +307,8 @@ Each word below has one meaning in this project, and `CLAUDE.md`, `README.md`, c
 | 30.11.2026 | "the planned end-to-end eval" | "an eval of the whole pipeline" | "End-to-end" names only the test level. Eval writing also uses it for grading a whole pipeline (Anthropic's RAG cookbook prints "Evaluating End-to-End"). |
 | 30.11.2026 | test "layers" | test "levels" | The usual name for unit, integration, component and end-to-end tests. |
 | 02.12.2026 | "unit tests" for every vitest test (CI step, `README.md`, this file) | "tests (vitest)" | Since 4.9, `tests/` holds integration and component tests too. |
+| 02.12.2026 | "pipeline test", "pipeline case" (`tests/component/pipeline-cases.test.ts` and `pipeline-cases.ts`) | "policy test", "policy case" (`tests/component/policy-cases.test.ts`, one file) | The other component test runs the same pipeline; what sets this one apart is that it checks the code against `POLICY.md` as Felix reads it. |
+| 02.12.2026 | "expected outcome" for what a policy case states (`ExpectedOutcome`) | "expected result" (`ExpectedResult`) | "Outcome" means what one order lookup gives the clerk (R-16); an expected result holds one outcome per order. |
+| 04.12.2026 | `tests/component/policy-cases.test.ts` for the policy cases and the policy test together | `tests/component/policy-acceptance-cases.ts` (the cases) and `tests/component/process-email-against-policy-cases.test.ts` (the policy test) | A file named `x.test.ts` reads as the test of `x.ts`, so the old name read as a test of the cases themselves. The new names say what the cases are and what the test runs. Not `policy-cases-decided-by-felix.ts` (briefly used the same day): code names roles, not people. |
+| 04.12.2026 | "Felix" and "Claude" for who decides or writes something, in code comments | "the policy owner", "the code's author" | A company names roles; people change jobs. `CLAUDE.md` and commit messages still say who decided what. |
+| 04.12.2026 | "the model request" for what `processEmail` gets passed in (`ExtractEmail`); "fake model request" in tests | "the extractor"; "fake extractor" (`fakeExtractor`) | What is passed in is `extractEmail` or a fake of it, and the extractor is `extractEmail`. "Model request" still names the one request the extractor sends. |

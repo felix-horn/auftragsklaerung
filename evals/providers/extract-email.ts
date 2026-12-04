@@ -1,6 +1,6 @@
 import type { ApiProvider, ProviderResponse } from "promptfoo";
 import { NoObjectGeneratedError, NoOutputGeneratedError } from "ai";
-import { extractEmail } from "../../src/extract.js";
+import { extractEmail } from "../../src/extraction/extract.js";
 
 // The extractor under test:
 // every email goes through extractEmail,

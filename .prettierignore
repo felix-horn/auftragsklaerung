@@ -1,7 +1,7 @@
 # Hand-wrapped prose and tables: formatting them would rewrite whole documents.
 *.md
 # Written by tools, not by us.
-src/generated/
+src/erp/generated/
 mock-erp/generated/
 evals/baseline/
 docs/request-body-reference.json
