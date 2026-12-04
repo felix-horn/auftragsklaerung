@@ -5,8 +5,9 @@ Our application: the pipeline, which processes one email, and the entry points t
 ```
 src/
   process-email.ts      the pipeline (processEmail): its four stages for one email
-  urgency.ts            stages 2 and 4: urgency of the message (R-13),
-                        urgency after the lookup (R-17)
+  message-urgency.ts    stage 2: urgency of the message (R-13)
+  urgency-after-lookup.ts
+                        stage 4: urgency after the lookup (R-17)
   extraction/           stage 1, the extraction stage
     extract.ts            the extractor (extractEmail): one model request
     schema.ts             the Zod schema of an extraction

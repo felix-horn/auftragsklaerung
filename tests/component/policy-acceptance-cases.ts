@@ -1,6 +1,6 @@
 import type { GoldenLabels } from "../../evals/golden/case-schema.js";
 import type { OrderOutcome } from "../../src/erp/erp-stage.js";
-import type { Urgency } from "../../src/urgency.js";
+import type { Urgency } from "../../src/message-urgency.js";
 
 // Policy cases, the acceptance cases of the stages after the extraction:
 // golden emails, each sent from a given address and looked up on a given day,
@@ -83,7 +83,8 @@ export type PolicyCase = {
 // and expected values carry the reading of POLICY.md
 // of whoever wrote them.
 // The code's author writes the stages' code and its other tests
-// (src/urgency.test.ts, src/erp/erp-stage.test.ts,
+// (src/message-urgency.test.ts, src/erp/erp-stage.test.ts,
+// src/urgency-after-lookup.test.ts,
 // tests/component/process-email.test.ts).
 // If the author misread a rule,
 // the code and those tests would share the misreading, and pass.

@@ -38,7 +38,7 @@ Since Module 4.7 one function, the processing pipeline, joins the two halves:
   src/entry-points/process-golden-email.ts (`npm run
   process:golden-email`), one golden email from a sender address typed in.
 - Extractor: src/extraction/extract.ts (`extractEmail`, one model
-  request); its answer is the extraction, which src/urgency.ts
+  request); its answer is the extraction, which src/message-urgency.ts
   (`deriveMessageUrgency`, R-13) reads. Entry points:
   src/entry-points/extract-golden-set.ts (`npm run extract:golden-set`)
   and the promptfoo provider. extract-golden-set.ts stays the
@@ -48,7 +48,8 @@ Since Module 4.7 one function, the processing pipeline, joins the two halves:
   src/entry-points/utils/config.ts reads `ERP_BASE_URL`. Entry point:
   src/entry-points/process-golden-email.ts, through the whole pipeline
   (Pipeline (Module 4.7)).
-- R-17 (Module 4.6): `deriveUrgencyAfterLookup` in src/urgency.ts reads
+- R-17 (Module 4.6): `deriveUrgencyAfterLookup` in
+  src/urgency-after-lookup.ts reads
   both halves' results and a lookup day passed in;
   src/entry-points/utils/calendar-date.ts turns an instant into that day.
   processEmail calls deriveUrgencyAfterLookup; see Urgency after the
@@ -220,8 +221,9 @@ read at the tag: `git show module-4:04_module/<file>`).
   are sent to the model and all three can move a result.
 - The system prompt is `DEFAULT_SYSTEM` in src/extraction/extract.ts. Do not inline it again;
   source indentation inside a template literal is sent over the wire.
-- Urgency is derived in code (`deriveMessageUrgency` and, after the ERP lookup,
-  `deriveUrgencyAfterLookup` in src/urgency.ts), never asked of the model.
+- Urgency is derived in code (`deriveMessageUrgency` in src/message-urgency.ts
+  and, after the ERP lookup, `deriveUrgencyAfterLookup` in
+  src/urgency-after-lookup.ts), never asked of the model.
 - The extractor extracts facts from the email. A decision that follows from
   extracted facts by a fixed rule is made in code, never asked of the model:
   urgency, and which ERP lookups run (see ERP stage). If a decision needs
@@ -265,8 +267,23 @@ read at the tag: `git show module-4:04_module/<file>`).
   reads extraction and ERP data) still has one role.
 - Inside src/ (04.12.2026, Felix's call): one folder per stage that has
   files of its own, and one for the entry points.
-  - src/process-email.ts (the pipeline) and src/urgency.ts (stages 2 and
-    4) sit directly in src/, so opening src/ shows the core first.
+  - src/process-email.ts (the pipeline), src/message-urgency.ts (stage
+    2) and src/urgency-after-lookup.ts (stage 4) sit directly in src/,
+    so opening src/ shows the core first.
+  - Stages 2 and 4 in two files (04.12.2026; Felix asked: rename
+    urgency.ts to urgencies.ts, or one file per stage? Claude's
+    recommendation, Felix's OK). The eval runs stage 2 for its urgency
+    check, so every file stage 2 imports is an eval input (CI, Eval
+    inputs). In one file with stage 4, whose types come from the ERP
+    stage, src/erp/erp-stage.ts, erp-contract.ts and generated/erp-api.ts
+    were eval inputs too, and every ERP change ran the paid eval; the
+    compiler's list went from 17 files to 14. evals/eval-inputs.test.ts
+    fails if stage 4 or a file in src/erp/ comes back into it. The
+    `Urgency` type sits in stage 2, which defines the scale; stage 4
+    imports it, as it imports the ERP stage's result type. Rejected:
+    urgencies.ts. File names here are singular and name their topic
+    (erp-stage.ts), and the file would still hold two stages with
+    different inputs.
   - src/extraction/: stage 1, the extractor (extract.ts, schema.ts) and
     prefix-assignment.ts.
   - src/erp/: stage 3 (erp-stage.ts, erp-client.ts, erp-contract.ts,
@@ -295,7 +312,7 @@ read at the tag: `git show module-4:04_module/<file>`).
 - The golden set and the code that compares
   model output with golden labels live in evals/golden/ (cases.ts, compare.ts,
   deadline.ts; moved from src/golden/ in 4.5) and are never called by the
-  pipeline. Tests and entry points may import them (urgency.test.ts,
+  pipeline. Tests and entry points may import them (message-urgency.test.ts,
   extract-golden-set.ts).
   evals/assertions/fields.ts only applies those helpers per field for
   promptfoo.
@@ -627,7 +644,8 @@ tested in the .test.ts file next to it.
   answer: it passes the answer through stage 2, `deriveMessageUrgency`
   (R-13), and compares the result with the urgency label, the urgency of
   the message before the ERP lookup. No API call. The rule reads only the
-  escalation signals and whether a deadline is stated, and urgency.test.ts
+  escalation signals and whether a deadline is stated, and
+  message-urgency.test.ts
   checks it on all 22 labels, so the check fails only when
   `escalationSignals` or `deadlineStated` fails too. Today it is the only
   guarded check on E-08's deadline: E-08's `deadlineStated` is 8/10 on the
@@ -714,22 +732,26 @@ eval-result.json`, 22 API calls, about 12.5 US cents), upload of
   a file whose change can move an eval run or the gate's verdict: every
   file under evals/; every file the eval's entry points import, as the
   compiler resolves them (`tsc -p evals/tsconfig.eval-inputs.json
-  --listFilesOnly`: 17 files with TypeScript 7.0.2, under a second);
+  --listFilesOnly`: 14 files with TypeScript 7.0.2, under a second);
   package.json, package-lock.json, tsconfig.json and ci.yml. Logic in
   evals/eval-inputs.ts, command evals/eval-needed-cli.ts (`git diff
   --name-only --no-renames` between `github.event.before` and the pushed
   commit, so checkout has `fetch-depth: 0`); a base of forty zeros (a new
   branch) or one missing from the clone (a force push) runs the eval.
   Why the compiler, not a path list: the obvious list, evals/ and
-  src/extraction/, misses src/urgency.ts, which the eval runs for its
+  src/extraction/, misses src/message-urgency.ts, which the eval runs for its
   urgency check, and a hand list goes stale when an import is added.
   Not a workflow-level `paths:` filter: it skips the free steps too.
   A comment-only change to an eval input still runs the eval: telling
-  comments from code would need a parser. evals/eval-inputs.test.ts (10
+  comments from code would need a parser. evals/eval-inputs.test.ts (11
   tests) checks the decision with invented paths, that
   tsconfig.eval-inputs.json lists exactly the files promptfooconfig.yaml
-  names plus gate-cli.ts, and that the compiler's list reaches
-  src/urgency.ts. A skipped eval leaves no artifact; the step log says why.
+  names plus gate-cli.ts, that the compiler's list reaches
+  src/message-urgency.ts, and that it holds neither
+  src/urgency-after-lookup.ts nor a file in src/erp/ (Conventions, "Inside
+  src/"; a type import of the ERP contract added to message-urgency.ts,
+  once, failed exactly that test). A skipped eval leaves no artifact; the
+  step log says why.
 - One eval run per push that needs it, never ten: CI asks "did a check break that never broke
   before?", one run answers that. Is the extractor better or worse is still the
   ten-run comparison (Noise and comparing runs), by hand.
@@ -949,7 +971,8 @@ built from 4.3 on.
   Cases: E-06 ×3 (the done-when and R-14), E-08 (R-15 adds "A-" to „52880“),
   E-16 (R-17, cancellation before shipping). Not cases: E-07 and E-21 (their
   labels hold no order number; the model's wrong numbers are the extraction
-  eval's), the promised day itself (src/urgency.test.ts), an unreachable ERP
+  eval's), the promised day itself (src/urgency-after-lookup.test.ts), an
+  unreachable ERP
   (tests/integration/erp-client.test.ts, src/erp/erp-stage.test.ts).
   One test per case through vitest's `test.for(policyCases)("$name", …)`; a
   case whose expected result is null returns `skip(…)` (the `return` lets
@@ -1298,9 +1321,9 @@ Felix's Mac.
 
 ## Urgency after the lookup (Module 4.6)
 
-POLICY.md R-17 (v1.9) in src/urgency.ts, tested in src/urgency.test.ts
-(20 tests, invented customer and order records: K-20001's orders A-10001 to A-10003). No API
-call, no server.
+POLICY.md R-17 (v1.9) in src/urgency-after-lookup.ts, tested in
+src/urgency-after-lookup.test.ts (20 tests, invented customer and order
+records: K-20001's orders A-10001 to A-10003). No API call, no server.
 
 - `deriveUrgencyAfterLookup({ messageUrgency, intents, erpStageResult,
   lookupDate })` returns one urgency. `messageUrgency` is R-13's result
@@ -1369,6 +1392,28 @@ functions.
   extractEmail (email text in, `{ output, usage }` out); an entry point
   passes extractEmail itself, tests pass a fake, so they need no API key.
   src/extraction/extract.ts is unchanged.
+- What is passed in and what is imported (04.12.2026, Felix's question:
+  why is runErpStage imported while extractEmail is passed in?). Passed
+  in is what a test must replace: what reaches outside the process (the
+  model request, the ERP over HTTP) and the clock (the lookup day). The
+  rules are imported (runErpStage, deriveMessageUrgency,
+  deriveUrgencyAfterLookup), so every test of processEmail runs them. A
+  passed-in runErpStage would let a test fake away who the sender is,
+  which numbers are looked up and what may be shown (R-14 to R-16), the
+  very rules the policy test checks. So the seam lies inside the ERP
+  stage (rules | HTTP) but around the whole extraction stage: extractEmail
+  holds no code that acts without the model, and its prompt matters only
+  to the model, whose answer a test fixes. What a fake extractor skips is
+  the schema check on that answer (`Output.object`): a test can hand
+  processEmail an extraction the schema would refuse (a confidence of
+  1.4). Not done: import extractEmail and pass in the model (an AI SDK
+  `LanguageModel`; in tests a mock model from `ai/test`, which 7.0.93
+  exports). Both stages would then have the same seam, but extractEmail
+  would take a model object instead of an ID, the promptfoo provider and
+  extract-golden-set.ts would change, the fakes would answer with JSON
+  text instead of an object, and the reference body would be dumped
+  again, all for one schema check. Reconsider in Module 6b, when the
+  reply drafts bring a second model request.
 - The four stages one after the other: the extraction stage, urgency of the
   message, the ERP stage, urgency after the lookup (Claude's call, 4.7). The
   order lookups need the extracted numbers; only the sender lookup could run
@@ -1480,8 +1525,8 @@ The others wait for the larger golden set (Module 6 onward).
     presence is right 10/10 on all 22 emails, E-08 and E-12 included, and
     `escalationSignals` 220/220. `deriveMessageUrgency` reads only those
     two, so the urgency check guards nothing extra once presence is
-    checked. The rule stays tested by urgency.test.ts. The names are eval
-    checks; the answer's field stays `deadlineStated`.
+    checked. The rule stays tested by message-urgency.test.ts. The names
+    are eval checks; the answer's field stays `deadlineStated`.
   - One intents check per intent, so that "is `cancellation` right?" is a
     check of its own (E-16, E-18).
   Graded on the 220 stored baseline answers, not a new run: the gate reads
@@ -1714,6 +1759,6 @@ The others wait for the larger golden set (Module 6 onward).
 - Outside the coverage: the wording of requestedAction is compared present
   vs null only, so an invented detail inside a stated action passes. R-14 to
   R-17 decide the ERP stage, which no golden-set check reaches; they are
-  tested in src/erp/erp-stage.test.ts, src/urgency.test.ts,
+  tested in src/erp/erp-stage.test.ts, src/urgency-after-lookup.test.ts,
   tests/component/process-email.test.ts and
   tests/component/process-email-against-policy-cases.test.ts (ERP stage).

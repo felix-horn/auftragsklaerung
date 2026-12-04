@@ -24,9 +24,9 @@ Modulen; nichts wird automatisch versendet.
 | Stage | Done by | What happens | Code |
 |---|---|---|---|
 | 1. Extraction stage | model, one request | Extracts the intents, order and customer numbers, the requested action, a stated deadline and escalation signals. Structured output, validated with Zod. | `src/extraction/extract.ts`, `src/extraction/schema.ts` |
-| 2. Urgency of the message | code | low, medium or high, from the escalation signals and the deadline (R-13) | `src/urgency.ts` |
+| 2. Urgency of the message | code | low, medium or high, from the escalation signals and the deadline (R-13) | `src/message-urgency.ts` |
 | 3. ERP stage | code | Finds the customer by the sender address (R-14), looks up each extracted order number (R-15), shows only the sender's own orders (R-16) | `src/erp/erp-stage.ts`, `src/erp/erp-client.ts` |
-| 4. Urgency after the lookup | code | Raised to at least medium for an overdue delivery promise or a cancellation before shipping (R-17) | `src/urgency.ts` |
+| 4. Urgency after the lookup | code | Raised to at least medium for an overdue delivery promise or a cancellation before shipping (R-17) | `src/urgency-after-lookup.ts` |
 
 `processEmail` in `src/process-email.ts`, the processing pipeline, runs the four
 stages in order. R-xx are rule IDs in [`docs/POLICY.md`](docs/POLICY.md). The

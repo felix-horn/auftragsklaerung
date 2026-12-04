@@ -9,7 +9,7 @@ import {
 } from "../golden/case-schema.js";
 import { hasSameItems, intentTypes } from "../golden/compare.js";
 import { isDeadlineQuoteMatch } from "../golden/deadline.js";
-import { deriveMessageUrgency } from "../../src/urgency.js";
+import { deriveMessageUrgency } from "../../src/message-urgency.js";
 
 // One assertion per labelled field.
 // The config loads each one by name (file://assertions/fields.ts:intents)

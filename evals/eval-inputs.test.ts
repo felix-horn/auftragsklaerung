@@ -8,7 +8,7 @@ import { decideWhetherEvalIsNeeded, listCompilerFiles } from "./eval-inputs.js";
 const compilerFiles = new Set([
   "evals/providers/extract-email.ts",
   "src/extraction/extract.ts",
-  "src/urgency.ts",
+  "src/message-urgency.ts",
 ]);
 
 test("a push that changes only docs needs no eval", () => {
@@ -23,10 +23,13 @@ test("a push that changes only docs needs no eval", () => {
 test("a file the eval imports needs the eval, also outside src/extraction/", () => {
   expect(
     decideWhetherEvalIsNeeded({
-      changedFiles: ["README.md", "src/urgency.ts"],
+      changedFiles: ["README.md", "src/message-urgency.ts"],
       compilerFiles,
     }),
-  ).toEqual({ isEvalNeeded: true, changedEvalInputs: ["src/urgency.ts"] });
+  ).toEqual({
+    isEvalNeeded: true,
+    changedEvalInputs: ["src/message-urgency.ts"],
+  });
 });
 
 test("any file under evals/ needs the eval, imported or not", () => {
@@ -93,6 +96,18 @@ test("tsconfig.eval-inputs.json lists exactly the eval's entry points", () => {
 test("the compiler's list follows the eval's imports into src/", () => {
   const files = listCompilerFiles();
   expect(files.has("src/extraction/extract.ts")).toBe(true);
-  expect(files.has("src/urgency.ts")).toBe(true);
+  expect(files.has("src/message-urgency.ts")).toBe(true);
   expect(files.has("src/entry-points/process-golden-email.ts")).toBe(false);
+});
+
+test("the urgency after the lookup and the ERP stage are no eval inputs", () => {
+  // The eval runs only stage 2, the urgency of the message.
+  // If src/message-urgency.ts imported stage 4 or anything in src/erp/,
+  // every change there would run the paid eval for nothing.
+  const files = listCompilerFiles();
+  expect(files.has("src/urgency-after-lookup.ts")).toBe(false);
+  expect(
+    [...files].filter((filePath) => filePath.startsWith("src/erp/")),
+    "src/erp/ files reached the eval's imports",
+  ).toEqual([]);
 });

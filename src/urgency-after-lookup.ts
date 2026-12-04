@@ -1,28 +1,12 @@
 import type { Order } from "./erp/erp-contract.js";
 import type { ErpStageResult } from "./erp/erp-stage.js";
 import type { EmailExtraction } from "./extraction/schema.js";
+import type { Urgency } from "./message-urgency.js";
 
-export type Urgency = "low" | "medium" | "high";
-
-// The urgency of the message alone (R-13). Reads only escalation signals and
-// deadline, so it accepts anything that has those two fields: the model's
-// full output or a golden label.
-export function deriveMessageUrgency(
-  input: Pick<EmailExtraction, "escalationSignals" | "deadlineStated">,
-): Urgency {
-  const { escalationSignals, deadlineStated } = input;
-  if (
-    escalationSignals.includes("production_halt") ||
-    escalationSignals.includes("legal_threat") ||
-    escalationSignals.includes("threat_to_cancel")
-  ) {
-    return "high";
-  }
-  if (deadlineStated !== null || escalationSignals.includes("repeat_contact")) {
-    return "medium";
-  }
-  return "low";
-}
+// Stage 4 of the pipeline: the urgency after the ERP lookup (R-17).
+// It starts from stage 2's result, the urgency of the message
+// (src/message-urgency.ts), and reads the ERP stage's result.
+// Why the two stages are in two files: src/message-urgency.ts.
 
 /**
  * An overdue promise, the first case that raises the urgency after the

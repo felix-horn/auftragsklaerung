@@ -1,11 +1,8 @@
 import type { LanguageModelUsage } from "ai";
 import { type Erp, type ErpStageResult, runErpStage } from "./erp/erp-stage.js";
 import type { EmailExtraction } from "./extraction/schema.js";
-import {
-  deriveMessageUrgency,
-  deriveUrgencyAfterLookup,
-  type Urgency,
-} from "./urgency.js";
+import { deriveMessageUrgency, type Urgency } from "./message-urgency.js";
+import { deriveUrgencyAfterLookup } from "./urgency-after-lookup.js";
 
 // The pipeline for one email (CLAUDE.md, Pipeline (Module 4.7)): the
 // model's extraction, the urgency of the message, the ERP lookup, and the
@@ -53,10 +50,16 @@ export type ProcessedEmail = {
  * 4. the urgency after the lookup: raised by an overdue promise or a
  *    cancellation before shipping (R-17).
  *
- * The extractor and the ERP are passed in: an entry point passes
- * extractEmail (src/extraction/extract.ts) and the HTTP client
- * (src/erp/erp-client.ts), tests pass fakes. The lookup day is passed in
- * too, never read from the clock.
+ * Passed in is what a test must be able to replace: the extractor and the
+ * ERP, which reach outside this process (an entry point passes
+ * extractEmail, src/extraction/extract.ts, and the HTTP client,
+ * src/erp/erp-client.ts; tests pass fakes), and the lookup day, which
+ * comes from the clock. The rules of the stages are imported instead
+ * (runErpStage, deriveMessageUrgency, deriveUrgencyAfterLookup), so every
+ * test of processEmail runs them. The extractor is passed in whole, not
+ * only its model: its prompt matters only to the model, whose answer a
+ * test fixes anyway. What a fake skips is the schema check on that
+ * answer.
  *
  * A failed extraction stops the pipeline: the error from extractEmail
  * comes through unchanged, NoObjectGeneratedError and

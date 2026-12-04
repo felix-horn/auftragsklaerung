@@ -8,7 +8,8 @@ import type { EmailExtraction } from "../../src/extraction/schema.js";
 // The whole pipeline with a fake extractor and a fake ERP: no API
 // call, no server. These tests check the joining, which result goes where.
 // The rules themselves are tested next to their functions
-// (src/urgency.test.ts, src/erp/erp-stage.test.ts).
+// (src/message-urgency.test.ts, src/erp/erp-stage.test.ts,
+// src/urgency-after-lookup.test.ts).
 //
 // Invented customer and order records, the same invented customers as src/erp/erp-stage.test.ts
 // (K-20001 at alpha.example, K-20002 at beta.example). None is copied from
