@@ -5,10 +5,13 @@ import { afterAll, beforeAll, expect, test, vi } from "vitest";
 import { goldenCases } from "../../evals/golden/cases.js";
 import { mockErpDataSchema } from "../../mock-erp/data-schema.js";
 import { createMockErp } from "../../mock-erp/server.js";
-import { createErpClient, type ErpProblem } from "../../src/erp/erp-client.js";
-import { normaliseOrderNumber } from "../../src/erp/erp-stage.js";
+import {
+  createErpClient,
+  type ErpProblem,
+} from "../../src/3-erp/erp-client.js";
+import { normaliseOrderNumber } from "../../src/3-erp/erp-stage.js";
 import { type ProcessedEmail, processEmail } from "../../src/process-email.js";
-import type { EmailExtraction } from "../../src/extraction/schema.js";
+import type { EmailExtraction } from "../../src/1-extraction/schema.js";
 import { policyCases } from "./policy-acceptance-cases.js";
 
 // The policy test:
@@ -65,7 +68,7 @@ let baseUrl = "";
 
 // The test starts its own mock ERP,
 // the same server code and seed as `npm run erp`, on a free port (port 0).
-// Not ERP_BASE_URL from .env, as src/entry-points/process-golden-email.ts uses:
+// Not ERP_BASE_URL from .env, as src/scripts/process-golden-email.ts uses:
 // `npm test` and CI then need no .env
 // and no mock running in another terminal,
 // and a busy port 4100 can't get in the way.

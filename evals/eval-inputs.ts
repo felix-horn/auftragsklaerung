@@ -13,18 +13,18 @@ import { fileURLToPath } from "node:url";
 //    as the TypeScript compiler resolves them.
 //    The entry points are listed in evals/tsconfig.eval-inputs.json:
 //    the files promptfooconfig.yaml names, and gate-cli.ts.
-//    Today the compiler adds src/extraction/extract.ts, src/extraction/schema.ts
-//    and src/message-urgency.ts (the eval runs it for its urgency check).
-//    Nothing from src/erp/: the urgency after the lookup, which reads
+//    Today the compiler adds src/1-extraction/extract.ts, src/1-extraction/schema.ts
+//    and src/2-message-urgency/message-urgency.ts (the eval runs it for its urgency check).
+//    Nothing from src/3-erp/: the urgency after the lookup, which reads
 //    the ERP stage's types, is in a file of its own that the eval doesn't
-//    import (src/urgency-after-lookup.ts).
+//    import (src/4-urgency-after-lookup/urgency-after-lookup.ts).
 // 3. The files that set versions and the CI run:
 //    package.json, package-lock.json, tsconfig.json and the CI workflow.
 //
 // "Why the compiler and not a list of paths"
 // A list kept by hand goes stale when an import is added.
-// The obvious list, evals/ and src/extraction/, already misses
-// src/message-urgency.ts.
+// The obvious list, evals/ and src/1-extraction/, already misses
+// src/2-message-urgency/message-urgency.ts.
 // The compiler follows the imports itself.
 //
 // "Comments count too"

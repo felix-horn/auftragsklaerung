@@ -2,14 +2,14 @@ import type { AssertionValueFunctionContext, GradingResult } from "promptfoo";
 import {
   emailExtractionSchema,
   type EmailExtraction,
-} from "../../src/extraction/schema.js";
+} from "../../src/1-extraction/schema.js";
 import {
   goldenLabelsSchema,
   type GoldenLabels,
 } from "../golden/case-schema.js";
 import { hasSameItems, intentTypes } from "../golden/compare.js";
 import { isDeadlineQuoteMatch } from "../golden/deadline.js";
-import { deriveMessageUrgency } from "../../src/message-urgency.js";
+import { deriveMessageUrgency } from "../../src/2-message-urgency/message-urgency.js";
 
 // One assertion per labelled field.
 // The config loads each one by name (file://assertions/fields.ts:intents)

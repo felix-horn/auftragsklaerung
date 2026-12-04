@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { GradingResult } from "promptfoo";
-import { emailExtractionSchema } from "../../src/extraction/schema.js";
+import { emailExtractionSchema } from "../../src/1-extraction/schema.js";
 
 // Fails every case in which the extractor produced no valid extraction.
 // A successful extractEmail call has already passed this schema,

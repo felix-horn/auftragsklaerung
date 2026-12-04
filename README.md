@@ -23,10 +23,10 @@ Modulen; nichts wird automatisch versendet.
 
 | Stage | Done by | What happens | Code |
 |---|---|---|---|
-| 1. Extraction stage | model, one request | Extracts the intents, order and customer numbers, the requested action, a stated deadline and escalation signals. Structured output, validated with Zod. | `src/extraction/extract.ts`, `src/extraction/schema.ts` |
-| 2. Urgency of the message | code | low, medium or high, from the escalation signals and the deadline (R-13) | `src/message-urgency.ts` |
-| 3. ERP stage | code | Finds the customer by the sender address (R-14), looks up each extracted order number (R-15), shows only the sender's own orders (R-16) | `src/erp/erp-stage.ts`, `src/erp/erp-client.ts` |
-| 4. Urgency after the lookup | code | Raised to at least medium for an overdue delivery promise or a cancellation before shipping (R-17) | `src/urgency-after-lookup.ts` |
+| 1. Extraction stage | model, one request | Extracts the intents, order and customer numbers, the requested action, a stated deadline and escalation signals. Structured output, validated with Zod. | `src/1-extraction/extract.ts`, `src/1-extraction/schema.ts` |
+| 2. Urgency of the message | code | low, medium or high, from the escalation signals and the deadline (R-13) | `src/2-message-urgency/message-urgency.ts` |
+| 3. ERP stage | code | Finds the customer by the sender address (R-14), looks up each extracted order number (R-15), shows only the sender's own orders (R-16) | `src/3-erp/erp-stage.ts`, `src/3-erp/erp-client.ts` |
+| 4. Urgency after the lookup | code | Raised to at least medium for an overdue delivery promise or a cancellation before shipping (R-17) | `src/4-urgency-after-lookup/urgency-after-lookup.ts` |
 
 `processEmail` in `src/process-email.ts`, the processing pipeline, runs the four
 stages in order. R-xx are rule IDs in [`docs/POLICY.md`](docs/POLICY.md). The
@@ -167,7 +167,7 @@ As of 02.12.2026. Built module by module along a self-designed curriculum.
 
 | Path | Role |
 |---|---|
-| `src/` | the application: the pipeline (`process-email.ts`) and the urgency rules at the top, one folder per stage (`extraction/`, `erp/`), and `entry-points/` for what `npm run` starts; each file's unit tests next to it |
+| `src/` | the application: the pipeline (`process-email.ts`), one folder per stage, numbered in pipeline order (`1-extraction/` to `4-urgency-after-lookup/`), and `scripts/` for what `npm run` starts; each file's unit tests next to it |
 | `tests/` | tests that run several parts together: the ERP client against the mock ERP (`integration/`), the pipeline with the model and the ERP replaced (`component/`) |
 | `evals/` | promptfoo config, custom provider, assertions, golden set, gate, ten-run baseline |
 | `mock-erp/` | stand-in for the company's ERP: `node:http`, one JSON file of invented customers and orders, no business rules |
@@ -202,7 +202,6 @@ cp .env.example .env   # add ANTHROPIC_API_KEY for the API commands
 | `npm run golden:coverage` | which golden emails exercise each rule situation, and the gaps | no |
 | `npm run eval:report -- evals/baseline/eval-4.8-repeat10.json` | the ten-run baseline, check by check | no |
 | `npm run erp`, then `npm run process:golden-email -- E-06 einkauf@kessler-fluidtechnik.example` in a second terminal | one golden email through the whole pipeline, as if sent from that address | 1 request, about half a US cent |
-| `npm run extract:golden-set` | extracts all 22 golden emails | 22 requests, about 12.5 US cents |
 | `npm run eval` | one eval run, as in CI | 22 requests, about 12.5 US cents |
 | `npm run eval -- --repeat 10` | ten runs, as for the baseline | 220 requests, about 1.25 US dollars |
 

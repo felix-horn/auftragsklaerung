@@ -1,6 +1,5 @@
 import { generateText, Output } from "ai";
 import { createAnthropic } from "@ai-sdk/anthropic";
-import { writeFile } from "node:fs/promises";
 import { emailExtractionSchema } from "./schema.js";
 
 export const DEFAULT_SYSTEM = `
@@ -12,35 +11,32 @@ Rules:
 - Extract only what the text states. Do not infer facts that are not present.
 `;
 
-// Our own fetch sees every request body exactly as sent.
-// If DUMP_REQUEST_BODY_PATH names a file
-// (set on the command line, as `npm run dump:reference` does),
-// it writes the request body there, then sends the request unchanged.
-const anthropic = createAnthropic({
-  fetch: async (url, options) => {
-    if (process.env.DUMP_REQUEST_BODY_PATH) {
-      const parsedBody = JSON.parse(options?.body as string);
-      await writeFile(
-        process.env.DUMP_REQUEST_BODY_PATH,
-        JSON.stringify(parsedBody, null, 2),
-      );
-    }
-    return fetch(url, options);
-  },
-});
-
 export type ExtractOptions = {
   instructions?: string;
   model?: string;
   maxRetries?: number;
+  /**
+   * Sends the HTTP request to Anthropic; the global fetch if left out.
+   * write-request-body-reference.ts passes one
+   * that first writes the request body to a file.
+   */
+  fetch?: typeof fetch;
 };
 
-// Returns the extraction and the token usage. Printing is the caller's job:
-// extract-golden-set.ts prints both, the promptfoo provider passes them on to promptfoo.
-// Errors from generateText are not caught here and reach the caller as they are.
-// Two of them mean the model answered but gave nothing usable:
-// NoObjectGeneratedError (the answer is not valid JSON or fails the schema)
-// and NoOutputGeneratedError (there is no answer text to check at all).
+/**
+ * Sends one email to the model and returns the extraction and the token usage.
+ *
+ * "Printing"
+ * Printing is the caller's job:
+ * process-golden-email.ts prints both,
+ * the promptfoo provider passes them on to promptfoo.
+ *
+ * "Errors"
+ * Errors from generateText are not caught here and reach the caller as they are.
+ * Two of them mean the model answered but gave nothing usable:
+ * NoObjectGeneratedError (the answer is not valid JSON or fails the schema)
+ * and NoOutputGeneratedError (there is no answer text to check at all).
+ */
 export async function extractEmail(
   emailText: string,
   options: ExtractOptions = {},
@@ -50,6 +46,7 @@ export async function extractEmail(
     model = "claude-sonnet-5",
     maxRetries = 2,
   } = options;
+  const anthropic = createAnthropic({ fetch: options.fetch });
   const { output, usage } = await generateText({
     model: anthropic(model),
     output: Output.object({ schema: emailExtractionSchema }),

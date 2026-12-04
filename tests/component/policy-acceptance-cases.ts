@@ -1,6 +1,6 @@
 import type { GoldenLabels } from "../../evals/golden/case-schema.js";
-import type { OrderOutcome } from "../../src/erp/erp-stage.js";
-import type { Urgency } from "../../src/message-urgency.js";
+import type { OrderOutcome } from "../../src/3-erp/erp-stage.js";
+import type { Urgency } from "../../src/2-message-urgency/message-urgency.js";
 
 // Policy cases, the acceptance cases of the stages after the extraction:
 // golden emails, each sent from a given address and looked up on a given day,
@@ -83,8 +83,8 @@ export type PolicyCase = {
 // and expected values carry the reading of POLICY.md
 // of whoever wrote them.
 // The code's author writes the stages' code and its other tests
-// (src/message-urgency.test.ts, src/erp/erp-stage.test.ts,
-// src/urgency-after-lookup.test.ts,
+// (src/2-message-urgency/message-urgency.test.ts, src/3-erp/erp-stage.test.ts,
+// src/4-urgency-after-lookup/urgency-after-lookup.test.ts,
 // tests/component/process-email.test.ts).
 // If the author misread a rule,
 // the code and those tests would share the misreading, and pass.
@@ -118,10 +118,10 @@ export type PolicyCase = {
 //
 // "An example" (04.12.2026, in a scratch copy)
 // R-15 was changed to need the "A" prefix
-// (LOOKUP_FORM in src/erp/erp-stage.ts),
+// (LOOKUP_FORM in src/3-erp/erp-stage.ts),
 // so a bare 52880 no longer counted as an order number.
 // Four tests failed:
-// three in src/erp/erp-stage.test.ts, written by the code's author,
+// three in src/3-erp/erp-stage.test.ts, written by the code's author,
 // and "E-08 from the order's customer"
 // (52880 "invalid" instead of A-52880 "order").
 // tests/component/process-email.test.ts passed:

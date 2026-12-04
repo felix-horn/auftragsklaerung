@@ -1,12 +1,12 @@
-import type { Order } from "./erp/erp-contract.js";
-import type { ErpStageResult } from "./erp/erp-stage.js";
-import type { EmailExtraction } from "./extraction/schema.js";
-import type { Urgency } from "./message-urgency.js";
+import type { Order } from "../3-erp/erp-contract.js";
+import type { ErpStageResult } from "../3-erp/erp-stage.js";
+import type { EmailExtraction } from "../1-extraction/schema.js";
+import type { Urgency } from "../2-message-urgency/message-urgency.js";
 
 // Stage 4 of the pipeline: the urgency after the ERP lookup (R-17).
 // It starts from stage 2's result, the urgency of the message
-// (src/message-urgency.ts), and reads the ERP stage's result.
-// Why the two stages are in two files: src/message-urgency.ts.
+// (src/2-message-urgency/message-urgency.ts), and reads the ERP stage's result.
+// Why the two stages are in two files: src/2-message-urgency/message-urgency.ts.
 
 /**
  * An overdue promise, the first case that raises the urgency after the

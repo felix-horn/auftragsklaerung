@@ -52,16 +52,16 @@ jobs:
           BASE_COMMIT: ${{ github.event.before }}
           PUSHED_COMMIT: ${{ github.sha }}
 
-      # The Zod schemas in src/erp/generated/ must be what orval generates from
+      # The Zod schemas in src/3-erp/generated/ must be what orval generates from
       # the documents in contracts/ today. Fails, and shows the difference,
       # when a document was replaced without `npm run erp:generate` or a
       # generated file was edited by hand.
       - name: Generated code matches contracts/
         run: |
           npm run erp:generate
-          git --no-pager diff -- src/erp/generated/ mock-erp/generated/
-          git status --short -- src/erp/generated/ mock-erp/generated/
-          test -z "$(git status --porcelain -- src/erp/generated/ mock-erp/generated/)"
+          git --no-pager diff -- src/3-erp/generated/ mock-erp/generated/
+          git status --short -- src/3-erp/generated/ mock-erp/generated/
+          test -z "$(git status --porcelain -- src/3-erp/generated/ mock-erp/generated/)"
 
       - name: Formatting (Prettier)
         run: npm run format:check

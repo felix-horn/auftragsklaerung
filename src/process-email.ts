@@ -1,15 +1,22 @@
 import type { LanguageModelUsage } from "ai";
-import { type Erp, type ErpStageResult, runErpStage } from "./erp/erp-stage.js";
-import type { EmailExtraction } from "./extraction/schema.js";
-import { deriveMessageUrgency, type Urgency } from "./message-urgency.js";
-import { deriveUrgencyAfterLookup } from "./urgency-after-lookup.js";
+import {
+  type Erp,
+  type ErpStageResult,
+  runErpStage,
+} from "./3-erp/erp-stage.js";
+import type { EmailExtraction } from "./1-extraction/schema.js";
+import {
+  deriveMessageUrgency,
+  type Urgency,
+} from "./2-message-urgency/message-urgency.js";
+import { deriveUrgencyAfterLookup } from "./4-urgency-after-lookup/urgency-after-lookup.js";
 
 // The pipeline for one email (CLAUDE.md, Pipeline (Module 4.7)): the
 // model's extraction, the urgency of the message, the ERP lookup, and the
 // urgency after the lookup.
 
 // The extractor: one email text in, the extraction and the request's
-// token usage out. extractEmail in src/extraction/extract.ts has this
+// token usage out. extractEmail in src/1-extraction/extract.ts has this
 // shape; tests pass a fake.
 export type ExtractEmail = (
   emailText: string,
@@ -52,8 +59,8 @@ export type ProcessedEmail = {
  *
  * Passed in is what a test must be able to replace: the extractor and the
  * ERP, which reach outside this process (an entry point passes
- * extractEmail, src/extraction/extract.ts, and the HTTP client,
- * src/erp/erp-client.ts; tests pass fakes), and the lookup day, which
+ * extractEmail, src/1-extraction/extract.ts, and the HTTP client,
+ * src/3-erp/erp-client.ts; tests pass fakes), and the lookup day, which
  * comes from the clock. The rules of the stages are imported instead
  * (runErpStage, deriveMessageUrgency, deriveUrgencyAfterLookup), so every
  * test of processEmail runs them. The extractor is passed in whole, not

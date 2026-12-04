@@ -10,7 +10,7 @@ The tests that run several parts of the application together. Each folder is nam
 
 **Not in here**
 
-- Unit tests (one function or file) sit next to their file, e.g. `src/erp/erp-stage.test.ts`.
+- Unit tests (one function or file) sit next to their file, e.g. `src/3-erp/erp-stage.test.ts`.
 - The tests in `evals/` and `mock-erp/` test the eval's own code and the mock ERP; they sit next to their files too.
 - Evals call the model and live in `evals/`.
 

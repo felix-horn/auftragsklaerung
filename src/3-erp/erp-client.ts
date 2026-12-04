@@ -9,10 +9,10 @@ import {
 } from "./erp-contract.js";
 import type { Erp, ErpAnswer } from "./erp-stage.js";
 
-// The ERP over HTTP: the Erp interface (src/erp/erp-stage.ts) for a real ERP
+// The ERP over HTTP: the Erp interface (src/3-erp/erp-stage.ts) for a real ERP
 // or the mock ERP, whichever answers at the base URL. It carries requests
 // and translates answers into ErpAnswer; the rules on who is asking and
-// what they may see (R-14 to R-16) stay in src/erp/erp-stage.ts. The ERP's
+// what they may see (R-14 to R-16) stay in src/3-erp/erp-stage.ts. The ERP's
 // paths and answers are those of its OpenAPI document,
 // contracts/erp-api.json.
 
@@ -57,7 +57,7 @@ export type ErpClientOptions = {
   baseUrl: string;
   // Called once for every lookup that ends as "unreachable". The entry
   // point decides where the problem goes
-  // (src/entry-points/process-golden-email.ts prints it); the client prints
+  // (src/scripts/process-golden-email.ts prints it); the client prints
   // nothing, and the problem never travels in the ErpAnswer, so it cannot
   // reach the clerk.
   reportProblem: (problem: ErpProblem) => void;

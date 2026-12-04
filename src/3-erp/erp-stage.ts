@@ -46,7 +46,7 @@ export function normaliseOrderNumber(
 // What the ERP answered to one lookup. "unreachable" stands for every way
 // the ERP can fail to answer. As a value, not an exception: an unreachable
 // ERP is an outcome of its own, with its own text for the clerk (R-16).
-// Which failures are "unreachable" is decided in src/erp/erp-client.ts; it
+// Which failures are "unreachable" is decided in src/3-erp/erp-client.ts; it
 // reports their details to the entry point, never in this value, so they
 // cannot reach the clerk (POLICY.md v1.8: an unusable answer counts as
 // „nicht erreichbar“).
@@ -93,8 +93,8 @@ export function revealOrderOnlyToOwner(
 // What the ERP stage needs from an ERP: the two lookups (CLAUDE.md, ERP
 // stage). The stage gets an Erp passed in instead of building one: the
 // caller decides which ERP it talks to, and tests pass an in-memory fake.
-// src/erp/erp-client.ts implements it over HTTP; an entry point builds that
-// client from ERP_BASE_URL (src/entry-points/utils/config.ts), for the mock
+// src/3-erp/erp-client.ts implements it over HTTP; an entry point builds that
+// client from ERP_BASE_URL (src/scripts/utils/config.ts), for the mock
 // or a real ERP.
 export interface Erp {
   findCustomerByEmailAddress(

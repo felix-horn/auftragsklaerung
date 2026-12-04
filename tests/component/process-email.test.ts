@@ -1,17 +1,17 @@
 import { type LanguageModelUsage, NoOutputGeneratedError } from "ai";
 import { expect, test } from "vitest";
-import type { Customer, Order } from "../../src/erp/erp-contract.js";
-import type { Erp } from "../../src/erp/erp-stage.js";
+import type { Customer, Order } from "../../src/3-erp/erp-contract.js";
+import type { Erp } from "../../src/3-erp/erp-stage.js";
 import { type ExtractEmail, processEmail } from "../../src/process-email.js";
-import type { EmailExtraction } from "../../src/extraction/schema.js";
+import type { EmailExtraction } from "../../src/1-extraction/schema.js";
 
 // The whole pipeline with a fake extractor and a fake ERP: no API
 // call, no server. These tests check the joining, which result goes where.
 // The rules themselves are tested next to their functions
-// (src/message-urgency.test.ts, src/erp/erp-stage.test.ts,
-// src/urgency-after-lookup.test.ts).
+// (src/2-message-urgency/message-urgency.test.ts, src/3-erp/erp-stage.test.ts,
+// src/4-urgency-after-lookup/urgency-after-lookup.test.ts).
 //
-// Invented customer and order records, the same invented customers as src/erp/erp-stage.test.ts
+// Invented customer and order records, the same invented customers as src/3-erp/erp-stage.test.ts
 // (K-20001 at alpha.example, K-20002 at beta.example). None is copied from
 // the golden set, from POLICY.md or from mock-erp/data.json.
 
@@ -66,7 +66,7 @@ function fakeExtractor(extraction: EmailExtraction) {
   return { extractEmail, emailTexts };
 }
 
-// A fake ERP, as in src/erp/erp-stage.test.ts: exact matching, no business
+// A fake ERP, as in src/3-erp/erp-stage.test.ts: exact matching, no business
 // rule, every lookup noted in `calls`.
 function fakeErp() {
   const calls: string[] = [];

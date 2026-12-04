@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import type { AssertionValueFunctionContext } from "promptfoo";
-import type { EmailExtraction } from "../../src/extraction/schema.js";
+import type { EmailExtraction } from "../../src/1-extraction/schema.js";
 import type { GoldenLabels } from "../golden/case-schema.js";
 import { goldenCases } from "../golden/cases.js";
 import * as fields from "./fields.js";

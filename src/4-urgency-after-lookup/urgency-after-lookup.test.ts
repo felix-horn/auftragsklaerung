@@ -1,14 +1,14 @@
 import { expect, test } from "vitest";
-import type { Order } from "./erp/erp-contract.js";
-import type { ErpStageResult, OrderOutcome } from "./erp/erp-stage.js";
-import type { EmailExtraction } from "./extraction/schema.js";
+import type { Order } from "../3-erp/erp-contract.js";
+import type { ErpStageResult, OrderOutcome } from "../3-erp/erp-stage.js";
+import type { EmailExtraction } from "../1-extraction/schema.js";
 import {
   deriveUrgencyAfterLookup,
   isPromiseOverdue,
 } from "./urgency-after-lookup.js";
 
 // The urgency after the lookup (R-17). Invented customer and order records, as in
-// src/erp/erp-stage.test.ts (customer K-20001, orders A-10001 to A-10003).
+// src/3-erp/erp-stage.test.ts (customer K-20001, orders A-10001 to A-10003).
 // None is copied from the golden set, from POLICY.md or from
 // mock-erp/data.json. No server, no API call.
 

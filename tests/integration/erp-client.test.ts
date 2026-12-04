@@ -7,14 +7,14 @@ import {
   createErpClient,
   describeErpProblem,
   type ErpProblem,
-} from "../../src/erp/erp-client.js";
-import { runErpStage } from "../../src/erp/erp-stage.js";
+} from "../../src/3-erp/erp-client.js";
+import { runErpStage } from "../../src/3-erp/erp-stage.js";
 
 // The ERP client over real HTTP on this machine: no network beyond it, no
 // API call. Part 1 runs against the mock ERP, part 2 against a server in
 // this file that misbehaves on purpose. Pipeline code imports neither.
 //
-// Invented customer and order records, the same invented customers as src/erp/erp-stage.test.ts
+// Invented customer and order records, the same invented customers as src/3-erp/erp-stage.test.ts
 // (K-20001 at alpha.example, K-20002 at beta.example). None is copied from
 // the golden set, from POLICY.md or from mock-erp/data.json.
 const data: MockErpData = {

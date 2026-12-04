@@ -16,9 +16,9 @@ import "dotenv/config";
 import { goldenCases } from "../../evals/golden/cases.js";
 import { toCalendarDateInGermany } from "./utils/calendar-date.js";
 import { loadConfig } from "./utils/config.js";
-import { createErpClient, describeErpProblem } from "../erp/erp-client.js";
-import type { ErpStageResult } from "../erp/erp-stage.js";
-import { extractEmail } from "../extraction/extract.js";
+import { createErpClient, describeErpProblem } from "../3-erp/erp-client.js";
+import type { ErpStageResult } from "../3-erp/erp-stage.js";
+import { extractEmail } from "../1-extraction/extract.js";
 import { outcomeTexts } from "./utils/outcome-texts.js";
 import { processEmail } from "../process-email.js";
 

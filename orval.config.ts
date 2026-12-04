@@ -1,7 +1,7 @@
 import { defineConfig } from "orval";
 
 // Zod schemas from the OpenAPI documents of outside systems (contracts/),
-// one copy per side of the contract: src/erp/generated/ for our application,
+// one copy per side of the contract: src/3-erp/generated/ for our application,
 // mock-erp/generated/ for the mock ERP, so neither imports the other's
 // code; the document is the only link. Run: npm run erp:generate. The
 // generated files are committed; never edit them by hand. When the ERP team sends a new
@@ -34,13 +34,13 @@ import { defineConfig } from "orval";
 //    orval generated. `npx tsc --noEmit` and `npm test` must pass, and the
 //    diff of the generated files is reviewed in the same commit.
 export default defineConfig({
-  // The ERP team's document (Module 4.5). src/erp/erp-contract.ts gives the
+  // The ERP team's document (Module 4.5). src/3-erp/erp-contract.ts gives the
   // generated schemas the names our code uses.
   erp: {
     input: { target: "./contracts/erp-api.json" },
     output: {
       mode: "single",
-      target: "./src/erp/generated/erp-api.ts",
+      target: "./src/3-erp/generated/erp-api.ts",
       client: "zod",
       override: { zod: { generateEachHttpStatus: true } },
     },
