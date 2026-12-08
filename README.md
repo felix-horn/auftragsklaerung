@@ -172,14 +172,15 @@ As of 02.12.2026. Built module by module along a self-designed curriculum.
 | `evals/` | promptfoo config, custom provider, assertions, golden set, gate, ten-run baseline |
 | `mock-erp/` | stand-in for the company's ERP: `node:http`, one JSON file of invented customers and orders, no business rules |
 | `contracts/` | the ERP's OpenAPI document, owned by the (imagined) ERP team |
-| `docs/` | `POLICY.md` and `LABELLING.md` (German), `EXPLANATIONS.md`, `decisions/` (one file per area: what was decided, why, what was rejected), `measurements.md` (every measured number), `backlog.md` (open experiments, deferred questions), the second annotator's prompt and answer, the reference request body |
+| `docs/` | the business rules (`POLICY.md`) and how they are labelled (`LABELLING.md`), both German; the glossary, the decisions with their reasons, every measured number, the backlog; `docs/README.md` says which file answers what |
 | `CLAUDE.md`, `.claude/rules/` | what Claude Code follows: `CLAUDE.md` in every session, each Claude Code rule in `.claude/rules/` when it works on the files the rule names |
 
 Where to read more: business rules in [`docs/POLICY.md`](docs/POLICY.md), how
 they are applied to the golden set in [`docs/LABELLING.md`](docs/LABELLING.md),
 why things are built this way in [`docs/EXPLANATIONS.md`](docs/EXPLANATIONS.md),
 decisions in [`docs/decisions/`](docs/decisions/), measured numbers in
-[`docs/measurements.md`](docs/measurements.md).
+[`docs/measurements.md`](docs/measurements.md), what each word means in
+[`docs/GLOSSARY.md`](docs/GLOSSARY.md).
 
 ## Running it
 

@@ -52,13 +52,14 @@ things are", lists the exceptions.
     bring the application's own entry points (ingestion, the Next.js
     app), which won't live here. "scripts" says these are tools a
     developer starts by hand, each through one npm script. The term
-    "entry point" keeps its meaning (EXPLANATIONS.md, terms).
+    "entry point" keeps its meaning (GLOSSARY.md).
   - src/scripts/utils/: the files only the scripts use, which are
     imported, not started (config.ts, calendar-date.ts, outcome-texts.ts).
     `utils` is the common name for such a folder (Felix's call, Claude's
     recommendation); `lib/` was the other candidate, but it pairs with a
     `bin/` next to it.
-  src/README.md shows the tree; EXPLANATIONS.md entry 10 points to it.
+  src/README.md shows the tree (EXPLANATIONS.md entry 10 pointed to it
+  until 04.12.2026).
   Unit tests stay next to their files. File names kept their erp- prefix,
   so searches and older documentation still find them. Why: src/ held the
   pipeline's core next to helpers that only an entry point uses, with

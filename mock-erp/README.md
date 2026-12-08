@@ -90,4 +90,4 @@ Only the first two files follow by themselves: replace `contracts/erp-api.json`,
 
 The full steps, our side (`src/3-erp/erp-contract.ts`, the client) included, are in `docs/decisions/erp-contract.md`. The document, both generated files and every hand change go into one commit, so that one commit is one contract version.
 
-More: `docs/EXPLANATIONS.md`, entry 9 (the ERP files one by one, both sides).
+Our side of the contract, the ERP client and the ERP stage: [`src/README.md`](../src/README.md).

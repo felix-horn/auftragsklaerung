@@ -63,7 +63,7 @@ The others wait for the larger golden set (Module 6 onward).
   reason-vs-request experiment targets E-16's and E-18's added intents.
 - Finer checks, the fix for the entry above: a coarser check compares less
   detail than the answer holds, so it wobbles less and is guarded more
-  often, but misses what it can't tell apart (EXPLANATIONS.md, "coarse
+  often, but misses what it can't tell apart (GLOSSARY.md, "coarse
   check, finer check"). Two, both planned as the first step of Module 5,
   "Finer checks", before the three experiments (Claude's proposal, Felix's
   OK, 02.12.2026; until then: "with the larger golden set, Module 6
@@ -125,8 +125,8 @@ The others wait for the larger golden set (Module 6 onward).
   code from contracts/ (mock-erp/generated/). Whether to add workspaces is
   decided with the move. 16 files outside src/ reference it (imports,
   scripts, orval.config.ts, CI, .prettierignore, the promptfoo provider),
-  plus CLAUDE.md, README.md and docs/EXPLANATIONS.md (counted 04.12.2026,
-  after src/'s folders).
+  plus CLAUDE.md, README.md and docs/GLOSSARY.md (counted 04.12.2026,
+  after src/'s folders; the glossary was in docs/EXPLANATIONS.md then).
 
 - `other` used as a hedge (E-16, E-17): sharpen prose, remove the enum value,
   or require a justification field. After 3.6. Seen in 3.7: E-16 adds `other` in 3

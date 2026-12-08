@@ -72,8 +72,9 @@ This file holds what every session needs. The rest moved out of it on
   runs).
 - docs/backlog.md: Open experiments (Module 5 runs three of them) and
   Deferred design questions.
-- src/README.md, tests/README.md, evals/README.md, mock-erp/README.md: each
-  folder's map. docs/EXPLANATIONS.md: quick lookups and the glossary.
+- README.md in src/, tests/, evals/, mock-erp/ and docs/: each folder's map.
+  docs/GLOSSARY.md: the terms. docs/EXPLANATIONS.md: one-minute answers to
+  why questions (see Conventions, Documentation).
 
 Older text names sections of this file ("see ERP stage", "CLAUDE.md, Eval
 harness"). Such a section is now the file in docs/decisions/ named after it
@@ -88,7 +89,7 @@ Conventions and Commands → this file or the Claude Code rule of their area.
 ## Conventions
 
 - Terms: every word has one meaning in this project (4.9, Felix's request).
-  docs/EXPLANATIONS.md, "Words used in this project", defines them (pipeline,
+  docs/GLOSSARY.md defines them (pipeline,
   stage, extractor, extraction, eval, check, guarded check, the test levels,
   workflow, …) and lists replaced wordings under "Changed terms". Use them in
   that meaning in code comments, docs and commit messages; a new term or a
@@ -147,6 +148,15 @@ Conventions and Commands → this file or the Claude Code rule of their area.
   from docs/measurements.md and its Status table follows the roadmap. When a commit changes
   a number README.md quotes, a module's status or a command it lists, update
   README.md in the same commit.
+- Documentation: each kind of text has one home, and the others link to it
+  instead of repeating it (04.12.2026, Felix's question, Claude's call). A
+  top-level folder with more than one file has a README.md: what is in it
+  and how to work with it; a commit that adds, moves or deletes a file
+  there keeps it true. Not .claude/ (every .md file in .claude/rules/ is a
+  Claude Code rule, a README.md there too), .github/, .vscode/ or
+  contracts/. Why something is built a certain way: in full in
+  docs/decisions/, in one minute in docs/EXPLANATIONS.md. What a word
+  means: docs/GLOSSARY.md.
 - Teaching scripts and practice files live in a folder of their own only
   while their step lasts and are deleted when it ends; the module's tag
   keeps them (Felix's rule: leftover practice files next to the real code
