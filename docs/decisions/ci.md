@@ -27,25 +27,27 @@ eval-result.json`, 22 API calls, about 12.5 US cents), upload of
   a file whose change can move an eval run or the gate's verdict: every
   file under evals/; every file the eval's entry points import, as the
   compiler resolves them (`tsc -p evals/tsconfig.eval-inputs.json
-  --listFilesOnly`: 14 files with TypeScript 7.0.2, under a second);
+  --listFilesOnly`: 13 files with TypeScript 7.0.2 since 5.1, 14 before,
+  under a second);
   package.json, package-lock.json, tsconfig.json and ci.yml. Logic in
   evals/eval-inputs.ts, command evals/eval-needed-cli.ts (`git diff
   --name-only --no-renames` between `github.event.before` and the pushed
   commit, so checkout has `fetch-depth: 0`); a base of forty zeros (a new
   branch) or one missing from the clone (a force push) runs the eval.
-  Why the compiler, not a path list: the obvious list, evals/ and
-  src/1-extraction/, misses src/2-message-urgency/message-urgency.ts, which the eval runs for its
-  urgency check, and a hand list goes stale when an import is added.
+  Why the compiler, not a path list: a hand list goes stale when an import
+  is added. Until 5.1 the obvious list, evals/ and src/1-extraction/, missed
+  src/2-message-urgency/message-urgency.ts, which the eval's urgency check
+  ran; since 5.1 the eval runs stage 1 only.
   Not a workflow-level `paths:` filter: it skips the free steps too.
   A comment-only change to an eval input still runs the eval: telling
   comments from code would need a parser. evals/eval-inputs.test.ts (11
   tests) checks the decision with invented paths, that
   tsconfig.eval-inputs.json lists exactly the files promptfooconfig.yaml
   names plus gate-cli.ts, that the compiler's list reaches
-  src/2-message-urgency/message-urgency.ts, and that it holds neither
-  src/4-urgency-after-lookup/urgency-after-lookup.ts nor a file in src/3-erp/ (Conventions, "Inside
-  src/"; a type import of the ERP contract added to message-urgency.ts,
-  once, failed exactly that test). A skipped eval leaves no artifact; the
+  src/1-extraction/schema.ts through imports, and that it holds no file of
+  stages 2 to 4 (Conventions, "Inside src/"). Until 5.1 the list reached
+  stage 2, and a type import of the ERP contract added to
+  message-urgency.ts, once, failed the test that kept src/3-erp/ out. A skipped eval leaves no artifact; the
   step log says why.
 - One eval run per push that needs it, never ten: CI asks "did a check break that never broke
   before?", one run answers that. Is the extractor better or worse is still the
@@ -57,9 +59,14 @@ eval-result.json`, 22 API calls, about 12.5 US cents), upload of
   email or per field lets a wobbling email that happens to be right hide a real
   break, and misses one email fixed while another breaks in the same field.
   ERRORs, more than one result per email, or emails/labels that differ from the
-  baseline → no verdict (exit 2), never green. evals/gate.test.ts pins the rules
-  (7 tests, invented emails E-91/E-92); a mutation (rule line → `if (false)`) made
-  the red test fail.
+  baseline → no verdict (exit 2), never green. Since 5.1 the gate takes the
+  check names from the stored results, so promptfooconfig.yaml is the only
+  list, and a run graded with other checks than the baseline → no verdict too.
+  evals/gate.test.ts pins the rules (8 tests, invented emails E-91/E-92); a
+  mutation (rule line → `if (false)`) made the red test fail, and on
+  09.12.2026 the new no-verdict test. A check graded differently under the
+  same name is not caught: a change to the checks gets a new baseline in the
+  same commit (evals/README.md).
 - A red run is a reason to look, not proof (one failure in 11 results lands in the
   new run by chance 1 time in 11). After a push: the change is the first suspect,
   the gate prints `got …, expected …`. After a nightly run with no new commit: run
@@ -72,7 +79,8 @@ eval-result.json`, 22 API calls, about 12.5 US cents), upload of
   after a confirmed false alarm; replaced on adoption or a label change).
   Felix asked for the last part because he kept forgetting it. In the 4.8
   baseline, 8 of 10 runs had a wobbling check of E-08, E-12 or E-17 wrong
-  (10 of 10 with E-14), counted from the export.
+  (10 of 10 with E-14), counted from the export; in the 5.1 baseline, 7 of
+  10 runs had one of its seven wobbling checks wrong.
 - evals/baseline/ holds the exports of the current extractor; the gate adds them
   up, whatever the number of runs per file. After a red run on an unchanged
   extractor whose ten-run check shows no harm, add two files in one commit: the
@@ -89,7 +97,8 @@ eval-result.json`, 22 API calls, about 12.5 US cents), upload of
   the false-alarm tally (Observed numbers (CI)) and stay on GitHub as artifacts
   for 90 days. When an experiment is adopted, its ten-run export replaces the
   folder's content in the same commit. After a label or email change, run the
-  baseline again first.
+  baseline again first. After a change to the checks, run the baseline
+  again with them, in the same commit (5.1).
 - Notifications (Felix's decision, 3.8): GitHub email for failed runs only, set in
   GitHub → Settings → Notifications → System → Actions ("Email", "Only notify for
   failed workflows"). Scheduled runs notify whoever last changed the cron line.

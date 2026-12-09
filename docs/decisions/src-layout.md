@@ -33,7 +33,9 @@ things are", lists the exceptions.
     stage, src/3-erp/erp-stage.ts, erp-contract.ts and generated/erp-api.ts
     were eval inputs too, and every ERP change ran the paid eval; the
     compiler's list went from 17 files to 14. evals/eval-inputs.test.ts
-    fails if stage 4 or a file in src/3-erp/ comes back into it. The
+    fails if stage 4 or a file in src/3-erp/ comes back into it. (Since
+    5.1 the eval no longer runs stage 2, and the list has 13 files; the
+    test keeps every file of stages 2 to 4 out.) The
     `Urgency` type sits in stage 2, which defines the scale; stage 4
     imports it, as it imports the ERP stage's result type. Rejected:
     urgencies.ts. File names here are singular and name their topic

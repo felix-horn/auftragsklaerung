@@ -122,11 +122,11 @@ ownership in `.github/CODEOWNERS`).
 |---|---|
 | Golden set | 22 German emails as typed TypeScript, Zod-validated on load, labelled from `POLICY.md` alone; each case names the policy version that decided it |
 | Second annotator | Gemini in a fresh session with only `POLICY.md`, `LABELLING.md` and the email texts: 148 of 154 field labels agreed (96.1%) before reconciliation. This measures how clearly the policy decides, not the model. |
-| Checks | 8 per email (schema validity and 7 fields), 176 per run |
-| Ten runs of the unchanged extractor (25.11.2026) | 145–148 of 154 field comparisons right per run; 15–17 of 22 emails with every field right; 165 of 176 checks right in all ten runs, 5 wrong in all ten, 6 varying |
+| Checks | 15 per email (schema validity, one per intent type, five fields, deadline presence), 330 per run |
+| Ten runs of the unchanged extractor (09.12.2026) | 299–302 of 308 field checks right per run; 15–17 of 22 emails with every check right; 317 of 330 checks right in all ten runs, 6 wrong in all ten, 7 varying |
 | Cost | about 12.5 US cents per run of 22 emails, about 0.6 US cents per email (one request to claude-sonnet-5) |
 
-The five checks that are wrong in every run are known. Each has a documented
+The six checks that are wrong in every run are known. Each has a documented
 experiment in `docs/backlog.md` (Open experiments); Module 5 runs three of them.
 `npm run eval:report` lists them.
 
@@ -155,7 +155,7 @@ As of 02.12.2026. Built module by module along a self-designed curriculum.
 | 2 | Structured outputs and schema design | done, tag `module-2` |
 | 3 | Evals: `POLICY.md`, golden set, promptfoo, noise measurement, CI gate | done, tag `module-3` |
 | 4 | The ERP: ways to use a tool, mock ERP, contract, permission rules, the whole pipeline | done, tag `module-4` |
-| 5 | Finer eval checks (deadline presence, one per intent), then prompt experiments, each judged against the ten-run baseline | next |
+| 5 | Eval checks per intent type and for deadline presence, with a new ten-run baseline; then prompt experiments, each judged against it | in progress |
 | 6 | Retrieval over the company's terms of delivery, returns and warranty: pgvector, hybrid search, recall@k | planned |
 | 6b | German reply drafts; an LLM-as-judge rubric in CI | planned |
 | 7 | Webhook ingestion, idempotency, retries, dead letters, fallback model | planned |
@@ -202,7 +202,7 @@ cp .env.example .env   # add ANTHROPIC_API_KEY for the API commands
 | `npx tsc --noEmit` | type check | no |
 | `npm run golden:check` | validates the golden set | no |
 | `npm run golden:coverage` | which golden emails exercise each rule situation, and the gaps | no |
-| `npm run eval:report -- evals/baseline/eval-4.8-repeat10.json` | the ten-run baseline, check by check | no |
+| `npm run eval:report -- evals/baseline/eval-5.1-repeat10.json` | the ten-run baseline, check by check | no |
 | `npm run erp`, then `npm run process:golden-email -- E-06 einkauf@kessler-fluidtechnik.example` in a second terminal | one golden email through the whole pipeline, as if sent from that address | 1 request, about half a US cent |
 | `npm run eval` | one eval run, as in CI | 22 requests, about 12.5 US cents |
 | `npm run eval -- --repeat 10` | ten runs, as for the baseline | 220 requests, about 1.25 US dollars |

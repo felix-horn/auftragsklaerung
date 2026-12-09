@@ -58,7 +58,7 @@ if (verdict.outcome === "no verdict") {
 // The checks that decide come first, marked with ✗. The known failures
 // follow under their own heading, because they never change the result.
 const line = (marker: string, finding: Finding) =>
-  `  ${marker} ${finding.id}  ${finding.check.padEnd(17)} right in ${finding.baselineRight}/${finding.baselineRuns} baseline runs: ${finding.reason}`;
+  `  ${marker} ${finding.id}  ${finding.check.padEnd(24)} right in ${finding.baselineRight}/${finding.baselineRuns} baseline runs: ${finding.reason}`;
 
 if (verdict.outcome === "red") {
   console.log(

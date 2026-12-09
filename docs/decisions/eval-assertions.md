@@ -11,14 +11,16 @@ CLAUDE.md, "Where things are", lists the exceptions.
   the test case too but reads only the prompt: no label reaches the model.
 - evals/assertions/fields.ts: one named export per labelled field, loaded as
   `file://assertions/fields.ts:<field>`, each with `metric: <field>`. schema-valid.ts
-  stays, with `metric: schemaValid`. A case passes only if all eight pass.
+  stays, with `metric: schemaValid`. A case passes only if all its checks pass
+  (eight until 5.1, fifteen since; see below).
 - Shared wrapper `fieldAssertion`: missing labels throw (ERROR: harness problem);
   an output that is not a valid extraction returns a failed result with reason
   `no valid extraction` in every field, never a throw (a throw removes the case
-  from every metric's count). Pinned by evals/assertions/fields.test.ts (25 tests,
-  no API).
-- A misspelt export name in the config (`fields.ts:intent`) is not caught by tsc;
-  every case becomes an ERROR.
+  from every metric's count). Pinned by evals/assertions/fields.test.ts (31 tests
+  since 5.1, no API), which runs every check as promptfooconfig.yaml wires it.
+- A misspelt export name in the config (`fields.ts:intens`) is not caught by tsc;
+  in an eval every case becomes an ERROR. Since 5.1 fields.test.ts fails first:
+  it looks up every function the config names.
 - Per-field accuracy = namedScores ÷ namedScoresCount (export JSON) or read in the
   view. Report it only from a run with 0 ERRORs; after an ERROR repeat the whole
   run instead of combining two evals. The same holds for a repeated eval.
@@ -26,16 +28,54 @@ CLAUDE.md, "Where things are", lists the exceptions.
   4.5 points. Quote every number with that.
 - Rule coverage: which situations each email exercises, and the situations no
   email has yet: Golden set coverage, `npm run golden:coverage`.
-- The urgency check (`urgency` in fields.ts) grades no field of the model's
-  answer: it passes the answer through stage 2, `deriveMessageUrgency`
-  (R-13), and compares the result with the urgency label, the urgency of
-  the message before the ERP lookup. No API call. The rule reads only the
-  escalation signals and whether a deadline is stated, and
-  message-urgency.test.ts
-  checks it on all 22 labels, so the check fails only when
-  `escalationSignals` or `deadlineStated` fails too. Today it is the only
-  guarded check on E-08's deadline: E-08's `deadlineStated` is 8/10 on the
-  wording, while a dropped deadline turns its urgency from medium to low
-  (no signal). On E-12 it guards nothing (high from `legal_threat` with or
-  without a deadline). To be replaced by a deadline-presence check in
-  Module 5 (Deferred design questions, first entry).
+- The checks since Module 5.1 (09.12.2026). Why: a check wrong in every
+  baseline run guards nothing. E-16's one intents check was 0/10 (the model
+  adds `complaint`), so a change that also dropped `cancellation` would have
+  left the gate green, and so would a dropped deadline on E-12, whose wording
+  wobbles (7/10). Claude's proposal of 02.12.2026, Felix's OK; two changes to
+  it on 09.12.2026 by Claude, marked below. Data for the decision: the 220
+  stored answers of the 4.8 baseline, graded in scratch with the new checks.
+  - `deadlinePresent` replaces the urgency check: is there a deadline, both
+    sides null or both present, wording aside. The urgency check passed the
+    answer through stage 2 (`deriveMessageUrgency`, R-13), which reads only
+    `escalationSignals` and whether a deadline is there. Both are now checked
+    directly (220/220 each in the baseline), so it could only fail when one of
+    them failed. The rule stays tested by message-urgency.test.ts on all 22
+    labels. The eval no longer runs stage 2, so src/2-message-urgency/ is no
+    eval input any more (ci.md).
+  - Change: `deadlineStated` stays the whole comparison of the field
+    (presence, then wording), not a wording-only "deadlineWording" as planned.
+    A wording-only check has nothing to compare on the 19 emails without a
+    deadline or when the answer misses one, so it would have to pass those
+    wrong answers, and it would accept answers the coarser presence check
+    rejects. Kept whole, it is the finest step of wording → presence →
+    urgency, and like every field check it is named after the field it
+    compares.
+  - `intents` becomes eight narrower checks, `intents.<type>`, one per intent
+    type of the schema: right when the answer reports that type exactly as
+    often as the label does, once or not at all. All eight right is the same
+    as the whole list matching, duplicates included, so "emails fully right"
+    did not move in that grading (15–17 of 22 per run). One function, `intent`, gets the type
+    from the check's `config: { intent: … }`; promptfoo passes it as
+    `context.config`. A missing or unknown type throws (ERROR). Rejected: one
+    named export per type (`intentsCancellation`), which spells every check's
+    name twice, once per naming style. fields.test.ts checks that the config
+    has exactly one check per intent type.
+  - Change: the config is the only list of checks. The gate and the report
+    read the check names from the stored results instead of keeping lists of
+    their own (gate.ts and report.ts had one each). A run graded with other
+    checks than the baseline gets no verdict (gate.test.ts).
+  - Counts in the new baseline (eval-5.1-repeat10.json, measurements.md):
+    15 checks per email, 330 per run (was 8 and 176); 317 guarded (165 of
+    176 in the 4.8 baseline). `intents.cancellation` on E-16 and E-18 and
+    `deadlinePresent` on all 22 emails are guarded.
+- A change to the checks gets a new ten-run baseline, run with the new checks
+  (Module 5.1: eval-5.1-repeat10.json replaced eval-4.8-repeat10.json). Felix's
+  call, 09.12.2026: the cost (about 1.25 USD) doesn't matter, and a clean state
+  does. Rejected: re-grading the stored answers of the old baseline with the
+  new checks, without a model call. Built and checked in scratch: promptfoo's
+  `assertions.runAssertions` reproduced the 4.8 file byte for byte with its
+  own checks. Its one advantage, the same answers before and after, matters
+  only for one comparison, made in scratch for the decision above; a check
+  change while the extractor and the emails stay the same is not planned, so
+  the script would have run once and stayed in the repo.

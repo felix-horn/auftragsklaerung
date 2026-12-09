@@ -96,20 +96,18 @@ test("tsconfig.eval-inputs.json lists exactly the eval's entry points", () => {
 test("the compiler's list follows the eval's imports into src/", () => {
   const files = listCompilerFiles();
   expect(files.has("src/1-extraction/extract.ts")).toBe(true);
-  expect(files.has("src/2-message-urgency/message-urgency.ts")).toBe(true);
+  // Reached only through imports: extract.ts and fields.ts import it.
+  expect(files.has("src/1-extraction/schema.ts")).toBe(true);
   expect(files.has("src/scripts/process-golden-email.ts")).toBe(false);
 });
 
-test("the urgency after the lookup and the ERP stage are no eval inputs", () => {
-  // The eval runs only stage 2, the urgency of the message.
-  // If src/2-message-urgency/message-urgency.ts imported stage 4 or anything in src/3-erp/,
-  // every change there would run the paid eval for nothing.
+test("stages 2 to 4 are no eval inputs", () => {
+  // The eval runs only stage 1, the extraction (since Module 5.1; before,
+  // its urgency check also ran stage 2). If an eval file or stage 1 imported
+  // a later stage, every change there would run the paid eval for nothing.
   const files = listCompilerFiles();
-  expect(files.has("src/4-urgency-after-lookup/urgency-after-lookup.ts")).toBe(
-    false,
-  );
   expect(
-    [...files].filter((filePath) => filePath.startsWith("src/3-erp/")),
-    "src/3-erp/ files reached the eval's imports",
+    [...files].filter((filePath) => /^src\/[234]-/.test(filePath)),
+    "files of stages 2 to 4 reached the eval's imports",
   ).toEqual([]);
 });

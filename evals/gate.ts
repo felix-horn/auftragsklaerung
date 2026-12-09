@@ -4,23 +4,14 @@ import { z } from "zod";
 // The baseline is every export of the unchanged extractor in evals/baseline/,
 // added up whatever the number of runs per file
 // (which files: docs/decisions/ci.md).
-// A check (one of the eight results for one email) that was right in every
-// baseline run is guarded: if it is wrong in the eval run, the gate turns red.
-// A check that was wrong in some or all baseline runs is listed, but never
-// decides.
+// A check (one assertion's result for one email, such as E-16
+// intents.cancellation) that was right in every baseline run is guarded: if
+// it is wrong in the eval run, the gate turns red. A check that was wrong in
+// some or all baseline runs is listed, but never decides.
 // Like report.ts, the gate grades nothing itself: pass/fail and the answers
-// are what the assertions stored. gate-cli.ts reads the files and prints.
-
-export const checks = [
-  "schemaValid",
-  "intents",
-  "requestedAction",
-  "orderNumbers",
-  "customerNumbers",
-  "escalationSignals",
-  "deadlineStated",
-  "urgency",
-] as const;
+// are what the assertions stored. It takes the names of the checks from the
+// stored results too, so evals/promptfooconfig.yaml is the only list of
+// checks. gate-cli.ts reads the files and prints.
 
 // Only the parts of an export the gate reads. `promptfoo export eval` and
 // `promptfoo eval -o` write the same shape.
@@ -87,6 +78,12 @@ function byEmail(results: Result[]): Map<string, Result[]> {
   }
   return emails;
 }
+
+// The checks a result was graded with, in the config's order.
+const checksOf = (result: Result) =>
+  (result.gradingResult?.componentResults ?? []).map(
+    (storedComponent) => storedComponent.assertion.metric,
+  );
 
 function component(result: Result, check: string) {
   const found = result.gradingResult?.componentResults.find(
@@ -155,13 +152,38 @@ export function judge(baselines: EvalExport[], run: EvalExport): Verdict {
   }
   if (reasons.length > 0) return { outcome: "no verdict", reasons };
 
-  // 4. How often each check was right, over all baseline files together.
+  // 4. Baseline and eval run must be graded with the same checks. A change
+  //    to the checks needs a new baseline, run with the new checks
+  //    (evals/README.md).
+  for (const baseline of baselines) {
+    const onlyInRun = new Set<string>();
+    const onlyInBaseline = new Set<string>();
+    for (const result of baseline.results.results) {
+      const runResult = runEmails.get(result.testCase.description)![0];
+      const runChecks = checksOf(runResult);
+      const baselineChecks = checksOf(result);
+      for (const check of runChecks) {
+        if (!baselineChecks.includes(check)) onlyInRun.add(check);
+      }
+      for (const check of baselineChecks) {
+        if (!runChecks.includes(check)) onlyInBaseline.add(check);
+      }
+    }
+    if (onlyInRun.size > 0 || onlyInBaseline.size > 0) {
+      reasons.push(
+        `${baseline.evalId} was graded with other checks than the eval run (only in the eval run: ${[...onlyInRun].join(", ") || "none"}; only in the baseline: ${[...onlyInBaseline].join(", ") || "none"}). A change to the checks needs a new baseline: see evals/README.md.`,
+      );
+    }
+  }
+  if (reasons.length > 0) return { outcome: "no verdict", reasons };
+
+  // 5. How often each check was right, over all baseline files together.
   const right = new Map<string, number>();
   const runsOf = new Map<string, number>();
   for (const baseline of baselines) {
     for (const [id, results] of byEmail(baseline.results.results)) {
       runsOf.set(id, (runsOf.get(id) ?? 0) + results.length);
-      for (const check of checks) {
+      for (const check of checksOf(results[0])) {
         const key = `${id} ${check}`;
         const passes = results.filter(
           (result) => component(result, check).pass,
@@ -171,13 +193,13 @@ export function judge(baselines: EvalExport[], run: EvalExport): Verdict {
     }
   }
 
-  // 5. Every wrong check in the eval run, sorted into the two lists.
+  // 6. Every wrong check in the eval run, sorted into the two lists.
   const regressions: Finding[] = [];
   const known: Finding[] = [];
   const ids = [...runEmails.keys()].sort();
   for (const id of ids) {
     const result = runEmails.get(id)![0];
-    for (const check of checks) {
+    for (const check of checksOf(result)) {
       const storedComponent = component(result, check);
       if (storedComponent.pass) continue;
       const finding: Finding = {

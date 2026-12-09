@@ -34,6 +34,10 @@ Read before changing:
   golden-tests.ts, which loads golden/); nothing in src/ imports promptfoo. evals/report.ts,
   evals/gate.ts, evals/gate-cli.ts and evals/baseline/ live there too but are not
   loaded by promptfoo: they read exported evals.
+- promptfooconfig.yaml is the only list of checks (5.1). The gate and the
+  report take the check names from the stored results; assertions/fields.test.ts
+  reads the config and runs every check as it is wired there. A change to a
+  check needs a new ten-run baseline in the same commit (evals/README.md).
 
 ## Stack facts — verified, do not re-derive
 
@@ -65,6 +69,8 @@ Read before changing:
   a repeated eval; after an ERROR, re-run the whole eval.
 - `promptfoo eval -o <file>.json` writes the same shape as `promptfoo export eval`;
   evals/report.ts and evals/gate-cli.ts read both. Checked in 3.8.
+- An assertion's `config:` in the YAML reaches a javascript assertion as
+  `context.config` (fields.ts, intent).
 - promptfoo 0.123.0 reads `PROMPTFOO_FAILED_TEST_EXIT_CODE` (default 100): the exit
   code when the pass rate is below `PROMPTFOO_PASS_RATE_THRESHOLD`. CI sets it to 0,
   so wrong emails and ERRORs no longer fail the eval step; a broken config still

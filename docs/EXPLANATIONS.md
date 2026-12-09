@@ -23,13 +23,13 @@ Entry numbers are IDs and never change, so they aren't in order. Retired on 04.1
 
 ### 1. What is promptfoo, and why do we use it?
 
-promptfoo is a test runner for model calls. It sends each of the 22 golden emails through our real extractor, `extractEmail`, checks every field of the answer against its label, and stores every result. That gives an accuracy number per field that can be repeated (`--repeat 10`) and compared between versions of the extractor.
+promptfoo is a test runner for model calls. It sends each of the 22 golden emails through our real extractor, `extractEmail`, checks every field of the answer against its label, and stores every result. That gives an accuracy number per check that can be repeated (`--repeat 10`) and compared between versions of the extractor.
 
 | Key in `evals/promptfooconfig.yaml` | File | Job |
 |---|---|---|
 | `providers` | `evals/providers/extract-email.ts` | calls the real `extractEmail` |
 | `tests` | `evals/golden-tests.ts` | the 22 emails, with their labels as metadata |
-| `defaultTest.assert` | `evals/assertions/` | 8 checks per email: the shape, and one per field |
+| `defaultTest.assert` | `evals/assertions/` | 15 checks per email: the shape, one per intent type, one per other field, and whether there is a deadline |
 
 The model never gets a label, `POLICY.md` or `LABELLING.md`.
 
@@ -37,7 +37,7 @@ The model never gets a label, `POLICY.md` or `LABELLING.md`.
 
 ### 2. Why not just vitest?
 
-We use both. vitest tests code that gives the same answer every time and calls no API: the comparison rules, `deriveMessageUrgency`, the gate. promptfoo measures the extractor, which costs money (about 12.5 US cents per eval run) and answers differently each time: with nothing changed, 145 to 148 of 154 field comparisons are right.
+We use both. vitest tests code that gives the same answer every time and calls no API: the comparison rules, `deriveMessageUrgency`, the gate. promptfoo measures the extractor, which costs money (about 12.5 US cents per eval run) and answers differently each time: with nothing changed, 299 to 302 of 308 field checks are right.
 
 Rule of thumb: if the question needs the model to answer it, it's an eval.
 
@@ -45,13 +45,13 @@ Rule of thumb: if the question needs the model to answer it, it's an eval.
 
 ### 3. Why is `evals/` so big?
 
-About 2,400 lines of code and labels, plus one 67,000-line data file: the baseline (entry 6). If the model gave the same answer every time, the golden set, the comparison rules and the assertions would be enough. The report, the gate and the baseline exist because it doesn't.
+About 2,600 lines of code and labels, plus one 105,000-line data file: the baseline (entry 6). If the model gave the same answer every time, the golden set, the comparison rules and the assertions would be enough. The report, the gate and the baseline exist because it doesn't.
 
 | Part | Files | Why it's there |
 |---|---|---|
 | golden set | `golden/cases.ts`, `case-schema.ts`, `situations.ts`, `coverage.ts` | the emails, their right answers, and which situations they cover |
 | what counts as right | `golden/compare.ts`, `deadline.ts` | lists ignore order but count duplicates; a deadline must be present before its words are compared |
-| assertions | `assertions/` | one check per field; a broken answer counts as wrong in every field instead of dropping out of the count |
+| assertions | `assertions/` | the checks: one per intent type, one per other field, deadline presence; a broken answer counts as wrong in every field instead of dropping out of the count |
 | report | `report.ts` | each check over ten runs: always right, always wrong, or wobbling |
 | gate | `gate.ts`, `gate-cli.ts`, `baseline/` | the CI verdict (entry 6) |
 | eval inputs | `eval-inputs.ts`, `eval-needed-cli.ts`, `tsconfig.eval-inputs.json` | an eval run costs money, so CI runs one only for a push that can change its result |
@@ -59,7 +59,7 @@ About 2,400 lines of code and labels, plus one 67,000-line data file: the baseli
 
 [`evals/README.md`](../evals/README.md) has the tree.
 
-*As of 04.12.2026.*
+*As of 09.12.2026.*
 
 ---
 
@@ -73,7 +73,7 @@ About 2,400 lines of code and labels, plus one 67,000-line data file: the baseli
 | Runs | 1, on every push that changes an eval input, and every night | 10, by hand, against the baseline's 10 |
 | Rule | wrong now, but right in all 10 baseline runs (a guarded check) → red | the table in `docs/decisions/noise-and-comparing-runs.md` (worked out from Fisher's exact test): 0/10 counts as fixed from 4/10; 10/10 counts as harmed at 6/10 |
 
-It changes when the extractor or the golden set changes, and after a confirmed false alarm; a green CI run never goes into it. [`evals/README.md`](../evals/README.md) has what to do in each case ("Does every run go into the baseline?") and which checks are guarded today.
+It changes when the extractor or the golden set changes, and after a confirmed false alarm; a green CI run never goes into it. A change to the checks needs a new one too. [`evals/README.md`](../evals/README.md) has what to do in each case ("Does every run go into the baseline?") and which checks are guarded today.
 
 ---
 

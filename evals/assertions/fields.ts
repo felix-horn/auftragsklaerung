@@ -1,4 +1,5 @@
 import type { AssertionValueFunctionContext, GradingResult } from "promptfoo";
+import { z } from "zod";
 import {
   emailExtractionSchema,
   type EmailExtraction,
@@ -9,12 +10,13 @@ import {
 } from "../golden/case-schema.js";
 import { hasSameItems, intentTypes } from "../golden/compare.js";
 import { isDeadlineQuoteMatch } from "../golden/deadline.js";
-import { deriveMessageUrgency } from "../../src/2-message-urgency/message-urgency.js";
 
-// One assertion per labelled field.
-// The config loads each one by name (file://assertions/fields.ts:intents)
-// and gives it a metric of the same name,
-// so promptfoo counts the results field by field.
+// The checks on the fields of the answer, one assertion each.
+// The config loads each one by name (file://assertions/fields.ts:orderNumbers)
+// and gives it a metric, so promptfoo counts the results check by check.
+// Most compare one labelled field and are named after it. Since Module 5.1
+// two are not: intent is a narrower check of intents (one type at a time),
+// deadlinePresent a coarser one of deadlineStated (docs/GLOSSARY.md).
 // The comparison rules are in docs/decisions/eval-comparison.md.
 
 type FieldCheck = (
@@ -73,9 +75,38 @@ function sameItems(got: readonly string[], expected: readonly string[]) {
   return graded(hasSameItems(got, expected), show(got), show(expected));
 }
 
-export const intents = fieldAssertion((extraction, labels) =>
-  sameItems(intentTypes(extraction.intents), labels.intents),
-);
+// One check per intent type, so that "is cancellation right?" is a check of
+// its own while another intent of the same email is wrong (Module 5.1). The
+// config runs it once per type, names the type in `config: { intent: … }` and
+// the metric `intents.<type>`. Right when the answer reports the type exactly
+// as often as the label does: once or not at all. So all eight are right
+// exactly when the whole list matches. The reason shows both lists.
+const intentType = emailExtractionSchema.shape.intents.element.shape.type;
+const intentConfigSchema = z.object({ intent: intentType });
+
+function intentCheck(type: z.infer<typeof intentType>) {
+  return fieldAssertion((extraction, labels) => {
+    const got = intentTypes(extraction.intents);
+    const reported = got.filter((gotType) => gotType === type).length;
+    const labelled = labels.intents.includes(type) ? 1 : 0;
+    return graded(reported === labelled, show(got), show(labels.intents));
+  });
+}
+
+export function intent(
+  output: unknown,
+  context: AssertionValueFunctionContext,
+): GradingResult {
+  // A missing or misspelt type is a problem of the config, not a result of
+  // the extractor, so this throws and promptfoo reports an ERROR.
+  const config = intentConfigSchema.safeParse(context.config);
+  if (!config.success) {
+    throw new Error(
+      `${context.test.description}: the intent check needs config: { intent: <intent type> }`,
+    );
+  }
+  return intentCheck(config.data.intent)(output, context);
+}
 
 // Only present vs. null is compared, not the wording.
 export const requestedAction = fieldAssertion((extraction, labels) => {
@@ -97,8 +128,8 @@ export const escalationSignals = fieldAssertion((extraction, labels) =>
   sameItems(extraction.escalationSignals, labels.escalationSignals),
 );
 
-// Presence first, because a missed or invented deadline changes urgency
-// (R-13); the wording is compared only when both sides have a deadline.
+// Presence first, then the wording when both sides have a deadline. The
+// finest of the deadline checks: deadlinePresent below compares presence only.
 function deadlineMatches(got: string | null, expected: string | null) {
   if (got === null && expected === null) return true; // neither has one
   if (got === null || expected === null) return false; // missed or invented
@@ -111,13 +142,19 @@ export const deadlineStated = fieldAssertion((extraction, labels) => {
   return graded(deadlineMatches(got, expected), show(got), show(expected));
 });
 
-// Urgency is not a field of the model's answer: stage 2 of the pipeline
-// (deriveMessageUrgency, R-13) derives it from the escalation signals and
-// whether a deadline is stated. This check passes the answer through that
-// rule and grades the urgency of the message, before the ERP lookup. It
-// fails only when escalationSignals or deadlineStated fails too
-// (docs/decisions/eval-assertions.md).
-export const urgency = fieldAssertion((extraction, labels) => {
-  const got = deriveMessageUrgency(extraction);
-  return graded(got === labels.urgency, show(got), show(labels.urgency));
+// Whether there is a deadline at all, whatever its wording: what stage 2
+// (deriveMessageUrgency, R-13) reads of this field. Coarser than
+// deadlineStated, so it wobbles less and is guarded where the wording
+// wobbles (E-08, E-12). Replaced the urgency check in Module 5.1
+// (docs/decisions/eval-assertions.md). As in requestedAction, the reason
+// shows the answer and only whether the label has one.
+export const deadlinePresent = fieldAssertion((extraction, labels) => {
+  const got = extraction.deadlineStated;
+  const expected = labels.deadlineStated;
+  const hasPassed = (got === null) === (expected === null);
+  return graded(
+    hasPassed,
+    show(got),
+    expected === null ? "null" : "a deadline",
+  );
 });

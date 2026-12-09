@@ -72,8 +72,10 @@ real model, mock ERP with mock-erp/data.json.
 
 ## Observed numbers (22-case set, 4.8, ten runs, 25.11.2026)
 
-- Baseline since 25.11.2026: eval-NyC-2026-11-25T12:51:55 (`--repeat 10`,
-  evals/baseline/eval-4.8-repeat10.json), 220 results, 0 errors. Tokens
+- Baseline from 25.11.2026 to 09.12.2026: eval-NyC-2026-11-25T12:51:55
+  (`--repeat 10`; in the repo from 4.8 to 5.1 as
+  evals/baseline/eval-4.8-repeat10.json, since then in git history only), 220
+  results, 0 errors. Tokens
   429,230 input / 39,592 output, about 1.25 US dollars, 2 min 5 s. Run because
   E-08's text changed (Golden set); the extractor is unchanged since 3.7.
 - Correct out of 220: schemaValid 220, intents 195, requestedAction 211,
@@ -97,6 +99,38 @@ real model, mock ERP with mock-erp/data.json.
 - Against 3.7, per check with the table (Noise and comparing runs): no check of
   the 21 unchanged emails moved far enough to count. E-14 requestedAction
   0/10 → 1/10 and E-12 deadlineStated 4/10 → 7/10 are within chance.
+
+## Observed numbers (5.1 baseline: ten runs with the 5.1 checks, 09.12.2026)
+
+- `npm run eval -- --repeat 10` on the unchanged extractor, with the 5.1
+  checks (eval-f37-2026-12-09T13:45:14, evals/baseline/eval-5.1-repeat10.json),
+  220 results, 0 errors, 2 min 13 s. Tokens 469,755 (429,230 prompt, 40,525
+  completion). Answers with every check right: 162/220.
+- Correct out of 220: schemaValid 220; intents.order_status 210,
+  intents.complaint 208, intents.purchase_inquiry 220, intents.invoice_question
+  220, intents.cancellation 220, intents.document_request 219, intents.spam 220,
+  intents.other 218; requestedAction 210, orderNumbers 200, customerNumbers 210,
+  escalationSignals 220, deadlineStated 214, deadlinePresent 220.
+- Per run: field checks 302, 301, 301, 300, 302, 301, 301, 302, 300, 299
+  (299–302 of 308); emails fully right 17, 16, 16, 16, 17, 16, 16, 17, 15, 16.
+- Of 330 checks per run, 317 were right in all ten runs, 6 wrong in all ten and
+  7 changed:
+  - Wrong in all ten: E-07 orderNumbers; E-14 requestedAction (1/10 in 4.8);
+    E-16 intents.complaint; E-18 intents.order_status; E-21 orderNumbers and
+    customerNumbers.
+  - Changed between runs: E-08 deadlineStated 8/10; E-12 intents.complaint 9/10;
+    E-12 deadlineStated 6/10; E-16 intents.document_request and intents.other
+    9/10 each; E-17 intents.complaint and intents.other 9/10 each (`other`
+    instead of `complaint` once).
+  - Guarded: intents.cancellation on E-16 and E-18; deadlinePresent on all 22
+    emails, E-08 and E-12 included. E-12 orderNumbers (9/10 in 4.8) and E-18
+    intents.invoice_question are 10/10 here.
+- The 4.8 answers graded with the 5.1 checks in scratch (for the decision, no
+  file kept): 316 of 330 guarded, 297–302 of 308 field checks per run.
+  Constructed from them: run 1 with `cancellation` removed from E-16's answer
+  turned the gate green with the 4.8 checks (E-16 intents was wrong in every
+  baseline run anyway) and red with the 5.1 checks (E-16 intents.cancellation,
+  "right in 10/10 baseline runs").
 
 ## Observed numbers (22-case set, CI, from 06.10.2026)
 

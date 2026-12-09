@@ -1,22 +1,73 @@
+import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
-import type { AssertionValueFunctionContext } from "promptfoo";
-import type { EmailExtraction } from "../../src/1-extraction/schema.js";
+import type { AssertionValueFunctionContext, GradingResult } from "promptfoo";
+import { parse as parseYaml } from "yaml";
+import { z } from "zod";
+import {
+  emailExtractionSchema,
+  type EmailExtraction,
+} from "../../src/1-extraction/schema.js";
 import type { GoldenLabels } from "../golden/case-schema.js";
 import { goldenCases } from "../golden/cases.js";
 import * as fields from "./fields.js";
+import schemaValid from "./schema-valid.js";
 
-// The context promptfoo passes to an assertion. The field assertions read
-// only test.metadata.labels; everything else stays empty.
-function contextWith(labels: unknown): AssertionValueFunctionContext {
+// The context promptfoo passes to an assertion. The checks read only
+// test.metadata.labels and, for the intent check, config; everything else
+// stays empty.
+function contextWith(
+  labels: unknown,
+  config?: Record<string, unknown>,
+): AssertionValueFunctionContext {
   return {
     prompt: undefined,
     vars: {},
-    test: { metadata: { labels } },
+    test: { description: "E-91", metadata: { labels } },
     logProbs: undefined,
+    config,
     provider: undefined,
     providerResponse: undefined,
   };
 }
+
+// The checks as evals/promptfooconfig.yaml wires them (defaultTest.assert,
+// the only list of checks): the function its value names, called with the
+// config it gives. So a misspelt function name fails here, instead of making
+// every case of a paid eval an ERROR.
+const checkSchema = z.strictObject({
+  type: z.literal("javascript"),
+  value: z.string(),
+  config: z.record(z.string(), z.unknown()).optional(),
+  metric: z.string(),
+});
+type Check = z.infer<typeof checkSchema>;
+const configured = z
+  .object({ defaultTest: z.object({ assert: z.array(checkSchema) }) })
+  .parse(parseYaml(readFileSync("evals/promptfooconfig.yaml", "utf8")))
+  .defaultTest.assert;
+
+type Assertion = (
+  output: unknown,
+  context: AssertionValueFunctionContext,
+) => GradingResult;
+const modules: Record<string, Record<string, unknown>> = {
+  "assertions/fields.ts": fields,
+  "assertions/schema-valid.ts": { default: schemaValid },
+};
+function assertionOf(check: Check): Assertion | undefined {
+  const [file, name = "default"] = check.value
+    .slice("file://".length)
+    .split(":");
+  const found = modules[file]?.[name];
+  return typeof found === "function" ? (found as Assertion) : undefined;
+}
+const run = (check: Check, output: unknown, labels: unknown) =>
+  assertionOf(check)!(output, contextWith(labels, check.config));
+const fieldChecks = configured.filter(
+  (check) => check.metric !== "schemaValid",
+);
+const named = (metric: string) =>
+  configured.find((check) => check.metric === metric)!;
 
 // The answer a model gives when it matches every label.
 function answerMatching(labels: GoldenLabels): EmailExtraction {
@@ -41,21 +92,41 @@ const invented: GoldenLabels = {
   urgency: "medium",
 };
 
-// Catches a field compared with the wrong label.
+test("every check in the config names an assertion that exists", () => {
+  for (const check of configured) {
+    expect(assertionOf(check), check.metric).toBeTypeOf("function");
+  }
+});
+
+test("the config has one intent check per intent type", () => {
+  const types = emailExtractionSchema.shape.intents.element.shape.type.options;
+  const intentChecks = configured.filter((check) =>
+    check.metric.startsWith("intents."),
+  );
+  expect(intentChecks.map((check) => check.metric)).toEqual(
+    types.map((type) => `intents.${type}`),
+  );
+  for (const check of intentChecks) {
+    expect(check.config, check.metric).toEqual({
+      intent: check.metric.slice("intents.".length),
+    });
+  }
+});
+
+// Catches a check compared with the wrong label.
 for (const { id, labels } of goldenCases) {
   if (labels === null) continue;
-  test(`${id}: an answer matching the labels passes every field`, () => {
-    for (const [field, assertion] of Object.entries(fields)) {
-      const result = assertion(answerMatching(labels), contextWith(labels));
-      expect(result.pass, field).toBe(true);
+  test(`${id}: an answer matching the labels passes every check`, () => {
+    for (const check of configured) {
+      const result = run(check, answerMatching(labels), labels);
+      expect(result.pass, check.metric).toBe(true);
     }
   });
 }
 
-test("raw text after a schema failure fails every field, no throw", () => {
-  for (const [field, assertion] of Object.entries(fields)) {
-    const result = assertion('{"intents": [', contextWith(invented));
-    expect(result, field).toEqual({
+test("raw text after a schema failure fails every field check, no throw", () => {
+  for (const check of fieldChecks) {
+    expect(run(check, '{"intents": [', invented), check.metric).toEqual({
       pass: false,
       score: 0,
       reason: "no valid extraction",
@@ -64,25 +135,82 @@ test("raw text after a schema failure fails every field, no throw", () => {
 });
 
 test("missing labels throw, so promptfoo reports an ERROR", () => {
-  for (const assertion of Object.values(fields)) {
-    expect(() =>
-      assertion(answerMatching(invented), contextWith(undefined)),
+  for (const check of fieldChecks) {
+    expect(
+      () => run(check, answerMatching(invented), undefined),
+      check.metric,
     ).toThrow("no labels in metadata");
   }
 });
 
 test("a missed or invented deadline or action fails", () => {
-  const { deadlineStated, requestedAction } = fields;
   const neither = { deadlineStated: null, requestedAction: null };
   const answerWithBoth = answerMatching(invented);
   const answerWithNeither = { ...answerWithBoth, ...neither };
-  const expectsBoth = contextWith(invented);
-  const expectsNeither = contextWith({ ...invented, ...neither });
+  const labelsWithNeither = { ...invented, ...neither };
+  for (const metric of [
+    "deadlineStated",
+    "deadlinePresent",
+    "requestedAction",
+  ]) {
+    const check = named(metric);
+    // Missed: the label has it, the answer does not.
+    expect(run(check, answerWithNeither, invented).pass, metric).toBe(false);
+    // Invented: the answer has it, the label does not.
+    expect(run(check, answerWithBoth, labelsWithNeither).pass, metric).toBe(
+      false,
+    );
+  }
+});
 
-  // Missed: the label has them, the answer does not.
-  expect(deadlineStated(answerWithNeither, expectsBoth).pass).toBe(false);
-  expect(requestedAction(answerWithNeither, expectsBoth).pass).toBe(false);
-  // Invented: the answer has them, the label does not.
-  expect(deadlineStated(answerWithBoth, expectsNeither).pass).toBe(false);
-  expect(requestedAction(answerWithBoth, expectsNeither).pass).toBe(false);
+test("other wording of a deadline: deadlineStated fails, deadlinePresent passes", () => {
+  const answer = { ...answerMatching(invented), deadlineStated: "Montag" };
+  expect(run(named("deadlineStated"), answer, invented)).toMatchObject({
+    pass: false,
+    reason: 'got "Montag", expected "bis Montag"',
+  });
+  expect(run(named("deadlinePresent"), answer, invented)).toEqual({
+    pass: true,
+    score: 1,
+    reason: 'got "Montag", expected a deadline',
+  });
+});
+
+test("an added intent fails its own check only", () => {
+  const labels: GoldenLabels = { ...invented, intents: ["cancellation"] };
+  const answer: EmailExtraction = {
+    ...answerMatching(labels),
+    intents: [
+      { type: "cancellation", confidence: 0.95 },
+      { type: "complaint", confidence: 0.7 },
+    ],
+  };
+  const wrong = configured
+    .filter((check) => check.metric.startsWith("intents."))
+    .filter((check) => !run(check, answer, labels).pass)
+    .map((check) => check.metric);
+  expect(wrong).toEqual(["intents.complaint"]);
+  expect(run(named("intents.complaint"), answer, labels).reason).toBe(
+    'got ["cancellation","complaint"], expected ["cancellation"]',
+  );
+});
+
+test("an intent reported twice fails its check", () => {
+  const answer: EmailExtraction = {
+    ...answerMatching(invented),
+    intents: [
+      { type: "order_status", confidence: 0.9 },
+      { type: "order_status", confidence: 0.6 },
+    ],
+  };
+  expect(run(named("intents.order_status"), answer, invented).pass).toBe(false);
+});
+
+test("the intent check without a known intent type throws", () => {
+  const answer = answerMatching(invented);
+  for (const config of [undefined, {}, { intent: "refund" }]) {
+    expect(() => fields.intent(answer, contextWith(invented, config))).toThrow(
+      "the intent check needs config: { intent: <intent type> }",
+    );
+  }
 });

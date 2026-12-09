@@ -5,13 +5,13 @@ import type { EmailExtraction } from "../1-extraction/schema.js";
 // src/4-urgency-after-lookup/urgency-after-lookup.ts.
 //
 // "Why stage 4 is not in this file"
-// The eval runs this file for its urgency check,
-// so every file it imports is an eval input,
-// and a push that changes one runs the paid eval (evals/eval-inputs.ts).
-// Stage 4 imports the ERP stage's types; here, they would make
-// every change in src/3-erp/ run the eval, though the eval never runs it.
-// So this file imports nothing from stage 3 or 4;
-// evals/eval-inputs.test.ts fails if it does.
+// One folder per stage (src/README.md). Until Module 5.1 there was a
+// second reason: the eval ran this file for its urgency check, so every file
+// it imported was an eval input, and stage 4's imports from the ERP stage
+// would have made every change in src/3-erp/ run the paid eval
+// (evals/eval-inputs.ts). Since 5.1 the eval runs stage 1 only;
+// evals/eval-inputs.test.ts fails if a file of stages 2 to 4 becomes an
+// eval input again.
 
 /**
  * The urgency scale, from low to high. Stage 2 gives the urgency of the

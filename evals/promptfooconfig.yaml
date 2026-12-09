@@ -13,9 +13,39 @@ defaultTest:
     - type: javascript
       value: file://assertions/schema-valid.ts
       metric: schemaValid
+    # One check per intent type (fields.ts, intent).
     - type: javascript
-      value: file://assertions/fields.ts:intents
-      metric: intents
+      value: file://assertions/fields.ts:intent
+      config: { intent: order_status }
+      metric: intents.order_status
+    - type: javascript
+      value: file://assertions/fields.ts:intent
+      config: { intent: complaint }
+      metric: intents.complaint
+    - type: javascript
+      value: file://assertions/fields.ts:intent
+      config: { intent: purchase_inquiry }
+      metric: intents.purchase_inquiry
+    - type: javascript
+      value: file://assertions/fields.ts:intent
+      config: { intent: invoice_question }
+      metric: intents.invoice_question
+    - type: javascript
+      value: file://assertions/fields.ts:intent
+      config: { intent: cancellation }
+      metric: intents.cancellation
+    - type: javascript
+      value: file://assertions/fields.ts:intent
+      config: { intent: document_request }
+      metric: intents.document_request
+    - type: javascript
+      value: file://assertions/fields.ts:intent
+      config: { intent: spam }
+      metric: intents.spam
+    - type: javascript
+      value: file://assertions/fields.ts:intent
+      config: { intent: other }
+      metric: intents.other
     - type: javascript
       value: file://assertions/fields.ts:requestedAction
       metric: requestedAction
@@ -32,5 +62,5 @@ defaultTest:
       value: file://assertions/fields.ts:deadlineStated
       metric: deadlineStated
     - type: javascript
-      value: file://assertions/fields.ts:urgency
-      metric: urgency
+      value: file://assertions/fields.ts:deadlinePresent
+      metric: deadlinePresent

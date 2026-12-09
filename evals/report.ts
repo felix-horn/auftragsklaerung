@@ -8,12 +8,14 @@ import { goldenLabelsSchema } from "./golden/case-schema.js";
 
 // Reads one exported eval (npx promptfoo export eval <id> -o <file>.json)
 // and prints, for an eval run with --repeat:
-// 1. every check (one of the eight results for one email) that was not
-//    right in all runs, with the answers it saw;
+// 1. every check (one assertion's result for one email, such as E-16
+//    intents.cancellation) that was not right in all runs, with the answers
+//    it saw;
 // 2. the totals of each run, and of all runs together;
 // 3. the confidence of every intent the model reported, next to the label.
 // It grades nothing itself: pass/fail and the answers are what the
-// assertions stored in the eval. Not loaded by promptfoo; no API calls.
+// assertions stored in the eval, and the names of the checks come from there
+// too (the config is the only list). Not loaded by promptfoo; no API calls.
 // Usage: npm run eval:report -- <export.json>
 
 // Only the parts of the export this script reads.
@@ -93,26 +95,25 @@ for (const id of ids) {
   }
 }
 
-// The checks in the order of the config. schemaValid is not a field, so the
-// field totals leave it out (22 × 7 = 154, as in docs/measurements.md).
-const fields = [
-  "intents",
-  "requestedAction",
-  "orderNumbers",
-  "customerNumbers",
-  "escalationSignals",
-  "deadlineStated",
-  "urgency",
-];
-const checks = ["schemaValid", ...fields];
+// The checks in the order of the config, as stored with the first result.
+// The field checks are all but schemaValid, which has no label: 14 per email
+// since Module 5.1 (22 × 14 = 308 per run; 7 and 154 before, as in older
+// numbers in docs/measurements.md).
+const checks = (sorted[0].gradingResult?.componentResults ?? []).map(
+  (component) => component.assertion.metric,
+);
+const fields = checks.filter((check) => check !== "schemaValid");
 
 // What the check saw: the part of its reason before ", expected".
-// Lists are sorted, because the checks ignore order. requestedAction is
-// compared only as present or null, so its wording is not shown.
+// Lists are sorted, because the checks ignore order. requestedAction and
+// deadlinePresent compare only present or null, so no wording is shown.
 function answerSeen(check: string, reason: string): string {
   const seen = /^got (.*), expected /.exec(reason)?.[1] ?? reason;
   if (check === "requestedAction") {
     return seen === "null" ? "null" : "an action";
+  }
+  if (check === "deadlinePresent") {
+    return seen === "null" ? "null" : "a deadline";
   }
   if (seen.startsWith("[")) return JSON.stringify(JSON.parse(seen).sort());
   return seen;
@@ -153,7 +154,7 @@ for (const id of ids) {
   for (const check of checks) {
     const results = runsOf(id).map((result) => checkResult(result, check));
     const right = results.filter((result) => result.pass).length;
-    const line = `${id}  ${check.padEnd(17)} ${String(right).padStart(2)}/${runs}  ${tally(results.map((result) => result.seen))}`;
+    const line = `${id}  ${check.padEnd(24)} ${String(right).padStart(2)}/${runs}  ${tally(results.map((result) => result.seen))}`;
     if (right === runs) always++;
     else if (right === 0) never.push(line);
     else sometimes.push(line);
@@ -169,7 +170,7 @@ console.log(
 
 // 2. Totals per run: run k is the k-th result of every email.
 const cell = (value: number) => String(value).padStart(4);
-const label = (text: string) => text.padEnd(18);
+const label = (text: string) => text.padEnd(24);
 const perRun = Array.from({ length: runs }, (_, runIndex) => {
   const results = ids.map((id) => runsOf(id)[runIndex]);
   const fieldsRight = results
@@ -184,7 +185,7 @@ console.log(
   `${label("run")}${perRun.map((_, runIndex) => cell(runIndex + 1)).join("")}`,
 );
 console.log(
-  `${label(`fields right/${ids.length * fields.length}`)}${perRun.map((totals) => cell(totals.fieldsRight)).join("")}`,
+  `${label(`field checks right/${ids.length * fields.length}`)}${perRun.map((totals) => cell(totals.fieldsRight)).join("")}`,
 );
 console.log(
   `${label(`emails right/${ids.length}`)}${perRun.map((totals) => cell(totals.emailsRight)).join("")}`,
@@ -196,7 +197,7 @@ for (const check of checks) {
   const right = sorted.filter(
     (result) => checkResult(result, check).pass,
   ).length;
-  console.log(`  ${check.padEnd(17)} ${right}/${sorted.length}`);
+  console.log(`  ${check.padEnd(24)} ${right}/${sorted.length}`);
 }
 
 // 3. The confidence of every intent the model reported, next to the label.

@@ -13,9 +13,12 @@ tested in the .test.ts file next to it.
   fails. Identifiers are compared exactly, without tolerance.
 - `intents`: reduced to their code values with `intentTypes` first. Confidence is
   dropped, not used as a filter; the 0.5 cut stays in schema prose (see Open
-  experiments).
+  experiments). Since 5.1 one check per intent type: that type is reported as
+  often as in the label, once or not at all (eval-assertions.md).
 - `deadlineStated`: presence (null vs. text) is a separate check, because a missed
   or invented deadline moves urgency (R-13) and a wording difference does not.
+  Since 5.1 presence is also a check of its own, `deadlinePresent`
+  (eval-assertions.md).
   Wording: `isDeadlineQuoteMatch` in evals/golden/deadline.ts. The normalised label
   must be contained in the normalised output (lower case, whitespace collapsed,
   punctuation at the very end removed, on both sides). Containment, not equality:
@@ -27,7 +30,7 @@ tested in the .test.ts file next to it.
   of writing.
 - `requestedAction`: present vs. null only (see Deferred design questions,
   assertion coverage).
-- `urgency`: `deriveMessageUrgency` takes
+- `urgency` (an eval check until 5.1; the tests stay): `deriveMessageUrgency` takes
   `Pick<EmailExtraction, "escalationSignals" | "deadlineStated">`, so it accepts a
   golden label as well as a model output. Tested against every labelled case plus
   one hand-written R-13 case (repeated contact with a deadline stays medium) that

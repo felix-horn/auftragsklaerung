@@ -5,10 +5,11 @@ the text ("see Mock ERP (Module 4.3)") is another file in this folder;
 CLAUDE.md, "Where things are", lists the exceptions.
 
 - The unchanged extractor moves by chance: in the ten baseline runs a run's total
-  ranged over 145–148 field comparisons and 15–17 fully right emails. Never
-  compare single runs; one experiment run inside that range shows nothing.
+  ranged over 145–148 field comparisons and 15–17 fully right emails; in the ten runs
+  of 5.1, 299–302 of 308 field checks. Never compare single runs; one
+  experiment run inside that range shows nothing.
 - An experiment is one eval with `--repeat 10` and 0 ERRORs, compared with the
-  baseline per check (one field of one email), from `npm run eval:report` on both
+  baseline per check (one check of one email), from `npm run eval:report` on both
   exports. Ten runs against ten keeps one table for every comparison.
 - A change counts when chance alone would produce it less than 1 time in 20
   (Fisher's exact test, one-sided, α = 0.05, 10 runs against 10):
@@ -32,7 +33,8 @@ CLAUDE.md, "Where things are", lists the exceptions.
 - Metric boxes and per-run totals describe; they never decide. A box mixes the
   target with 21 other emails: one email fixed in all ten runs moves it by 10 of
   220, chance moves the intents and deadlineStated boxes by about 3 of 220
-  between two ten-run evals.
+  between two ten-run evals (the intents box of the whole-list check, before
+  5.1).
 - Checks at 7/10–9/10 cannot show an improvement with ten runs. Even if the
   changed extractor is right in every run, it takes 20 runs per side at
   7/10, 25 at 8/10 and 50 at 9/10 (Fisher, one-sided, α = 0.05; computed

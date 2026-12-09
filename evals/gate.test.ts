@@ -1,8 +1,10 @@
 import { expect, test } from "vitest";
-import { checks, judge, type EvalExport } from "./gate.js";
+import { judge, type EvalExport } from "./gate.js";
 
-// All emails, labels and answers below are invented. None is copied from the
-// golden set.
+// All emails, labels, answers and check names below are invented. None is
+// copied from the golden set or the config: the gate takes the checks from
+// the stored results.
+const checks = ["schemaValid", "intents", "orderNumbers"];
 
 const emails = {
   "E-91": "Wo bleibt Bestellung A-10001?",
@@ -12,12 +14,14 @@ const labels = { intents: ["order_status"], orderNumbers: ["A-10001"] };
 
 // An export with `runs` runs of each invented email. `wrong` names the checks
 // that failed, per run: wrong[runIndex] = ["E-91 intents"] makes E-91's intents
-// wrong in that run. "E-91 ERROR" makes that result an ERROR.
+// wrong in that run. "E-91 ERROR" makes that result an ERROR. `checkNames`
+// are the checks every result was graded with.
 function evalExport(
   evalId: string,
   runs: number,
   wrong: string[][] = [],
   labelsOf: Record<string, unknown> = {},
+  checkNames: string[] = checks,
 ): EvalExport {
   const ids = Object.keys(emails) as (keyof typeof emails)[];
   const results = ids.flatMap((id, emailIndex) =>
@@ -32,7 +36,7 @@ function evalExport(
       if (failing.includes(`${id} ERROR`)) {
         return { testIdx, failureReason: 2, error: "Overloaded", testCase };
       }
-      const componentResults = checks.map((check) => {
+      const componentResults = checkNames.map((check) => {
         const hasPassed = !failing.includes(`${id} ${check}`);
         return {
           assertion: { metric: check },
@@ -136,6 +140,21 @@ test("no verdict: different labels than the baseline", () => {
     outcome: "no verdict",
     reasons: [
       "baseline: E-92 has a different email text or different labels than the eval run",
+    ],
+  });
+});
+
+test("no verdict: graded with other checks than the baseline", () => {
+  const run = evalExport("run", 1, [], {}, [
+    "schemaValid",
+    "intents",
+    "orderPresent",
+  ]);
+  const verdict = judge([baseline], run);
+  expect(verdict).toEqual({
+    outcome: "no verdict",
+    reasons: [
+      "baseline was graded with other checks than the eval run (only in the eval run: orderPresent; only in the baseline: orderNumbers). A change to the checks needs a new baseline: see evals/README.md.",
     ],
   });
 });

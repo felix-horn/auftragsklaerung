@@ -38,7 +38,9 @@ The others wait for the larger golden set (Module 6 onward).
 - Reason vs. request (R-04): say in the `intents` description that a fact which
   only explains another request is not an intent of its own. Targets: E-16
   (adds complaint; intents 0/10, also adds `other` in 3), E-18 (adds order_status;
-  0/10).
+  0/10). With the checks of 5.1, in the 5.1 baseline: E-16 `intents.complaint`
+  0/10 and `intents.other` 9/10, E-18 `intents.order_status` 0/10;
+  `intents.cancellation` 10/10 on both, so guarded.
 - Unnamed numbers (R-09 Stufe 3): say in the number descriptions that a number the
   customer does not call an order or customer number is extracted into neither list.
   Target: E-07 (orderNumbers 0/10).
@@ -50,40 +52,14 @@ The others wait for the larger golden set (Module 6 onward).
 ## Deferred design questions
 
 - A check wrong in every baseline run guards nothing (4.8, when the planned
-  "end-to-end eval" became the policy test). E-16's intents check is wrong in
-  all ten runs because the model adds `complaint`, although `cancellation`
-  is always there. If a change made the model drop `cancellation`, the check
-  would stay wrong and the gate green, and nothing else would notice; R-17's
-  raise for a cancellation is outside the golden set. E-18 is the mirror
-  case: its intents check is 0/10 (`order_status` added), so a change that
-  adds `cancellation` would go unnoticed too. A wobbling check hides a break
-  the same way: E-12's `deadlineStated` is 7/10 on the wording and its
-  urgency is high from `legal_threat` either way, so a dropped deadline on
-  E-12 is unguarded; only the ten-run comparison would see it. Module 5's
-  reason-vs-request experiment targets E-16's and E-18's added intents.
-- Finer checks, the fix for the entry above: a coarser check compares less
-  detail than the answer holds, so it wobbles less and is guarded more
-  often, but misses what it can't tell apart (GLOSSARY.md, "coarse
-  check, finer check"). Two, both planned as the first step of Module 5,
-  "Finer checks", before the three experiments (Claude's proposal, Felix's
-  OK, 02.12.2026; until then: "with the larger golden set, Module 6
-  onward"):
-  - Deadline presence. The `deadlineStated` check splits into
-    `deadlinePresent` (is there a deadline?) and `deadlineWording`;
-    `deadlinePresent` replaces the urgency check (Claude Code's proposal,
-    4.8). Felix raised the urgency check again on 01.12.2026, reversing the
-    30.11. decision to keep it: in the 220 stored 4.8 baseline answers,
-    presence is right 10/10 on all 22 emails, E-08 and E-12 included, and
-    `escalationSignals` 220/220. `deriveMessageUrgency` reads only those
-    two, so the urgency check guards nothing extra once presence is
-    checked. The rule stays tested by message-urgency.test.ts. The names
-    are eval checks; the answer's field stays `deadlineStated`.
-  - One intents check per intent, so that "is `cancellation` right?" is a
-    check of its own (E-16, E-18).
-  Graded on the 220 stored baseline answers, not a new run: the gate reads
-  the pass/fail results stored with each answer (evals/gate.ts), so the
-  step grades the stored answers with the new checks, and only the checks
-  change, not the answers (no fresh noise, no API cost).
+  "end-to-end eval" became the policy test), and a wobbling check hides a
+  break the same way. Since 5.1 (09.12.2026) the cases found then are covered
+  by coarser and narrower checks (GLOSSARY.md): `intents.cancellation` on E-16
+  and E-18 and `deadlinePresent` on E-08 and E-12 are guarded
+  (docs/decisions/eval-assertions.md). Still open: the 13 checks that are not
+  guarded (evals/README.md) show a break only in the ten-run comparison, for
+  example worse deadline wording on E-12 or `other` added more often on E-16.
+  The larger golden set (Module 6 onward) spreads each rule over more emails.
 - ESLint for code quality (4.9; Felix asked that it be documented): planned for
   Module 8, when React brings the hook rules. typescript-eslint with typed
   rules (for example `no-floating-promises`: a missing `await`, and the
