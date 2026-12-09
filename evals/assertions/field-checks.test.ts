@@ -9,7 +9,7 @@ import {
 } from "../../src/1-extraction/schema.js";
 import type { GoldenLabels } from "../golden/case-schema.js";
 import { goldenCases } from "../golden/cases.js";
-import * as fields from "./fields.js";
+import * as fields from "./field-checks.js";
 import schemaValid from "./schema-valid.js";
 
 // The context promptfoo passes to an assertion. The checks read only
@@ -51,7 +51,7 @@ type Assertion = (
   context: AssertionValueFunctionContext,
 ) => GradingResult;
 const modules: Record<string, Record<string, unknown>> = {
-  "assertions/fields.ts": fields,
+  "assertions/field-checks.ts": fields,
   "assertions/schema-valid.ts": { default: schemaValid },
 };
 function assertionOf(check: Check): Assertion | undefined {

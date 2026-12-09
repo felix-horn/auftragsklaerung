@@ -11,7 +11,7 @@ import { z } from "zod";
 // Like report.ts, the gate grades nothing itself: pass/fail and the answers
 // are what the assertions stored. It takes the names of the checks from the
 // stored results too, so evals/promptfooconfig.yaml is the only list of
-// checks. gate-cli.ts reads the files and prints.
+// checks. scripts/eval-gate.ts reads the files and prints.
 
 // Only the parts of an export the gate reads. `promptfoo export eval` and
 // `promptfoo eval -o` write the same shape.

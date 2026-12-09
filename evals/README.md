@@ -13,11 +13,16 @@ evals/
                          counts as right (compare.ts, deadline.ts)
   assertions/            the checks: schemaValid, one per intent type, one per
                          other field, and deadlinePresent
-  report.ts              npm run eval:report: each check over a repeated eval
-  gate.ts, gate-cli.ts   npm run eval:gate: the CI verdict on one eval run
+  report.ts              each check over a repeated eval (npm run eval:report)
+  gate.ts                the CI verdict on one eval run (npm run eval:gate)
   baseline/              the exports the gate compares with
-  eval-inputs.ts, eval-needed-cli.ts, tsconfig.eval-inputs.json
-                         npm run eval:needed: does a push need the eval?
+  eval-inputs.ts, tsconfig.eval-inputs.json
+                         does a push need the eval? (npm run eval:needed)
+  scripts/               what npm run starts, each file named after its npm
+                         script (eval:gate → eval-gate.ts): eval-gate,
+                         eval-needed, eval-report, golden-check,
+                         golden-coverage. They read files and print; the
+                         logic is in the files above, with tests next to it.
 ```
 
 A **check** is one assertion's result for one email, such as E-16 `intents.cancellation`. Each email gets 15: `schemaValid`; one per intent type (`intents.order_status` … `intents.other`: is this type reported exactly when the label has it?); `requestedAction`, `orderNumbers`, `customerNumbers`, `escalationSignals` and `deadlineStated`; and `deadlinePresent` (is there a deadline at all?). So an eval run has 22 × 15 = 330 checks. The model answers differently each time it is asked, with nothing changed. Everything below follows from that.

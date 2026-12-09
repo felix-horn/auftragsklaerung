@@ -28,14 +28,19 @@ Read before changing:
   deadline.ts; moved from src/golden/ in 4.5) and are never called by the
   pipeline. Tests and entry points may import them (message-urgency.test.ts,
   process-golden-email.ts).
-  evals/assertions/fields.ts only applies those helpers per field for
+  evals/assertions/field-checks.ts only applies those helpers per field for
   promptfoo.
 - Everything promptfoo loads lives in evals/ (config, providers/, assertions/,
   golden-tests.ts, which loads golden/); nothing in src/ imports promptfoo. evals/report.ts,
-  evals/gate.ts, evals/gate-cli.ts and evals/baseline/ live there too but are not
-  loaded by promptfoo: they read exported evals.
+  evals/gate.ts and evals/baseline/ live there too but are not loaded by
+  promptfoo: they read exported evals.
+- evals/scripts/ holds what `npm run` starts, as src/scripts/ does: one file
+  per npm script, named after it with `:` as `-` (eval:gate → eval-gate.ts),
+  no utils/. A script reads files, refuses what it can't use and prints; its
+  logic is a module in evals/ with a test next to it (gate.ts, report.ts,
+  eval-inputs.ts; the golden scripts use golden/).
 - promptfooconfig.yaml is the only list of checks (5.1). The gate and the
-  report take the check names from the stored results; assertions/fields.test.ts
+  report take the check names from the stored results; assertions/field-checks.test.ts
   reads the config and runs every check as it is wired there. A change to a
   check needs a new ten-run baseline in the same commit (evals/README.md).
 
@@ -68,9 +73,10 @@ Read before changing:
   new eval, as often as `--repeat` says (once without it). It cannot fill a gap in
   a repeated eval; after an ERROR, re-run the whole eval.
 - `promptfoo eval -o <file>.json` writes the same shape as `promptfoo export eval`;
-  evals/report.ts and evals/gate-cli.ts read both. Checked in 3.8.
+  evals/scripts/eval-report.ts and evals/scripts/eval-gate.ts read both.
+  Checked in 3.8.
 - An assertion's `config:` in the YAML reaches a javascript assertion as
-  `context.config` (fields.ts, intent).
+  `context.config` (field-checks.ts, intent).
 - promptfoo 0.123.0 reads `PROMPTFOO_FAILED_TEST_EXIT_CODE` (default 100): the exit
   code when the pass rate is below `PROMPTFOO_PASS_RATE_THRESHOLD`. CI sets it to 0,
   so wrong emails and ERRORs no longer fail the eval step; a broken config still
@@ -82,7 +88,7 @@ Read before changing:
 - `npm run eval -- --repeat 10` — every case ten times in one eval (220 API calls,
   about 1.25 US dollars, about 3 minutes). The baseline and every experiment run
   this way (see Noise and comparing runs).
-- `npm run eval:report -- <export.json>` — evals/report.ts over an exported eval:
+- `npm run eval:report -- <export.json>` — evals/scripts/eval-report.ts over an exported eval:
   checks not right in every run, totals per run and over all runs, intent
   confidences next to the labels. No API call; refuses an eval with ERRORs.
 - `npm run eval:gate -- <export.json>` — the CI gate (see CI) on one eval run

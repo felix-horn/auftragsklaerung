@@ -79,7 +79,7 @@ test("tsconfig.eval-inputs.json lists exactly the eval's entry points", () => {
     ...[...promptfooConfig.matchAll(/file:\/\/([^\s:"']+)/g)].map(
       (match) => match[1],
     ),
-    "gate-cli.ts",
+    "scripts/eval-gate.ts",
   ]);
   const evalInputsConfig = JSON.parse(
     readFileSync(
@@ -96,7 +96,7 @@ test("tsconfig.eval-inputs.json lists exactly the eval's entry points", () => {
 test("the compiler's list follows the eval's imports into src/", () => {
   const files = listCompilerFiles();
   expect(files.has("src/1-extraction/extract.ts")).toBe(true);
-  // Reached only through imports: extract.ts and fields.ts import it.
+  // Reached only through imports: extract.ts and field-checks.ts import it.
   expect(files.has("src/1-extraction/schema.ts")).toBe(true);
   expect(files.has("src/scripts/process-golden-email.ts")).toBe(false);
 });

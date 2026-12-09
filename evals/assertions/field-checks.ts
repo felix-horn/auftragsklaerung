@@ -12,7 +12,7 @@ import { hasSameItems, intentTypes } from "../golden/compare.js";
 import { isDeadlineQuoteMatch } from "../golden/deadline.js";
 
 // The checks on the fields of the answer, one assertion each.
-// The config loads each one by name (file://assertions/fields.ts:orderNumbers)
+// The config loads each one by name (file://assertions/field-checks.ts:orderNumbers)
 // and gives it a metric, so promptfoo counts the results check by check.
 // Most compare one labelled field and are named after it. Since Module 5.1
 // two are not: intent is a narrower check of intents (one type at a time),

@@ -1,7 +1,7 @@
 // Validates the golden set and reports labelling progress.
 // Run: npm run golden:check
 try {
-  const { goldenCases } = await import("./cases.js");
+  const { goldenCases } = await import("../golden/cases.js");
   const labelled = goldenCases.filter(
     (goldenCase) => goldenCase.labels !== null,
   ).length;

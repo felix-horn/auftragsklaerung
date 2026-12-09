@@ -1,11 +1,14 @@
 import { execFileSync } from "node:child_process";
 import { appendFileSync } from "node:fs";
-import { decideWhetherEvalIsNeeded, listCompilerFiles } from "./eval-inputs.js";
+import {
+  decideWhetherEvalIsNeeded,
+  listCompilerFiles,
+} from "../eval-inputs.js";
 
 // Decides whether a push needs the paid eval:
 // the CI step "Eval needed?" in .github/workflows/ci.yml runs it.
 // It compares the commit before the push with the pushed one;
-// what counts as an eval input is in eval-inputs.ts.
+// what counts as an eval input is in evals/eval-inputs.ts.
 // No API call.
 // Usage: npm run eval:needed -- <commit before the push> <pushed commit>
 // Exit code: 0 with a verdict either way.

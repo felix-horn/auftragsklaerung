@@ -1,9 +1,9 @@
-// Which golden emails exercise each situation of situations.ts, and which
+// Which golden emails exercise each situation of golden/situations.ts, and which
 // situations no email has yet. Also the intents and urgency the labels give.
 // Run: npm run golden:coverage
 import { emailExtractionSchema } from "../../src/1-extraction/schema.js";
-import { goldenCases } from "./cases.js";
-import { situations } from "./situations.js";
+import { goldenCases } from "../golden/cases.js";
+import { situations } from "../golden/situations.js";
 
 const emailsFor = (situation: string) =>
   goldenCases

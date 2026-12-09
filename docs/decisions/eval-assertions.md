@@ -9,17 +9,19 @@ CLAUDE.md, "Where things are", lists the exceptions.
   it was graded against. Assertions read `context.test.metadata`;
   `context.metadata` is the provider response's metadata. The provider class gets
   the test case too but reads only the prompt: no label reaches the model.
-- evals/assertions/fields.ts: one named export per labelled field, loaded as
-  `file://assertions/fields.ts:<field>`, each with `metric: <field>`. schema-valid.ts
+- evals/assertions/field-checks.ts (fields.ts until 09.12.2026: renamed after
+  what it holds, the field checks; Felix's call): one named export per
+  labelled field, loaded as `file://assertions/field-checks.ts:<field>`, each
+  with `metric: <field>`. schema-valid.ts
   stays, with `metric: schemaValid`. A case passes only if all its checks pass
   (eight until 5.1, fifteen since; see below).
 - Shared wrapper `fieldAssertion`: missing labels throw (ERROR: harness problem);
   an output that is not a valid extraction returns a failed result with reason
   `no valid extraction` in every field, never a throw (a throw removes the case
-  from every metric's count). Pinned by evals/assertions/fields.test.ts (31 tests
+  from every metric's count). Pinned by evals/assertions/field-checks.test.ts (31 tests
   since 5.1, no API), which runs every check as promptfooconfig.yaml wires it.
-- A misspelt export name in the config (`fields.ts:intens`) is not caught by tsc;
-  in an eval every case becomes an ERROR. Since 5.1 fields.test.ts fails first:
+- A misspelt export name in the config (`field-checks.ts:intens`) is not caught by tsc;
+  in an eval every case becomes an ERROR. Since 5.1 field-checks.test.ts fails first:
   it looks up every function the config names.
 - Per-field accuracy = namedScores ÷ namedScoresCount (export JSON) or read in the
   view. Report it only from a run with 0 ERRORs; after an ERROR repeat the whole
@@ -59,7 +61,7 @@ CLAUDE.md, "Where things are", lists the exceptions.
     from the check's `config: { intent: … }`; promptfoo passes it as
     `context.config`. A missing or unknown type throws (ERROR). Rejected: one
     named export per type (`intentsCancellation`), which spells every check's
-    name twice, once per naming style. fields.test.ts checks that the config
+    name twice, once per naming style. field-checks.test.ts checks that the config
     has exactly one check per intent type.
   - Change: the config is the only list of checks. The gate and the report
     read the check names from the stored results instead of keeping lists of

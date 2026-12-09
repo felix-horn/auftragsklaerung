@@ -30,7 +30,7 @@ eval-result.json`, 22 API calls, about 12.5 US cents), upload of
   --listFilesOnly`: 13 files with TypeScript 7.0.2 since 5.1, 14 before,
   under a second);
   package.json, package-lock.json, tsconfig.json and ci.yml. Logic in
-  evals/eval-inputs.ts, command evals/eval-needed-cli.ts (`git diff
+  evals/eval-inputs.ts, command evals/scripts/eval-needed.ts (`git diff
   --name-only --no-renames` between `github.event.before` and the pushed
   commit, so checkout has `fetch-depth: 0`); a base of forty zeros (a new
   branch) or one missing from the clone (a force push) runs the eval.
@@ -43,7 +43,7 @@ eval-result.json`, 22 API calls, about 12.5 US cents), upload of
   comments from code would need a parser. evals/eval-inputs.test.ts (11
   tests) checks the decision with invented paths, that
   tsconfig.eval-inputs.json lists exactly the files promptfooconfig.yaml
-  names plus gate-cli.ts, that the compiler's list reaches
+  names plus scripts/eval-gate.ts, that the compiler's list reaches
   src/1-extraction/schema.ts through imports, and that it holds no file of
   stages 2 to 4 (Conventions, "Inside src/"). Until 5.1 the list reached
   stage 2, and a type import of the ERP contract added to
@@ -52,7 +52,7 @@ eval-result.json`, 22 API calls, about 12.5 US cents), upload of
 - One eval run per push that needs it, never ten: CI asks "did a check break that never broke
   before?", one run answers that. Is the extractor better or worse is still the
   ten-run comparison (Noise and comparing runs), by hand.
-- The gate (evals/gate.ts, logic; evals/gate-cli.ts, command): every wrong check
+- The gate (evals/gate.ts, logic; evals/scripts/eval-gate.ts, command): every wrong check
   of the eval run is looked up in evals/baseline/. Right in every baseline run →
   the run is red (exit 1); wrong in some or all baseline runs (the flaky and the
   known failures) → listed, never deciding. Per check, not a count: a count per

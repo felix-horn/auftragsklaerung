@@ -55,6 +55,16 @@ things are", lists the exceptions.
     app), which won't live here. "scripts" says these are tools a
     developer starts by hand, each through one npm script. The term
     "entry point" keeps its meaning (GLOSSARY.md).
+  - evals/scripts/ (09.12.2026, Felix's call after a Claude Code review):
+    the same rule for evals/. What `npm run` starts, each file named after
+    its npm script with `:` as `-` (eval:gate → eval-gate.ts), as
+    src/scripts/process-golden-email.ts already was. Moved: gate-cli.ts,
+    eval-needed-cli.ts, golden/check.ts, golden/coverage.ts, and the
+    command-line half of report.ts, whose counting stayed in evals/report.ts
+    with a test of its own. No utils/: the scripts' logic is in the modules
+    of evals/ (gate.ts, report.ts, eval-inputs.ts, golden/), each tested
+    next to its file. The eval's entry point for the gate moved with it
+    (tsconfig.eval-inputs.json).
   - src/scripts/utils/: the files only the scripts use, which are
     imported, not started (config.ts, calendar-date.ts, outcome-texts.ts).
     `utils` is the common name for such a folder (Felix's call, Claude's

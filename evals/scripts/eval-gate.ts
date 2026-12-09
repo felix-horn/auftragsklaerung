@@ -6,7 +6,7 @@ import {
   judge,
   type EvalExport,
   type Finding,
-} from "./gate.js";
+} from "../gate.js";
 
 // Runs the gate (gate.ts) on one exported eval run against every export in
 // evals/baseline/. No API calls.

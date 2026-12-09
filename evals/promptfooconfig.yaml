@@ -13,54 +13,54 @@ defaultTest:
     - type: javascript
       value: file://assertions/schema-valid.ts
       metric: schemaValid
-    # One check per intent type (fields.ts, intent).
+    # One check per intent type (field-checks.ts, intent).
     - type: javascript
-      value: file://assertions/fields.ts:intent
+      value: file://assertions/field-checks.ts:intent
       config: { intent: order_status }
       metric: intents.order_status
     - type: javascript
-      value: file://assertions/fields.ts:intent
+      value: file://assertions/field-checks.ts:intent
       config: { intent: complaint }
       metric: intents.complaint
     - type: javascript
-      value: file://assertions/fields.ts:intent
+      value: file://assertions/field-checks.ts:intent
       config: { intent: purchase_inquiry }
       metric: intents.purchase_inquiry
     - type: javascript
-      value: file://assertions/fields.ts:intent
+      value: file://assertions/field-checks.ts:intent
       config: { intent: invoice_question }
       metric: intents.invoice_question
     - type: javascript
-      value: file://assertions/fields.ts:intent
+      value: file://assertions/field-checks.ts:intent
       config: { intent: cancellation }
       metric: intents.cancellation
     - type: javascript
-      value: file://assertions/fields.ts:intent
+      value: file://assertions/field-checks.ts:intent
       config: { intent: document_request }
       metric: intents.document_request
     - type: javascript
-      value: file://assertions/fields.ts:intent
+      value: file://assertions/field-checks.ts:intent
       config: { intent: spam }
       metric: intents.spam
     - type: javascript
-      value: file://assertions/fields.ts:intent
+      value: file://assertions/field-checks.ts:intent
       config: { intent: other }
       metric: intents.other
     - type: javascript
-      value: file://assertions/fields.ts:requestedAction
+      value: file://assertions/field-checks.ts:requestedAction
       metric: requestedAction
     - type: javascript
-      value: file://assertions/fields.ts:orderNumbers
+      value: file://assertions/field-checks.ts:orderNumbers
       metric: orderNumbers
     - type: javascript
-      value: file://assertions/fields.ts:customerNumbers
+      value: file://assertions/field-checks.ts:customerNumbers
       metric: customerNumbers
     - type: javascript
-      value: file://assertions/fields.ts:escalationSignals
+      value: file://assertions/field-checks.ts:escalationSignals
       metric: escalationSignals
     - type: javascript
-      value: file://assertions/fields.ts:deadlineStated
+      value: file://assertions/field-checks.ts:deadlineStated
       metric: deadlineStated
     - type: javascript
-      value: file://assertions/fields.ts:deadlinePresent
+      value: file://assertions/field-checks.ts:deadlinePresent
       metric: deadlinePresent

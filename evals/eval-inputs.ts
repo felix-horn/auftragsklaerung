@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 
 // Which files are eval inputs: a change to one can move the result of an
 // eval run or the gate's verdict, so CI runs the paid eval for it
-// (evals/eval-needed-cli.ts, step "Eval needed?" in .github/workflows/ci.yml).
+// (evals/scripts/eval-needed.ts, step "Eval needed?" in .github/workflows/ci.yml).
 //
 // "Three kinds of eval input"
 // 1. Every file under evals/:
@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 // 2. Every file the eval's entry points import, directly or indirectly,
 //    as the TypeScript compiler resolves them.
 //    The entry points are listed in evals/tsconfig.eval-inputs.json:
-//    the files promptfooconfig.yaml names, and gate-cli.ts.
+//    the files promptfooconfig.yaml names, and scripts/eval-gate.ts.
 //    Today the compiler adds src/1-extraction/extract.ts and
 //    src/1-extraction/schema.ts. Nothing from stages 2 to 4: the eval runs
 //    only the extraction (since Module 5.1; before, its urgency check also

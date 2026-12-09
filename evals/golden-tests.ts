@@ -6,7 +6,7 @@ import { goldenCases } from "./golden/cases.js";
 // `vars.email` fills the '{{email}}' prompt,
 // which the provider sends to the model.
 // `metadata.labels` carries the correct answers to the field assertions
-// in assertions/fields.ts.
+// in assertions/field-checks.ts.
 // promptfoo hands the whole test case to the provider as well,
 // but ExtractEmailProvider reads only the prompt,
 // so no label ever reaches the model.

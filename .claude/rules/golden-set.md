@@ -1,6 +1,7 @@
 ---
 paths:
   - "evals/golden/**"
+  - "evals/scripts/golden-*.ts"
   - "docs/POLICY.md"
   - "docs/LABELLING.md"
   - "tests/component/policy-acceptance-cases.ts"
