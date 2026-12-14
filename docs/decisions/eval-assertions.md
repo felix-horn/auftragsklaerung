@@ -9,7 +9,7 @@ CLAUDE.md, "Where things are", lists the exceptions.
   it was graded against. Assertions read `context.test.metadata`;
   `context.metadata` is the provider response's metadata. The provider class gets
   the test case too but reads only the prompt: no label reaches the model.
-- evals/assertions/field-checks.ts (fields.ts until 09.12.2026: renamed after
+- evals/eval/assertions/field-checks.ts (fields.ts until 09.12.2026: renamed after
   what it holds, the field checks; Felix's call): one named export per
   labelled field, loaded as `file://assertions/field-checks.ts:<field>`, each
   with `metric: <field>`. schema-valid.ts
@@ -18,7 +18,7 @@ CLAUDE.md, "Where things are", lists the exceptions.
 - Shared wrapper `fieldAssertion`: missing labels throw (ERROR: harness problem);
   an output that is not a valid extraction returns a failed result with reason
   `no valid extraction` in every field, never a throw (a throw removes the case
-  from every metric's count). Pinned by evals/assertions/field-checks.test.ts (31 tests
+  from every metric's count). Pinned by evals/eval/assertions/field-checks.test.ts (31 tests
   since 5.1, no API), which runs every check as promptfooconfig.yaml wires it.
 - A misspelt export name in the config (`field-checks.ts:intens`) is not caught by tsc;
   in an eval every case becomes an ERROR. Since 5.1 field-checks.test.ts fails first:

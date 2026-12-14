@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { emailExtractionSchema } from "../../src/1-extraction/schema.js";
-import { situations } from "./situations.js";
+import { policySituations } from "./policy-situations.js";
 
 // Code values come from the extraction schema, so they cannot drift apart:
 // rename a value there, and every label still using the old one fails to load.
@@ -50,9 +50,9 @@ export const goldenCaseSchema = z
       .array(z.strictObject({ date: z.iso.date(), change: z.string().min(1) }))
       .min(1)
       .optional(),
-    // What the email was built to exercise: situations from situations.ts.
+    // What the email was built to exercise: situations from policy-situations.ts.
     exercises: z
-      .array(z.enum(situations))
+      .array(z.enum(policySituations))
       .min(1, { error: "at least one situation" })
       .refine(hasNoDuplicates, { error: "duplicate situation" }),
     // null = not yet labelled. Labels and policyVersion are set together.

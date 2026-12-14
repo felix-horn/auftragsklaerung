@@ -9,8 +9,8 @@ import type { EmailExtraction } from "../1-extraction/schema.js";
 // second reason: the eval ran this file for its urgency check, so every file
 // it imported was an eval input, and stage 4's imports from the ERP stage
 // would have made every change in src/3-erp/ run the paid eval
-// (evals/eval-inputs.ts). Since 5.1 the eval runs stage 1 only;
-// evals/eval-inputs.test.ts fails if a file of stages 2 to 4 becomes an
+// (evals/eval-needed/eval-needed.ts). Since 5.1 the eval runs stage 1 only;
+// evals/eval-needed/eval-needed.test.ts fails if a file of stages 2 to 4 becomes an
 // eval input again.
 
 /**

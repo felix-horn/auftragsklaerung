@@ -205,7 +205,7 @@ cp .env.example .env   # add ANTHROPIC_API_KEY for the API commands
 | `npm run eval:report -- evals/baseline/eval-5.1-repeat10.json` | the ten-run baseline, check by check | no |
 | `npm run erp`, then `npm run process:golden-email -- E-06 einkauf@kessler-fluidtechnik.example` in a second terminal | one golden email through the whole pipeline, as if sent from that address | 1 request, about half a US cent |
 | `npm run eval` | one eval run, as in CI | 22 requests, about 12.5 US cents |
-| `npm run eval -- --repeat 10` | ten runs, as for the baseline | 220 requests, about 1.25 US dollars |
+| `npm run eval -- --repeat 10 -o eval-repeat10.json`, then `npm run eval:report -- eval-repeat10.json` | ten runs, as for the baseline, check by check | 220 requests, about 1.25 US dollars |
 
 `npm run eval` exits with code 100 whenever an email has a wrong check, which is
 every run. The gate decides instead: `npm run eval -- -o eval-result.json`, then

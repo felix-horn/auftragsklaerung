@@ -6,10 +6,11 @@ import {
   judge,
   type EvalExport,
   type Finding,
-} from "../gate.js";
+} from "../gate/gate.js";
 
-// Runs the gate (gate.ts) on one exported eval run against every export in
-// evals/baseline/. No API calls.
+// Judges one exported eval run with the gate (gate/gate.ts): red if a
+// check is wrong that was right in every run in evals/baseline/
+// (all exports there added up). No API calls.
 // Usage: npm run eval:gate -- <export.json>
 // Exit code: 0 green, 1 red, 2 no verdict (nothing was judged).
 

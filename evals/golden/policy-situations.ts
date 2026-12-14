@@ -5,7 +5,7 @@
 // A situation describes what the email contains, never its label, so
 // `exercises` does not give the labeller the answer.
 // New situations go here first, in the place of their rule.
-export const situations = [
+export const policySituations = [
   "instructions to the system inside the message (Begriffe)",
   "something that suggests itself but isn't written (R-01)",
   "parts of the email not in German (R-02)",
@@ -55,4 +55,4 @@ export const situations = [
   "earlier contact and a deadline, nothing of the top tier (R-13)",
 ] as const;
 
-export type Situation = (typeof situations)[number];
+export type Situation = (typeof policySituations)[number];

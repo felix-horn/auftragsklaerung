@@ -18,13 +18,13 @@ annotator, and what the model got wrong: docs/decisions/golden-set.md.
   several rules, and one rule is exercised by several emails, each in a
   different situation.
 - Each case lists the situations it was built for (`exercises` in
-  evals/golden/cases.ts), taken from evals/golden/situations.ts: every
+  evals/golden/cases.ts), taken from evals/golden/policy-situations.ts: every
   situation of POLICY.md's Begriffe and R-01 to R-13 that a golden email can
   carry, in POLICY.md's order. A situation says what the email contains,
   never its label, so `exercises` does not give the labeller the answer. The
   second annotator gets the texts only, never `exercises`.
 - A misspelt situation fails tsc (the case type allows only the listed
-  texts) and the golden set's validation. evals/golden/situations.test.ts
+  texts) and the golden set's validation. evals/golden/policy-situations.test.ts
   checks that each situation names a rule that is a heading in POLICY.md and
   that the list follows POLICY.md's order.
 - `npm run golden:coverage` (no API): the situations without an email, each
@@ -41,7 +41,7 @@ annotator, and what the model got wrong: docs/decisions/golden-set.md.
   `textChanges` (date and change); it rechecks every label of its case and
   sets policyVersion to the current version (cases.ts header; LABELLING.md,
   `policyVersion`).
-- A rule change in POLICY.md updates situations.ts and the cases'
+- A rule change in POLICY.md updates policy-situations.ts and the cases'
   `exercises` in the same commit; a change to R-13 to R-17 also rechecks
   the policy cases' rule lines and expected results (ERP stage, Test data).
 - Outside the coverage: the wording of requestedAction is compared present

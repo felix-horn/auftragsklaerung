@@ -1,8 +1,8 @@
 import { expect, test } from "vitest";
 import type { AssertionValueFunctionContext } from "promptfoo";
-import type { EmailExtraction } from "../src/1-extraction/schema.js";
-import type { GoldenLabels } from "./golden/case-schema.js";
-import * as checks from "./assertions/field-checks.js";
+import type { EmailExtraction } from "../../src/1-extraction/schema.js";
+import type { GoldenLabels } from "../golden/case-schema.js";
+import * as checks from "../eval/assertions/field-checks.js";
 import {
   answerSeen,
   byEmail,

@@ -4,13 +4,13 @@ import { z } from "zod";
 // The baseline is every export of the unchanged extractor in evals/baseline/,
 // added up whatever the number of runs per file
 // (which files: docs/decisions/ci.md).
-// A check (one assertion's result for one email, such as E-16
+// A check (one assertion on one email, such as E-16
 // intents.cancellation) that was right in every baseline run is guarded: if
 // it is wrong in the eval run, the gate turns red. A check that was wrong in
 // some or all baseline runs is listed, but never decides.
 // Like report.ts, the gate grades nothing itself: pass/fail and the answers
 // are what the assertions stored. It takes the names of the checks from the
-// stored results too, so evals/promptfooconfig.yaml is the only list of
+// stored results too, so evals/eval/promptfooconfig.yaml is the only list of
 // checks. scripts/eval-gate.ts reads the files and prints.
 
 // Only the parts of an export the gate reads. `promptfoo export eval` and

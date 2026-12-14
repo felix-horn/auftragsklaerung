@@ -1,12 +1,12 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
-import { decideWhetherEvalIsNeeded, listCompilerFiles } from "./eval-inputs.js";
+import { decideWhetherEvalIsNeeded, listCompilerFiles } from "./eval-needed.js";
 
-// Which pushes need the eval (eval-inputs.ts). Part 1 uses invented compiler
+// Which pushes need the eval (eval-needed.ts). Part 1 uses invented compiler
 // lists; part 2 runs on this repo's own files. No API call.
 
 const compilerFiles = new Set([
-  "evals/providers/extract-email.ts",
+  "evals/eval/extract-email-provider.ts",
   "src/1-extraction/extract.ts",
   "src/2-message-urgency/message-urgency.ts",
 ]);
@@ -68,29 +68,37 @@ test("code the eval doesn't import needs no eval", () => {
 
 // Part 2: this repo.
 
-test("tsconfig.eval-inputs.json lists exactly the eval's entry points", () => {
+test("tsconfig.eval-root-files.json lists exactly the eval's root files", () => {
   // Every file promptfooconfig.yaml names (file://<path>, a `:function`
   // suffix dropped), and the gate, which `npm run eval:gate` starts.
-  const promptfooConfig = readFileSync(
-    new URL("./promptfooconfig.yaml", import.meta.url),
-    "utf8",
+  // The config's paths are relative to eval/, the tsconfig's to this
+  // folder, so both sides are compared as full URLs.
+  const promptfooConfigUrl = new URL(
+    "../eval/promptfooconfig.yaml",
+    import.meta.url,
   );
-  const entryPoints = new Set([
+  const promptfooConfig = readFileSync(promptfooConfigUrl, "utf8");
+  const rootFiles = new Set([
     ...[...promptfooConfig.matchAll(/file:\/\/([^\s:"']+)/g)].map(
-      (match) => match[1],
+      (match) => new URL(match[1], promptfooConfigUrl).href,
     ),
-    "scripts/eval-gate.ts",
+    new URL("../scripts/eval-gate.ts", import.meta.url).href,
   ]);
-  const evalInputsConfig = JSON.parse(
-    readFileSync(
-      new URL("./tsconfig.eval-inputs.json", import.meta.url),
-      "utf8",
-    ),
+  const rootFilesConfigUrl = new URL(
+    "./tsconfig.eval-root-files.json",
+    import.meta.url,
+  );
+  const rootFilesConfig = JSON.parse(
+    readFileSync(rootFilesConfigUrl, "utf8"),
   ) as { files: string[] };
   expect(
-    new Set(evalInputsConfig.files),
-    "an entry point is missing from evals/tsconfig.eval-inputs.json, or it lists a file the eval doesn't start",
-  ).toEqual(entryPoints);
+    new Set(
+      rootFilesConfig.files.map(
+        (file) => new URL(file, rootFilesConfigUrl).href,
+      ),
+    ),
+    "a root file is missing from evals/eval-needed/tsconfig.eval-root-files.json, or it lists a file the eval doesn't start",
+  ).toEqual(rootFiles);
 });
 
 test("the compiler's list follows the eval's imports into src/", () => {

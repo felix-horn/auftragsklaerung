@@ -90,3 +90,12 @@ CLAUDE.md, "Where things are", lists the exceptions.
   - Of the six fields disputed in 3.3, E-16 and E-17 intents are missed (E-17 is
     one of the judgment calls); E-02, E-04, E-08 and E-11 were right in all ten
     runs. E-12, which the second annotator marked uncertain, adds `complaint`.
+- situations.ts renamed to policy-situations.ts, its export to
+  `policySituations` (11.12.2026, Felix's idea, Claude's suggestion of the
+  name): the old name didn't say where the situations come from. The term
+  "situation" stays: the `exercises` texts, the coverage output and the docs
+  use it, and it is now in docs/GLOSSARY.md. The script keeps its name,
+  golden-coverage.ts (`npm run golden:coverage`; Felix proposed
+  policy-situations-coverage): it also lists the intents and urgency the
+  labels give, which are no situations, and the file name follows the npm
+  script, whose `golden:` prefix groups it with `golden:check`.

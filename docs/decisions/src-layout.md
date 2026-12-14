@@ -32,10 +32,11 @@ things are", lists the exceptions.
     inputs). In one file with stage 4, whose types come from the ERP
     stage, src/3-erp/erp-stage.ts, erp-contract.ts and generated/erp-api.ts
     were eval inputs too, and every ERP change ran the paid eval; the
-    compiler's list went from 17 files to 14. evals/eval-inputs.test.ts
-    fails if stage 4 or a file in src/3-erp/ comes back into it. (Since
-    5.1 the eval no longer runs stage 2, and the list has 13 files; the
-    test keeps every file of stages 2 to 4 out.) The
+    compiler's list went from 17 files to 14.
+    evals/eval-needed/eval-needed.test.ts fails if stage 4 or a file in
+    src/3-erp/ comes back into it. (Since 5.1 the eval no longer runs
+    stage 2, and the list has 13 files; the test keeps every file of
+    stages 2 to 4 out.) The
     `Urgency` type sits in stage 2, which defines the scale; stage 4
     imports it, as it imports the ERP stage's result type. Rejected:
     urgencies.ts. File names here are singular and name their topic
@@ -63,8 +64,122 @@ things are", lists the exceptions.
     command-line half of report.ts, whose counting stayed in evals/report.ts
     with a test of its own. No utils/: the scripts' logic is in the modules
     of evals/ (gate.ts, report.ts, eval-inputs.ts, golden/), each tested
-    next to its file. The eval's entry point for the gate moved with it
+    next to its file. The eval's root file for the gate moved with it
     (tsconfig.eval-inputs.json).
+  - Inside evals/ (14.12.2026; Felix's questions, Claude's
+    recommendations, Felix's OK; the layouts before it are under
+    Rejected): folders by role, no numbers. golden/ (the golden set),
+    eval/ (everything promptfoo loads: promptfooconfig.yaml,
+    golden-tests.ts, extract-email-provider.ts, assertions/), baseline/,
+    report/ (report.ts), gate/ (gate.ts), eval-needed/ (eval-needed.ts
+    and tsconfig.eval-root-files.json), scripts/. Each folder but
+    baseline/ and scripts/ holds the code of one group of npm scripts.
+    evals/README.md shows when each part runs, for each of the eval's two
+    uses.
+    - Why folders: the top level of evals/ mixed files of different roles
+      with nothing to tell them apart; Felix found the subfolders
+      confusing while reading evals/ file by file.
+    - Why no numbers: numbers in folder names promise one order that
+      everything passes through. In src/ that holds: every email passes
+      stages 1 to 4 in order. In evals/ the eval has two uses with two
+      orders. CI runs eval-needed/, then eval/, then gate/; making the
+      baseline skips eval-needed/ and runs eval/ and report/, and its
+      export, in baseline/, has to exist before CI can reach a verdict. A
+      folder layout shows one order; evals/ has two. The same numbers
+      would mean "every email, in this order" in src/ and "CI's order,
+      sometimes" in evals/. Felix found that confusing once eval and gate
+      were told apart (GLOSSARY.md, evals (the area)).
+    - eval/ (Felix's question): the folder holds the eval, and its name
+      is the glossary's term for it. evals/ is the area, eval/ the
+      measurement; evals/README.md opens with these two meanings, so the
+      one letter between the names is the definition, not a trap.
+      Felix's condition: no term the industry doesn't use. Both meanings
+      are common usage ("evals" for the practice; promptfoo's own
+      `promptfoo eval` and eval IDs for one measurement). Naming by
+      concept is also how src/ works: 3-erp/ is named after the ERP, not
+      after orval, the tool that generates its schemas.
+    - gate/ and eval-needed/ (Felix's question for gate/, Claude's
+      recommendation for eval-needed/): a folder says what a thing is,
+      not where it runs. The gate is a thing of its own (GLOSSARY.md,
+      gate), and developers run it too, on a CI run's export.
+      eval-needed.ts isn't the gate, so it got a folder named after its
+      npm script and its CI step "Eval needed?".
+    - compare.ts and deadline.ts moved from golden/ to
+      eval/assertions/helpers/ (decided 11.12.2026): only field-checks.ts
+      imports them, so they belong to the checks, not to the golden set's
+      data (Felix asked why they sat in golden/; the reason was 4.5
+      history, when the golden set and its comparison moved from
+      src/golden/ together). They stay files of their own, not part of
+      field-checks.ts: their tests call the rules directly, without a
+      promptfoo context.
+    - Scripts stay in scripts/, not in the folders of their logic
+      (Claude's recommendation, Felix's OK): gate.ts next to eval-gate.ts
+      would not say by name which is the logic and which the command,
+      golden/ would mix data with commands, and src/scripts/ is the same
+      rule.
+    - Three renames:
+      - providers/extract-email.ts → eval/extract-email-provider.ts, next
+        to golden-tests.ts (Felix's question, Claude's recommendation,
+        Felix's OK): the folder dated from Module 3 with no record of
+        why, and held one file with no second planned (every experiment
+        in docs/backlog.md changes the extractor in src/ and runs through
+        the same provider). The full name, because GLOSSARY.md has two
+        kinds of provider.
+      - eval-inputs.ts → eval-needed/eval-needed.ts, its test too
+        (Felix's question, Claude's recommendation, Felix's OK): named
+        after the question it answers, as the npm script eval:needed, the
+        CI step "Eval needed?" and scripts/eval-needed.ts are. "Eval
+        inputs" reads at first glance as what goes into the eval, the
+        golden emails. The term "eval input" stays (GLOSSARY.md);
+        renaming it would touch about 55 places.
+      - tsconfig.eval-inputs.json →
+        eval-needed/tsconfig.eval-root-files.json (Felix's call after a
+        Claude Code review), named after what it lists: the eval's root
+        files, the files the TypeScript compiler starts from (`rootNames`
+        in its API). Not "entry points": an entry point is a file that is
+        started, calls pipeline code and decides what to show, and most of
+        these files don't (GLOSSARY.md, root file, and Changed terms).
+    - No new baseline: the gate and the report match checks by metric
+      name, which the move leaves unchanged, and the gate doesn't compare
+      paths. The baseline's stored config still gives the paths of its
+      run (file://providers/extract-email.ts,
+      file://assertions/fields.ts).
+    - Rejected:
+      - One folder per phase, numbered in CI's order, as src/ numbers its
+        stages: 1-eval-needed/ (eval-inputs.ts,
+        tsconfig.eval-inputs.json), 2-eval-run/ (everything promptfoo
+        loads), 3-results/ (report.ts, gate.ts, baseline/), with golden/
+        and scripts/ unnumbered (11.12.2026, Felix's call; Claude had
+        first recommended a promptfoo/ folder only). Chosen then because
+        a promptfoo/ folder alone would have made only the one boundary
+        the rules already drew visible, numbers only make sense when
+        every phase has a folder, and the same convention in src/ and
+        evals/ is one thing to learn, not two. Its cost looked small:
+        before, during and after the run is a fixed order, so no phase
+        gets inserted between two others. It saw part of the problem,
+        "the order is CI's" (locally the eval runs without step 1, and
+        the report, not the gate, usually reads the result), and accepted
+        it for one convention in src/ and evals/. Dropped for the reason
+        under "Why no numbers".
+      - promptfoo/ for eval/ (13.12.2026): every file in it is written
+        for promptfoo, and evals/eval/ sits one letter from its parent.
+        The first reason stays as eval/'s rule ("everything promptfoo
+        loads", .claude/rules/evals.md); the second fell away with the
+        README's opening.
+      - ci/ for gate.ts and eval-needed.ts (13.12.2026): a name for where
+        they run, against the rule that a folder says what a thing is.
+      - The phase folders without their numbers (eval-needed/, eval-run/,
+        results/). results/ would still hold the baseline, the output of
+        one use and the input of the other, and "run" was the word just
+        taken out of the phase names: "the run" could mean a CI run, an
+        eval run or the baseline's ten. Of the three, eval-needed/ stays,
+        as the folder of its role.
+      - provider.ts for extract-email-provider.ts: GLOSSARY.md has two
+        kinds of provider.
+      - tsconfig.eval-entry-points.json (13.12.2026) for
+        tsconfig.eval-root-files.json: see the rename above.
+    - The numbered layout and the names of 13.12.2026 were never
+      committed.
   - src/scripts/utils/: the files only the scripts use, which are
     imported, not started (config.ts, calendar-date.ts, outcome-texts.ts).
     `utils` is the common name for such a folder (Felix's call, Claude's

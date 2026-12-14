@@ -8,7 +8,7 @@ How a model output is compared with a golden label from 3.6 on. Each function is
 tested in the .test.ts file next to it.
 
 - Lists (`intents`, `orderNumbers`, `customerNumbers`, `escalationSignals`):
-  `hasSameItems` in evals/golden/compare.ts. Order is ignored; duplicates count
+  `hasSameItems` in evals/eval/assertions/helpers/compare.ts. Order is ignored; duplicates count
   (both sides are sorted, not turned into a Set), so a doubled value in the output
   fails. Identifiers are compared exactly, without tolerance.
 - `intents`: reduced to their code values with `intentTypes` first. Confidence is
@@ -19,7 +19,7 @@ tested in the .test.ts file next to it.
   or invented deadline moves urgency (R-13) and a wording difference does not.
   Since 5.1 presence is also a check of its own, `deadlinePresent`
   (eval-assertions.md).
-  Wording: `isDeadlineQuoteMatch` in evals/golden/deadline.ts. The normalised label
+  Wording: `isDeadlineQuoteMatch` in evals/eval/assertions/helpers/deadline.ts. The normalised label
   must be contained in the normalised output (lower case, whitespace collapsed,
   punctuation at the very end removed, on both sides). Containment, not equality:
   the schema says "quoted verbatim" but not how much to quote, and LABELLING.md's

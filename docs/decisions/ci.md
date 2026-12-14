@@ -25,12 +25,12 @@ eval-result.json`, 22 API calls, about 12.5 US cents), upload of
   input; scheduled and manual runs always run them, so the nightly run is
   also the safety net. The free steps run on every push. An eval input is
   a file whose change can move an eval run or the gate's verdict: every
-  file under evals/; every file the eval's entry points import, as the
-  compiler resolves them (`tsc -p evals/tsconfig.eval-inputs.json
-  --listFilesOnly`: 13 files with TypeScript 7.0.2 since 5.1, 14 before,
-  under a second);
+  file under evals/; every file the eval's root files import, as the
+  compiler resolves them (`tsc -p
+  evals/eval-needed/tsconfig.eval-root-files.json --listFilesOnly`: 13
+  files with TypeScript 7.0.2 since 5.1, 14 before, under a second);
   package.json, package-lock.json, tsconfig.json and ci.yml. Logic in
-  evals/eval-inputs.ts, command evals/scripts/eval-needed.ts (`git diff
+  evals/eval-needed/eval-needed.ts, command evals/scripts/eval-needed.ts (`git diff
   --name-only --no-renames` between `github.event.before` and the pushed
   commit, so checkout has `fetch-depth: 0`); a base of forty zeros (a new
   branch) or one missing from the clone (a force push) runs the eval.
@@ -40,9 +40,9 @@ eval-result.json`, 22 API calls, about 12.5 US cents), upload of
   ran; since 5.1 the eval runs stage 1 only.
   Not a workflow-level `paths:` filter: it skips the free steps too.
   A comment-only change to an eval input still runs the eval: telling
-  comments from code would need a parser. evals/eval-inputs.test.ts (11
+  comments from code would need a parser. evals/eval-needed/eval-needed.test.ts (11
   tests) checks the decision with invented paths, that
-  tsconfig.eval-inputs.json lists exactly the files promptfooconfig.yaml
+  tsconfig.eval-root-files.json lists exactly the files promptfooconfig.yaml
   names plus scripts/eval-gate.ts, that the compiler's list reaches
   src/1-extraction/schema.ts through imports, and that it holds no file of
   stages 2 to 4 (Conventions, "Inside src/"). Until 5.1 the list reached
@@ -52,7 +52,7 @@ eval-result.json`, 22 API calls, about 12.5 US cents), upload of
 - One eval run per push that needs it, never ten: CI asks "did a check break that never broke
   before?", one run answers that. Is the extractor better or worse is still the
   ten-run comparison (Noise and comparing runs), by hand.
-- The gate (evals/gate.ts, logic; evals/scripts/eval-gate.ts, command): every wrong check
+- The gate (evals/gate/gate.ts, logic; evals/scripts/eval-gate.ts, command): every wrong check
   of the eval run is looked up in evals/baseline/. Right in every baseline run →
   the run is red (exit 1); wrong in some or all baseline runs (the flaky and the
   known failures) → listed, never deciding. Per check, not a count: a count per

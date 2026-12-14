@@ -6,7 +6,7 @@
   "scripts": {
     "erp": "tsx mock-erp/main.ts",
     "erp:generate": "orval --config orval.config.ts",
-    "eval": "PROMPTFOO_DISABLE_TELEMETRY=1 promptfoo eval --config evals/promptfooconfig.yaml --no-cache",
+    "eval": "PROMPTFOO_DISABLE_TELEMETRY=1 promptfoo eval --config evals/eval/promptfooconfig.yaml --no-cache",
     "eval:gate": "tsx evals/scripts/eval-gate.ts",
     "eval:needed": "tsx evals/scripts/eval-needed.ts",
     "eval:report": "tsx evals/scripts/eval-report.ts",

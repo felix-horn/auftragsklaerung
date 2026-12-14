@@ -2,6 +2,16 @@
 
 The tests that run several parts of the application together. Each folder is named after a test level: how much of the system runs for real.
 
+**Tests and evals.** A test checks code that gives the same output for the same input. It runs once, expects one exact result, and a wrong result is a bug. In the pipeline (`src/process-email.ts`) that covers:
+
+- stage 2, the urgency of the message;
+- stage 3, the ERP stage, for the same ERP answers;
+- stage 4, the urgency after the lookup;
+- the code around the model call in stage 1, such as the schema and `prefix-assignment.ts`;
+- the pipeline that joins the stages.
+
+Stage 1's model answer is the exception: the model answers differently each time, with nothing changed. So it isn't tested here but measured, by repeated eval runs in `evals/` (`evals/README.md`, *Evals and tests*). Where a test here needs an extraction, a fake extractor or the golden labels stand in for the model, so every run gives the same result and costs nothing.
+
 **Every kind of test and eval, and where it lives**
 
 | Kind | What runs for real | Where |

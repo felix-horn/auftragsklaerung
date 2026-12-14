@@ -173,7 +173,7 @@ Conventions and Commands → this file or the Claude Code rule of their area.
   `npm run format:check` only reports, as CI does; no API calls
 - `npx tsc --noEmit` — type check; the only one
 - `npm run golden:check` — validates the golden set and reports how many cases are labelled
-- `npm run golden:coverage` — which golden emails exercise each situation of evals/golden/situations.ts, and the situations no email has yet (no API)
+- `npm run golden:coverage` — which golden emails exercise each situation of evals/golden/policy-situations.ts, and the situations no email has yet (no API)
 - `npm run eval` — promptfoo runs the 22 golden cases through extractEmail (22 API
   calls, about 12.5 US cents). Pass options after `--`: `--filter-first-n 1`,
   `--filter-pattern 'E-1[45]'`, `--filter-errors-only <eval id>`. Exits with code

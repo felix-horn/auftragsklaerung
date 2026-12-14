@@ -9,9 +9,10 @@ import { fileURLToPath } from "node:url";
 // "Three kinds of eval input"
 // 1. Every file under evals/:
 //    the config, the golden set, the assertions, the gate and the baseline.
-// 2. Every file the eval's entry points import, directly or indirectly,
+// 2. Every file the eval's root files import, directly or indirectly,
 //    as the TypeScript compiler resolves them.
-//    The entry points are listed in evals/tsconfig.eval-inputs.json:
+//    The root files are the files the compiler starts from (its rootNames),
+//    listed in evals/eval-needed/tsconfig.eval-root-files.json:
 //    the files promptfooconfig.yaml names, and scripts/eval-gate.ts.
 //    Today the compiler adds src/1-extraction/extract.ts and
 //    src/1-extraction/schema.ts. Nothing from stages 2 to 4: the eval runs
@@ -76,19 +77,24 @@ export function decideWhetherEvalIsNeeded(input: {
   return { isEvalNeeded: changedEvalInputs.length > 0, changedEvalInputs };
 }
 
-const repoRoot = fileURLToPath(new URL("..", import.meta.url));
+const repoRoot = fileURLToPath(new URL("../..", import.meta.url));
 
 /**
- * Every repo file the TypeScript compiler loads for the eval's entry points
- * (evals/tsconfig.eval-inputs.json), relative to the repo root, with forward
- * slashes; files in node_modules left out. Runs
- * `tsc -p evals/tsconfig.eval-inputs.json --listFilesOnly`: no type check,
- * under a second. Throws if tsc fails.
+ * Every repo file the TypeScript compiler loads for the eval's root files
+ * (evals/eval-needed/tsconfig.eval-root-files.json), relative to the repo
+ * root, with forward slashes; files in node_modules left out. Runs
+ * `tsc -p evals/eval-needed/tsconfig.eval-root-files.json --listFilesOnly`:
+ * no type check, under a second. Throws if tsc fails.
  */
 export function listCompilerFiles(): Set<string> {
   const output = execFileSync(
     "npx",
-    ["tsc", "-p", "evals/tsconfig.eval-inputs.json", "--listFilesOnly"],
+    [
+      "tsc",
+      "-p",
+      "evals/eval-needed/tsconfig.eval-root-files.json",
+      "--listFilesOnly",
+    ],
     { cwd: repoRoot, encoding: "utf8" },
   );
   return new Set(

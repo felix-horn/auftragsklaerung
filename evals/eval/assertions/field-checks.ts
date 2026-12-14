@@ -3,13 +3,13 @@ import { z } from "zod";
 import {
   emailExtractionSchema,
   type EmailExtraction,
-} from "../../src/1-extraction/schema.js";
+} from "../../../src/1-extraction/schema.js";
 import {
   goldenLabelsSchema,
   type GoldenLabels,
-} from "../golden/case-schema.js";
-import { hasSameItems, intentTypes } from "../golden/compare.js";
-import { isDeadlineQuoteMatch } from "../golden/deadline.js";
+} from "../../golden/case-schema.js";
+import { hasSameItems, intentTypes } from "./helpers/compare.js";
+import { isDeadlineQuoteMatch } from "./helpers/deadline.js";
 
 // The checks on the fields of the answer, one assertion each.
 // The config loads each one by name (file://assertions/field-checks.ts:orderNumbers)

@@ -23,24 +23,36 @@ Read before changing:
 
 ## Conventions
 
-- The golden set and the code that compares
-  model output with golden labels live in evals/golden/ (cases.ts, compare.ts,
-  deadline.ts; moved from src/golden/ in 4.5) and are never called by the
-  pipeline. Tests and entry points may import them (message-urgency.test.ts,
+- evals/ is sorted by role, not by order (14.12.2026,
+  docs/decisions/src-layout.md, Inside evals/): golden/ (the golden set), eval/ (the
+  eval: everything promptfoo loads), baseline/ (the ten-run export the
+  gate reads), report/ (each check over the runs of one eval), gate/ (the
+  verdict on one eval run), eval-needed/ (does a push need the eval?),
+  scripts/ (what npm run starts). evals/ is the area, eval/ the
+  measurement (docs/GLOSSARY.md, eval and evals (the area)). When each part
+  runs is in evals/README.md, for each of its two uses. A new file goes into the folder
+  of its role.
+- The golden set lives in evals/golden/ (cases.ts, case-schema.ts,
+  policy-situations.ts; moved from src/golden/ in 4.5) and is never called by the
+  pipeline. Tests and entry points may import it (message-urgency.test.ts,
   process-golden-email.ts).
-  evals/assertions/field-checks.ts only applies those helpers per field for
-  promptfoo.
-- Everything promptfoo loads lives in evals/ (config, providers/, assertions/,
-  golden-tests.ts, which loads golden/); nothing in src/ imports promptfoo. evals/report.ts,
-  evals/gate.ts and evals/baseline/ live there too but are not loaded by
-  promptfoo: they read exported evals.
+- The code that compares model output with golden labels lives in
+  evals/eval/assertions/helpers/ (compare.ts, deadline.ts; in golden/
+  until 11.12.2026). evals/eval/assertions/field-checks.ts only
+  applies those helpers per field for promptfoo.
+- Everything promptfoo loads lives in evals/eval/ (config,
+  extract-email-provider.ts, assertions/, golden-tests.ts, which loads
+  golden/); nothing in
+  src/ imports promptfoo. Paths in promptfooconfig.yaml are relative to that
+  folder.
 - evals/scripts/ holds what `npm run` starts, as src/scripts/ does: one file
   per npm script, named after it with `:` as `-` (eval:gate → eval-gate.ts),
   no utils/. A script reads files, refuses what it can't use and prints; its
-  logic is a module in evals/ with a test next to it (gate.ts, report.ts,
-  eval-inputs.ts; the golden scripts use golden/).
+  logic is a module in one of the folders above with a test next to it
+  (gate/gate.ts, report/report.ts, eval-needed/eval-needed.ts;
+  the golden scripts use golden/).
 - promptfooconfig.yaml is the only list of checks (5.1). The gate and the
-  report take the check names from the stored results; assertions/field-checks.test.ts
+  report take the check names from the stored results; eval/assertions/field-checks.test.ts
   reads the config and runs every check as it is wired there. A change to a
   check needs a new ten-run baseline in the same commit (evals/README.md).
 
@@ -59,7 +71,7 @@ Read before changing:
 - promptfoo retries a provider error whose message mentions a rate limit (up to 3
   times, about a minute apart), on top of the AI SDK's own `maxRetries: 2`.
 - `--retry-errors` crashes with this layout (it resolves the provider path against
-  the working directory, not evals/). Use `--filter-errors-only <eval id>`.
+  the working directory, not the config's folder, evals/eval/). Use `--filter-errors-only <eval id>`.
 - promptfoo's response cache only applies to its built-in model providers. The
   custom provider calls extractEmail directly, so its answers are never cached:
   checked in 3.7, evals without `--no-cache` still sent every request. The flag
@@ -85,15 +97,20 @@ Read before changing:
 
 ## Commands
 
-- `npm run eval -- --repeat 10` — every case ten times in one eval (220 API calls,
-  about 1.25 US dollars, about 3 minutes). The baseline and every experiment run
-  this way (see Noise and comparing runs).
+- `npm run eval -- --repeat 10 -o <file>.json` — every case ten times in one
+  eval (220 API calls, about 1.25 US dollars, about 3 minutes), written to one
+  file. The baseline and every experiment run this way (see Noise and comparing
+  runs). A new baseline: `-o evals/baseline/eval-<step>-repeat10.json`, never
+  an existing name. Anything else: `-o eval-repeat10.json` in the repo root,
+  which git ignores (`/eval-*.json`); the gate counts every file in
+  evals/baseline/.
 - `npm run eval:report -- <export.json>` — evals/scripts/eval-report.ts over an exported eval:
   checks not right in every run, totals per run and over all runs, intent
   confidences next to the labels. No API call; refuses an eval with ERRORs.
-- `npm run eval:gate -- <export.json>` — the CI gate (see CI) on one eval run
-  against every export in evals/baseline/. No API call. Exit code 0 green, 1 red,
-  2 no verdict.
+- `npm run eval:gate -- <export.json>` — the CI gate (see CI) on one eval run:
+  red if a check is wrong that was right in every run in
+  evals/baseline/ (all exports there added up). No API call. Exit
+  code 0 green, 1 red, 2 no verdict.
 - `npm run eval:needed -- <commit before> <commit after>` — whether a push
   from the first to the second commit needs the eval (see CI, Eval inputs),
   with the changed eval inputs. No API call. Try `npm run eval:needed --

@@ -43,7 +43,7 @@ CLAUDE.md, "Where things are", lists the exceptions.
   ones. "Right in every run" is not "never wrong": a check that fails 1 time in
   20 comes out 10/10 in about 60% of ten-run evals. With many changing checks,
   about 1 in 20 verdicts can be chance.
-- evals/report.ts grades nothing: it counts the pass/fail and the reasons the
+- evals/report/report.ts grades nothing: it counts the pass/fail and the reasons the
   assertions stored. It groups results by description in testIdx order (run k =
   k-th result per case), sorts list answers because the checks ignore order,
   shows requestedAction only as present or null, and refuses evals with ERRORs.

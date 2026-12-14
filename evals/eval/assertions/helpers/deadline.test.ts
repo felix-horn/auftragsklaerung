@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { goldenCases } from "./cases.js";
+import { goldenCases } from "../../../golden/cases.js";
 import { isDeadlineQuoteMatch, normaliseDeadline } from "./deadline.js";
 
 // Part 1: invented values, none copied from the golden set.

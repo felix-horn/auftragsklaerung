@@ -9,10 +9,10 @@ import {
   reportExportSchema,
   runTotals,
   tally,
-} from "../report.js";
+} from "../report/report.js";
 
 // Reads one exported eval (npx promptfoo export eval <id> -o <file>.json, or
-// promptfoo eval -o) and prints what evals/report.ts works out: the checks
+// promptfoo eval -o) and prints what evals/report/report.ts works out: the checks
 // not right in every run, the totals per run, and the intents' confidences.
 // Not loaded by promptfoo; no API calls.
 // Usage: npm run eval:report -- <export.json>

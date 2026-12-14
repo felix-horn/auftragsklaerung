@@ -9,3 +9,5 @@ dist/
 coverage/
 .promptfoo/
 promptfoo-results.json
+# eval exports written to the repo root (evals/README.md); the baseline is in evals/baseline/
+/eval-*.json

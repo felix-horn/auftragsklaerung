@@ -6,9 +6,9 @@ import { z } from "zod";
 import {
   emailExtractionSchema,
   type EmailExtraction,
-} from "../../src/1-extraction/schema.js";
-import type { GoldenLabels } from "../golden/case-schema.js";
-import { goldenCases } from "../golden/cases.js";
+} from "../../../src/1-extraction/schema.js";
+import type { GoldenLabels } from "../../golden/case-schema.js";
+import { goldenCases } from "../../golden/cases.js";
 import * as fields from "./field-checks.js";
 import schemaValid from "./schema-valid.js";
 
@@ -30,7 +30,7 @@ function contextWith(
   };
 }
 
-// The checks as evals/promptfooconfig.yaml wires them (defaultTest.assert,
+// The checks as evals/eval/promptfooconfig.yaml wires them (defaultTest.assert,
 // the only list of checks): the function its value names, called with the
 // config it gives. So a misspelt function name fails here, instead of making
 // every case of a paid eval an ERROR.
@@ -43,7 +43,7 @@ const checkSchema = z.strictObject({
 type Check = z.infer<typeof checkSchema>;
 const configured = z
   .object({ defaultTest: z.object({ assert: z.array(checkSchema) }) })
-  .parse(parseYaml(readFileSync("evals/promptfooconfig.yaml", "utf8")))
+  .parse(parseYaml(readFileSync("evals/eval/promptfooconfig.yaml", "utf8")))
   .defaultTest.assert;
 
 type Assertion = (

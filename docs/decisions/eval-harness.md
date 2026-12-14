@@ -4,9 +4,9 @@ Moved from CLAUDE.md on 04.12.2026, wording unchanged. A section named in
 the text ("see Mock ERP (Module 4.3)") is another file in this folder;
 CLAUDE.md, "Where things are", lists the exceptions.
 
-- evals/providers/extract-email.ts calls extractEmail: the extractor is under test,
+- evals/eval/extract-email-provider.ts calls extractEmail: the extractor is under test,
   not the prompt in isolation. It reports token usage to promptfoo.
-- Test cases come from evals/golden/cases.ts through evals/golden-tests.ts (one per
+- Test cases come from evals/golden/cases.ts through evals/eval/golden-tests.ts (one per
   case: description = id, vars.email = email, metadata.labels = labels; see Eval
   assertions).
 - The prompt template is `'{{email}}'`, a passthrough. With the echo provider, all
@@ -15,7 +15,7 @@ CLAUDE.md, "Where things are", lists the exceptions.
   about the extractor, or only about the environment?
   - Schema failure (`NoObjectGeneratedError`, or `NoOutputGeneratedError` when
     there is no answer text) is a result of the extractor: the provider passes the
-    raw text on as output and evals/assertions/schema-valid.ts fails the case. It
+    raw text on as output and evals/eval/assertions/schema-valid.ts fails the case. It
     counts as a failed case with every field wrong and is never excluded from the
     accuracy denominator; otherwise a model that breaks on the hardest emails
     scores better, because those cases drop out.

@@ -3,7 +3,7 @@
 # tests (vitest), then one eval run (22 API calls, about 12.5 US cents)
 # judged by the gate against evals/baseline/.
 # The eval and the gate are the only steps that cost money. On a push they
-# run only when the push changed an eval input (evals/eval-inputs.ts says
+# run only when the push changed an eval input (evals/eval-needed/eval-needed.ts says
 # which files are); every scheduled and every manual run runs them, so the
 # nightly run is also the safety net.
 name: CI

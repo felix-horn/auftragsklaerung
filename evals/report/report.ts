@@ -2,11 +2,11 @@ import { z } from "zod";
 import {
   emailExtractionSchema,
   type EmailExtraction,
-} from "../src/1-extraction/schema.js";
-import { goldenLabelsSchema } from "./golden/case-schema.js";
+} from "../../src/1-extraction/schema.js";
+import { goldenLabelsSchema } from "../golden/case-schema.js";
 
 // What the report says about an exported eval run with --repeat:
-// 1. per check (one assertion's result for one email, such as E-16
+// 1. per check (one assertion on one email, such as E-16
 //    intents.cancellation): in how many runs it was right, and the answers
 //    it saw;
 // 2. the totals of each run;
@@ -83,7 +83,7 @@ export function byEmail(evalExport: ReportExport) {
 
 // What the check saw: the part of its reason before ", expected". The checks
 // write their reasons as `got <answer>, expected <label>`
-// (assertions/field-checks.ts, graded); report.test.ts fails if that changes.
+// (eval/assertions/field-checks.ts, graded); report.test.ts fails if that changes.
 // Lists are sorted, because the checks ignore order. requestedAction and
 // deadlinePresent compare only present or null, so no wording is shown.
 export function answerSeen(check: string, reason: string): string {

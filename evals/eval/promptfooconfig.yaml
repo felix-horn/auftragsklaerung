@@ -1,7 +1,7 @@
 description: extractEmail over the golden set
 
 providers:
-  - id: file://providers/extract-email.ts
+  - id: file://extract-email-provider.ts
 
 prompts:
   - "{{email}}"
