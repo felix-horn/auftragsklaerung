@@ -8,7 +8,7 @@ import { goldenCases } from "../golden/cases.js";
 // `metadata.labels` carries the correct answers to the field assertions
 // in assertions/field-checks.ts.
 // promptfoo hands the whole test case to the provider as well,
-// but ExtractEmailProvider reads only the prompt,
+// but ExtractionStageProvider reads only the prompt,
 // so no label ever reaches the model.
 export default function goldenTests(): TestCase[] {
   return goldenCases.map((goldenCase): TestCase => ({

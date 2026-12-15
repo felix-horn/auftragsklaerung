@@ -1,5 +1,9 @@
 import type { LanguageModelUsage } from "ai";
 import {
+  type ExtractEmail,
+  runExtractionStage,
+} from "./1-extraction/extraction-stage.js";
+import {
   type Erp,
   type ErpStageResult,
   runErpStage,
@@ -15,19 +19,13 @@ import { deriveUrgencyAfterLookup } from "./4-urgency-after-lookup/urgency-after
 // extraction, the urgency of the message, the ERP lookup, and the urgency
 // after the lookup.
 
-// The extractor: one email text in, the extraction and the request's
-// token usage out. extractEmail in src/1-extraction/extract.ts has this
-// shape; tests pass a fake.
-export type ExtractEmail = (
-  emailText: string,
-) => Promise<{ output: EmailExtraction; usage: LanguageModelUsage }>;
-
 // The result for one email. Both urgencies are kept: order data can raise
 // the urgency, and the urgency of the message alone stays valid next to
 // the raised one (R-17).
 export type ProcessedEmail = {
-  // What the model extracted from the text. The ERP stage changes nothing
-  // in it (POLICY.md, Abgleich mit dem Auftragsbestand).
+  // What the model extracted from the text, after the rules the extraction
+  // stage decides in code (R-09 Stufe 1, R-07). The ERP stage changes
+  // nothing in it (POLICY.md, Abgleich mit dem Auftragsbestand).
   extraction: EmailExtraction;
   // Tokens of the extraction request; output tokens include thinking.
   extractionUsage: LanguageModelUsage;
@@ -48,7 +46,8 @@ export type ProcessedEmail = {
 /**
  * The processing pipeline for one email: its four stages, one after the
  * other:
- * 1. the extraction stage: one model request;
+ * 1. the extraction stage: one model request, then the rules code decides
+ *    (R-09 Stufe 1, R-07);
  * 2. the urgency of the message alone, from escalation signals and a
  *    stated deadline (R-13);
  * 3. the ERP stage: the customer found by the sender address (R-14), the
@@ -62,8 +61,8 @@ export type ProcessedEmail = {
  * extractEmail, src/1-extraction/extract.ts, and the HTTP client,
  * src/3-erp/erp-client.ts; tests pass fakes), and the lookup day, which
  * comes from the clock. The rules of the stages are imported instead
- * (runErpStage, deriveMessageUrgency, deriveUrgencyAfterLookup), so every
- * test of processEmail runs them. The extractor is passed in whole, not
+ * (runExtractionStage, deriveMessageUrgency, runErpStage,
+ * deriveUrgencyAfterLookup), so every test of processEmail runs them. The extractor is passed in whole, not
  * only its model: its prompt matters only to the model, whose answer a
  * test fixes anyway. What a fake skips is the schema check on that
  * answer.
@@ -81,8 +80,10 @@ export async function processEmail(
   const { extractEmail, erp } = dependencies;
 
   // 1. the extraction stage
-  const { output: extraction, usage: extractionUsage } =
-    await extractEmail(emailText);
+  const { extraction, usage: extractionUsage } = await runExtractionStage(
+    emailText,
+    extractEmail,
+  );
 
   // 2. the urgency of the message alone
   const messageUrgency = deriveMessageUrgency(extraction);

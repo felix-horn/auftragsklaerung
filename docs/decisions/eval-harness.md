@@ -4,8 +4,10 @@ Moved from CLAUDE.md on 04.12.2026, wording unchanged. A section named in
 the text ("see Mock ERP (Module 4.3)") is another file in this folder;
 CLAUDE.md, "Where things are", lists the exceptions.
 
-- evals/eval/extract-email-provider.ts calls extractEmail: the extractor is under test,
-  not the prompt in isolation. It reports token usage to promptfoo.
+- evals/eval/extraction-stage-provider.ts runs the extraction stage with the real
+  extractEmail: the extractor and the code of its stage are under test, not the
+  prompt in isolation (since 5.2; before, extract-email-provider.ts called
+  extractEmail alone; see Pipeline). It reports token usage to promptfoo.
 - Test cases come from evals/golden/cases.ts through evals/eval/golden-tests.ts (one per
   case: description = id, vars.email = email, metadata.labels = labels; see Eval
   assertions).

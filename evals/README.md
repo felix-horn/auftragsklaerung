@@ -4,8 +4,8 @@
 
 | | What it means | Where you see it |
 |---|---|---|
-| **evals**, the area | everything that measures the extractor or judges the measurements: the golden set, the eval with its checks, the report, and the CI gate with its baseline | the folder `evals/`; the Claude Code rule `evals.md` |
-| **the eval**, the measurement | promptfoo sends the 22 golden emails through the extractor and marks every check ✓ or ✗. It costs money, and the answers vary from run to run. | `npm run eval`, the only npm script of `evals/` that calls the model; the `eval:` prefix of the scripts that work with an eval; the folder `eval/`; the CI step "Eval (one run, real API)" |
+| **evals**, the area | everything that measures the extraction stage or judges the measurements: the golden set, the eval with its checks, the report, and the CI gate with its baseline | the folder `evals/`; the Claude Code rule `evals.md` |
+| **the eval**, the measurement | promptfoo sends the 22 golden emails through the extraction stage and marks every check ✓ or ✗. It costs money, and the answers vary from run to run. | `npm run eval`, the only npm script of `evals/` that calls the model; the `eval:` prefix of the scripts that work with an eval; the folder `eval/`; the CI step "Eval (one run, real API)" |
 
 Both meanings are common usage, not ours: "evals" names the whole practice, and "an eval" is one measurement, as in promptfoo's own `promptfoo eval` command and its eval IDs. Here "an eval" or "the eval" on its own always means the measurement. The `eval:` prefix follows the usual npm pattern of a main script and the scripts that work with it, as `format` and `format:check`: `eval:report` reports on an eval, `eval:gate` judges one, and `eval:needed` says whether one is needed. None of them calls the model. The gate belongs to the area but not to the eval. It runs after the eval, as the next step of the same CI job. It calls no model, gives the same verdict for the same file, and only decides which of the eval's ✗ count.
 
@@ -15,18 +15,20 @@ A **check** is one assertion on one email, such as E-16 `intents.cancellation`. 
 
 | Stage | What it does | Same input, same output? | Checked by |
 |---|---|---|---|
-| 1, extraction (`src/1-extraction/`) | the model reads the email and returns its facts | no: the model answers differently each time | evals, here |
+| 1, extraction (`src/1-extraction/`) | the model reads the email and returns its facts; code applies the rules that need no reading (R-09 Stufe 1, R-07) | no: the model answers differently each time | evals, here; the rules also tests |
 | 2, urgency of the message | a rule in code | yes | tests |
 | 3, ERP stage | rules in code, and the ERP over HTTP | yes, for the same ERP answers | tests |
 | 4, urgency after the lookup | a rule in code | yes | tests |
 
 A test runs code once and expects one exact result. A wrong result is a bug, because the next run would give the same one. That doesn't work for the model's answer: with nothing changed, 299 to 302 of 308 field checks come out right per run. An eval therefore measures instead of passing or failing. It runs the golden emails, ten times for the baseline, counts how often each check is right, and compares those counts. It also costs money (about 12.5 US cents per run), so `npm test` doesn't run it.
 
-Everything that gives the same output for the same input is tested, with no model call: stages 2 to 4, the code around the model call in stage 1 (the schema, `prefix-assignment.ts`) and the pipeline that joins them. In those tests a fake or the golden labels stand in for the model's answer. Unit tests sit next to their files; the tests that run several parts together are in `tests/` (`tests/README.md`). The eval's own code, such as the gate and the comparison rules, gives the same output for the same input too, so it has vitest tests next to its files here. Why both: `docs/EXPLANATIONS.md`, entry 2.
+Everything that gives the same output for the same input is tested, with no model call: stages 2 to 4, the code around the model call in stage 1 (the schema, and the rules in `extraction-stage.ts` and `prefix-assignment.ts`) and the pipeline that joins them. In those tests a fake or the golden labels stand in for the model's answer. Unit tests sit next to their files; the tests that run several parts together are in `tests/` (`tests/README.md`). The eval's own code, such as the gate and the comparison rules, gives the same output for the same input too, so it has vitest tests next to its files here. Why both: `docs/EXPLANATIONS.md`, entry 2.
+
+**Where the eval reads the model's answer.** At the end of stage 1, where the rest of the pipeline receives it: after the code that turns the model's text into the extraction (parsing, the schema check, the rules in code), before the code that computes something new from it (stages 2 to 4). Read earlier, a check counts errors the code removes: before 5.2, E-21's number checks were wrong in every run because of a list the sorting fixes anyway, so a real model error there (the number missing or misspelled) would have gone unseen. Read later, the eval runs rules that tests already cover and whose inputs it already checks (urgency, 5.1). The code the eval passes through is still tested on its own; it gives the same result every time, so a wrong check at that point is always the model's. Whether a value has a golden label decides nothing: the policy test uses the labels too.
 
 The eval is used in two ways, each with its own order:
 
-- **Making the baseline:** a developer runs `npm run eval -- --repeat 10 -o <file>.json` (ten eval runs in one eval, written to one file), reads that file with `npm run eval:report` and commits it into `baseline/`. promptfoo runs and grades, the report counts; nobody goes through the data. This is done when the extractor, the golden set or the checks changed, and after a false alarm. An experiment runs the same way; its export replaces the baseline only if the experiment is adopted. Which file to write: *`npm run eval`*, below.
+- **Making the baseline:** a developer runs `npm run eval -- --repeat 10 -o <file>.json` (ten eval runs in one eval, written to one file), reads that file with `npm run eval:report` and commits it into `baseline/`. promptfoo runs and grades, the report counts; nobody goes through the data. This is done when the extraction stage, the golden set or the checks changed, and after a false alarm. An experiment runs the same way; its export replaces the baseline only if the experiment is adopted. Which file to write: *`npm run eval`*, below.
 - **CI:** GitHub Actions (`.github/workflows/ci.yml`) runs `npm run eval:needed`, then one `npm run eval`, then `npm run eval:gate`, which compares that run with `baseline/`. This happens on every push that changes an eval input, and every night. On the run page the steps are "Eval needed?", "Eval (one run, real API)" and "Gate".
 
 The baseline has to exist before CI can give a verdict. The two golden-set scripts are part of neither: they run when someone changes the golden set.
@@ -126,12 +128,12 @@ Urgency:
 
 ### `npm run eval`
 
-**What it does.** The eval: promptfoo sends the 22 golden emails through `extractEmail` with the real model and grades each answer with the 15 checks. It prints a table and keeps the eval in promptfoo's local database (`npx promptfoo view` shows it in the browser). With `-o <file>.json` it also writes the eval to a file: the export that the report and the gate read (*What an eval writes*, below). It exits with code 100 when any email has a wrong check, which has been every run so far: in the 5.1 baseline, five emails had a check that was wrong in every run. CI turns that exit code off and lets the gate decide.
+**What it does.** The eval: promptfoo sends the 22 golden emails through the extraction stage, with the real `extractEmail` and model, and grades each extraction with the 15 checks. It prints a table and keeps the eval in promptfoo's local database (`npx promptfoo view` shows it in the browser). With `-o <file>.json` it also writes the eval to a file: the export that the report and the gate read (*What an eval writes*, below). It exits with code 100 when any email has a wrong check, which has been every run so far: in the 5.1 baseline, five emails had a check that was wrong in every run. CI turns that exit code off and lets the gate decide.
 
 **Run by, and when.**
 
 - One run, `npm run eval`: CI, on every push that changes an eval input, every night at 03:17 UTC, and from the "Run workflow" button in the Actions tab. A developer, for a first look at a few emails after a change: `npm run eval -- --filter-pattern 'E-1[45]'`.
-- Ten runs, `npm run eval -- --repeat 10 -o <file>.json` (about 3 minutes): a developer, for a new baseline, an experiment, or after a red CI run on an unchanged extractor (*Does every run go into the baseline?*). Always with `-o`: the report and the gate read a file, and without it the eval is only in promptfoo's database (then `npx promptfoo export eval <eval id> -o <file>.json`). Which file:
+- Ten runs, `npm run eval -- --repeat 10 -o <file>.json` (about 3 minutes): a developer, for a new baseline, an experiment, or after a red CI run on an unchanged extraction stage (*Does every run go into the baseline?*). Always with `-o`: the report and the gate read a file, and without it the eval is only in promptfoo's database (then `npx promptfoo export eval <eval id> -o <file>.json`). Which file:
   - **A new baseline:** straight into the folder, named after the step that made it: `-o evals/baseline/eval-5.2-repeat10.json`. Delete the old export in the same commit. Never an existing name: promptfoo would overwrite the current baseline.
   - **An experiment, or after a red CI run:** `-o eval-repeat10.json`, in the repo root. Its export goes into `baseline/` only if the experiment is adopted or the red run was a false alarm, and until then the gate must not count it. Git ignores `eval-*.json` in the repo root, so it isn't committed by mistake.
 
@@ -257,7 +259,7 @@ Eval needed: 14 of 26 changed files are eval inputs:
 
 Exit code 0 is green, 1 red, 2 no verdict. There is no verdict, never green, when a result is an ERROR (no answer to check), when the export has more than one run per email, when its emails or labels differ from the baseline's, or when it was graded with other checks than the baseline.
 
-A red run (made by hand: a copy of the first baseline run, with E-01 `orderNumbers` set to wrong), shortened:
+A red run against the 5.1 baseline (09.12.2026; made by hand: a copy of the first baseline run, with E-01 `orderNumbers` set to wrong), shortened:
 
 ```
 $ npm run eval:gate -- eval-result.json
@@ -289,22 +291,20 @@ A check is **guarded** if it was right in every run in `baseline/`. CI runs the 
 - right in every baseline run → **red** (exit code 1);
 - wrong in some or all baseline runs → listed under "Also wrong, as in some or all baseline runs", **never deciding**.
 
-**As of 09.12.2026** (baseline `eval-5.1-repeat10.json`, run on 09.12.2026 with these checks): 317 of 330 checks are guarded. These 13 are not:
+**As of 14.12.2026** (baseline `eval-5.2-repeat10.json`, run on 14.12.2026 with these checks): 321 of 330 checks are guarded. These 9 are not:
 
 | Check | Right in the baseline | Why it isn't guarded |
 |---|---|---|
 | E-07 orderNumbers | 0/10 | always wrong: extracts the bare 78432 |
-| E-14 requestedAction | 0/10 | always wrong: states an action the email doesn't ask for |
 | E-16 intents.complaint | 0/10 | always wrong: adds `complaint` |
 | E-18 intents.order_status | 0/10 | always wrong: adds `order_status` |
-| E-21 orderNumbers, customerNumbers | 0/10 each | always wrong: K-62418 in the wrong list |
+| E-14 requestedAction | 2/10 | wobbles: states an action the email doesn't ask for (8×) |
+| E-08 deadlineStated | 5/10 | wobbles: "Freitag" without „bis“ |
 | E-12 deadlineStated | 6/10 | wobbles: "30.04." without „bis zum“ |
-| E-08 deadlineStated | 8/10 | wobbles: "Freitag" without „bis“ |
-| E-12 intents.complaint | 9/10 | wobbles: adds `complaint` once |
-| E-16 intents.document_request, intents.other | 9/10 each | wobbles: adds one of them once |
+| E-12 intents.complaint | 8/10 | wobbles: adds `complaint` (2×) |
 | E-17 intents.complaint, intents.other | 9/10 each | wobbles: `other` instead of `complaint` once |
 
-`intents.cancellation` is guarded on E-16 and E-18, and `deadlinePresent` on every email, E-08 and E-12 included.
+`intents.cancellation` is guarded on E-16 and E-18, and `deadlinePresent` on every email, E-08 and E-12 included. E-21's two number checks are guarded since 5.2, when the extraction stage began to sort numbers by prefix.
 
 ### What the gate compares
 
@@ -361,21 +361,21 @@ What this means for us:
 
 - **One CI run proves nothing, even for a guarded check.** If a 10/10 check fails once, that is 10/10 against 0/1. Chance puts the single failure into the new run 1 time in 11 (about 9 %), which misses the 1-in-20 bar. For a 9/10 check failing once (9/10 against 0/1) it is 2 times in 11 (about 18 %), which can't be told apart from noise. So a red run is a reason to look, and ten runs give the answer.
 - **The answer comes from ten runs.** `npm run eval -- --repeat 10 -o eval-repeat10.json` costs about 1.25 US dollars. Read the check with `npm run eval:report -- eval-repeat10.json`. A check that was 10/10 in the baseline counts as harmed at 6/10 or lower. At 7/10 to 9/10 it is not shown to be harmed.
-- **Wobbling checks are judged only this way, and only for harm.** With a baseline of 7/10 to 9/10, ten runs can't show an improvement. Even if the changed extractor is right in every run, it takes 20 runs per side at 7/10, 25 at 8/10 and 50 at 9/10. Experiments and their verdicts: `docs/backlog.md`, *Open experiments*.
+- **Wobbling checks are judged only this way, and only for harm.** With a baseline of 7/10 to 9/10, ten runs can't show an improvement. Even if a check is right in every run after the change, it takes 20 runs per side at 7/10, 25 at 8/10 and 50 at 9/10. Experiments and their verdicts: `docs/backlog.md`, *Open experiments*.
 - **Guarded doesn't mean never wrong.** A check that fails 1 time in 20 is still right in all ten runs in about 60 % of ten-run evals (0.95¹⁰ ≈ 0.60). So the gate can raise a false alarm. The nightly runs count how often that happens (`docs/measurements.md`, the CI section). What to do after one: the next section.
 
 ---
 
 ## Does every run go into the baseline?
 
-**No.** `baseline/` holds the ten-run export of the current extractor. CI never writes to it; every change to it is a commit a developer makes. When the extractor, the golden set or the checks change, a new ten-run export replaces it. It grows only after a false alarm: a guarded check was red in CI, and ten new runs show it isn't harmed. Then two files go in: those ten runs, and the red CI run itself, because only the red run shows that the check can fail (third row below).
+**No.** `baseline/` holds the ten-run export of the current extraction stage. CI never writes to it; every change to it is a commit a developer makes. When the extraction stage, the golden set or the checks change, a new ten-run export replaces it. It grows only after a false alarm: a guarded check was red in CI, and ten new runs show it isn't harmed. Then two files go in: those ten runs, and the red CI run itself, because only the red run shows that the check can fail (third row below).
 
 | What happened | What happens to `baseline/` | Why |
 |---|---|---|
 | A CI run is green (push or nightly) | Nothing. The run's `eval-result.json` stays on the run page for 90 days. A green nightly run counts toward the false-alarm tally. | A green run has every guarded check right. Adding it would keep every guarded check guarded, and every unguarded check was already wrong at least once. No future verdict would change; only the folder would grow. |
-| CI is red after a push that changed an eval input | Nothing. Fix the change. If the change is meant to improve the extractor, it is an experiment: ten runs against the baseline. | The change is the first suspect. Adding the red run would unguard exactly the check the change broke. |
+| CI is red after a push that changed an eval input | Nothing. Fix the change. If the change is meant to improve the extraction stage, it is an experiment: ten runs against the baseline. | The change is the first suspect. Adding the red run would unguard exactly the check the change broke. |
 | CI is red, nothing relevant changed (usually a nightly run) | Run ten times and judge the check with the table in *Fisher's exact test, in practice*. **Harmed** (6/10 or lower): keep the baseline and look for the cause, such as a change at the provider. **Not harmed**: add two files in one commit: the ten-run export, and the red run's own `eval-result.json` from its run page, renamed because every run's artifact has that name. | Only the red run shows that the check can fail. A check that fails about 1 time in 30 comes back 10/10 in ten new runs about 70 % of the time ((29/30)¹⁰ ≈ 0.71). With the ten-run file alone, the check would stay guarded (20/20) and the same false alarm could come back. With both files it is 20/21, so it is no longer guarded. However many runs the folder already holds, the same applies: without the red run every run is ✓, with it one is ✗. |
-| An experiment is adopted | Its ten-run export replaces everything in the folder, in the same commit. | The baseline describes the current extractor. Runs of the old one would describe a different extractor. |
+| An experiment is adopted | Its ten-run export replaces everything in the folder, in the same commit. | The baseline describes the current extraction stage. Runs of the old one would describe a different one. |
 | A golden email or a label changes | The gate gives no verdict until the baseline is run again. Run ten times, and replace the folder's contents with that export. | The old runs were graded against other texts or labels. Last done on 25.11.2026, after E-08's text changed. |
 | A check changes: added, removed or graded differently (`eval/assertions/`, `eval/promptfooconfig.yaml`) | Run ten times with the new checks and replace the folder's contents with that export, in the same commit. | The old runs were graded with other checks. The gate gives no verdict when the names of the checks differ; a check graded differently under the same name it can't see, so the rule has to hold. Last done on 09.12.2026 (Module 5.1). |
 
@@ -401,12 +401,13 @@ evals/
   eval/                   the eval: everything promptfoo loads
     promptfooconfig.yaml    the only list of the checks
     golden-tests.ts         the golden set as promptfoo test cases, labels as metadata
-    extract-email-provider.ts
-                            the provider: calls the real extractEmail
+    extraction-stage-provider.ts
+                            the provider: runs the extraction stage with the
+                            real extractEmail
     assertions/             the checks: schemaValid (schema-valid.ts), the others
                             (field-checks.ts)
       helpers/                what counts as right: compare.ts, deadline.ts
-  baseline/               the ten-run export of the current extractor
+  baseline/               the ten-run export of the current extraction stage
   report/                 report.ts: each check over the runs of one eval
   gate/                   gate.ts: the verdict on one eval run
   eval-needed/            does a push need the eval?

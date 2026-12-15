@@ -8,7 +8,9 @@ Business rules: docs/POLICY.md R-14 to R-17 (since v1.4). Decided in 4.2;
 built from 4.3 on.
 
 - Pipeline: email text and sender address in. The text goes to the extraction
-  stage (one model request, the unchanged extractor); the sender address goes
+  stage (one model request, the extractor unchanged during Module 4; since
+  5.2 the stage also sorts its numbers by prefix, see Pipeline); the sender
+  address goes
   to the ERP stage.
   Then urgency: R-13 from the extraction, raised by R-17 from order data.
   Later: reply drafts (6b), approval queue (8).

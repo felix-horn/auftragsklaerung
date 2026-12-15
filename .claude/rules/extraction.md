@@ -8,16 +8,19 @@ paths:
 
 # The extraction stage
 
-The extractor (src/1-extraction/), its prompt and schema, and the request
+The extraction stage (src/1-extraction/): the extractor, its prompt and
+schema, the rules code decides there (R-09 Stufe 1, R-07), and the request
 body reference. Moved from CLAUDE.md on 04.12.2026.
 
 Read before changing:
 
 - how a failed extraction reaches the eval and the pipeline, and why
   extractEmail never returns a fallback: docs/decisions/eval-harness.md
-- the R-09 prefix rule (prefix-assignment.ts):
-  docs/decisions/eval-comparison.md; the experiment that would use it:
-  docs/backlog.md, Open experiments
+- which decisions of stage 1 code makes and which the model makes:
+  docs/decisions/pipeline.md, Code or model
+- the R-09 prefix rule (prefix-assignment.ts): docs/decisions/eval-comparison.md;
+  why the extraction stage runs it after extractEmail, not inside it or in
+  stage 2: docs/decisions/pipeline.md
 - why the extraction stage calls no tool and looks nothing up:
   docs/decisions/erp-stage.md
 

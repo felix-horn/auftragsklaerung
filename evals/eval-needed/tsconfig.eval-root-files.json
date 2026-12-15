@@ -1,7 +1,7 @@
 {
   "extends": "../../tsconfig.json",
   "files": [
-    "../eval/extract-email-provider.ts",
+    "../eval/extraction-stage-provider.ts",
     "../eval/golden-tests.ts",
     "../eval/assertions/schema-valid.ts",
     "../eval/assertions/field-checks.ts",

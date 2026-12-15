@@ -86,8 +86,9 @@ ownership in `.github/CODEOWNERS`).
   states the business rules in business terms, with stable rule IDs. The golden
   labels are derived from it, never from the system prompt, so rewording the
   prompt cannot move a label. The prompt is an implementation under test.
-- **The model extracts facts; code makes the decisions.** Urgency and which ERP
-  lookups run follow from extracted facts by fixed rules, so they are code with
+- **The model extracts facts; code makes the decisions.** Urgency, which list a
+  prefixed number belongs in, that Werbung gets no requested action, and which
+  ERP lookups run follow from extracted facts by fixed rules, so they are code with
   unit tests. No model calls the ERP and no ERP answer reaches the extractor,
   so the extractor can only extract what the email says (R-01). Model-driven
   tool calling was built and compared first: over raw HTTP in Module 1, then
@@ -123,12 +124,12 @@ ownership in `.github/CODEOWNERS`).
 | Golden set | 22 German emails as typed TypeScript, Zod-validated on load, labelled from `POLICY.md` alone; each case names the policy version that decided it |
 | Second annotator | Gemini in a fresh session with only `POLICY.md`, `LABELLING.md` and the email texts: 148 of 154 field labels agreed (96.1%) before reconciliation. This measures how clearly the policy decides, not the model. |
 | Checks | 15 per email (schema validity, one per intent type, five fields, deadline presence), 330 per run |
-| Ten runs of the unchanged extractor (09.12.2026) | 299–302 of 308 field checks right per run; 15–17 of 22 emails with every check right; 317 of 330 checks right in all ten runs, 6 wrong in all ten, 7 varying |
+| Ten runs of the unchanged extraction stage (5.2 baseline, 14.12.2026) | 299–305 of 308 field checks right per run; 15–19 of 22 emails with every check right; 321 of 330 checks right in all ten runs, 3 wrong in all ten, 6 varying |
 | Cost | about 12.5 US cents per run of 22 emails, about 0.6 US cents per email (one request to claude-sonnet-5) |
 
-The six checks that are wrong in every run are known. Each has a documented
-experiment in `docs/backlog.md` (Open experiments); Module 5 runs three of them.
-`npm run eval:report` lists them.
+The three checks that are wrong in every run are known: E-07's bare number, and
+an intent too many on E-16 and on E-18. Module 5 runs an experiment for each
+(`docs/backlog.md`, Open experiments). `npm run eval:report` lists them.
 
 **CI gate.** GitHub Actions runs on every push, every night and on demand:
 generated code check, formatting, type check, tests (vitest), one eval run
@@ -138,7 +139,7 @@ imports as the TypeScript compiler resolves it, or a dependency version. A
 docs-only push costs nothing. The gate turns the build red when a check that was right in all
 baseline runs is wrong, and gives no verdict on API errors or changed labels.
 Checks that were wrong in some or all baseline runs are listed but never decide
-a single run. Whether a change made the extractor better or worse is a ten-run
+a single run. Whether a change made a check better or worse is a ten-run
 comparison, judged per check with a fixed table from Fisher's exact test
 (one-sided, α = 0.05). A CI run takes about a minute. Demonstrated on 07.10.2026
 on a throwaway branch: removing one sentence from a schema field description
@@ -202,7 +203,7 @@ cp .env.example .env   # add ANTHROPIC_API_KEY for the API commands
 | `npx tsc --noEmit` | type check | no |
 | `npm run golden:check` | validates the golden set | no |
 | `npm run golden:coverage` | which golden emails exercise each rule situation, and the gaps | no |
-| `npm run eval:report -- evals/baseline/eval-5.1-repeat10.json` | the ten-run baseline, check by check | no |
+| `npm run eval:report -- evals/baseline/eval-5.2-repeat10.json` | the ten-run baseline, check by check | no |
 | `npm run erp`, then `npm run process:golden-email -- E-06 einkauf@kessler-fluidtechnik.example` in a second terminal | one golden email through the whole pipeline, as if sent from that address | 1 request, about half a US cent |
 | `npm run eval` | one eval run, as in CI | 22 requests, about 12.5 US cents |
 | `npm run eval -- --repeat 10 -o eval-repeat10.json`, then `npm run eval:report -- eval-repeat10.json` | ten runs, as for the baseline, check by check | 220 requests, about 1.25 US dollars |

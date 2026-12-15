@@ -132,6 +132,52 @@ real model, mock ERP with mock-erp/data.json.
   baseline run anyway) and red with the 5.1 checks (E-16 intents.cancellation,
   "right in 10/10 baseline runs").
 
+## Observed numbers (5.2 baseline: ten runs with the numbers sorted by prefix, 14.12.2026)
+
+- `npm run eval -- --repeat 10` with the extraction stage of 5.2
+  (eval-Fza-2026-12-14T18:24:37, evals/baseline/eval-5.2-repeat10.json), 220
+  results, 0 errors, 2 min 11 s. Tokens 468,053 (429,230 prompt, 38,823
+  completion): the prompt tokens equal 5.1's, so the model got the same input.
+  Answers with every check right: 171/220.
+- Run on the first version of 5.2, which sorted the numbers inside
+  extractEmail; the file's provider id is therefore `extractEmail`. The
+  committed version sorts in the extraction stage, after extractEmail. For the
+  same model answers both return the same extraction: checked in scratch on
+  the 22 stored first-run answers of the 5.1 baseline, through both versions,
+  same outputs and verdicts. So this run is the 5.2 baseline
+  (docs/decisions/pipeline.md).
+- Predicted before the run, from the 220 stored answers of the 5.1 baseline
+  sorted in scratch: E-21 orderNumbers and customerNumbers 0/10 → 10/10, no
+  other answer changed. Seen: both 10/10.
+- R-07 in code (15.12.2026; Code or model, docs/decisions/pipeline.md): none
+  of the 220 answers gives Werbung a requested action, and every number and
+  deadline they name stands verbatim in the email (checked in scratch). The
+  rule changes none of them, so this run is also the baseline of the stage
+  with both rules.
+- Correct out of 220: schemaValid 220; intents.order_status 210,
+  intents.complaint 207, intents.purchase_inquiry 220, intents.invoice_question
+  220, intents.cancellation 220, intents.document_request 220, intents.spam 220,
+  intents.other 219; requestedAction 212, orderNumbers 210, customerNumbers 220,
+  escalationSignals 220, deadlineStated 211, deadlinePresent 220.
+- Per run: field checks 303, 302, 303, 303, 305, 303, 303, 299, 304, 304
+  (299–305 of 308); emails fully right 17, 16, 17, 17, 19, 17, 17, 15, 18, 18.
+- Of 330 checks per run, 321 were right in all ten runs, 3 wrong in all ten and
+  6 changed:
+  - Wrong in all ten: E-07 orderNumbers; E-16 intents.complaint; E-18
+    intents.order_status.
+  - Changed between runs: E-08 deadlineStated 5/10; E-12 intents.complaint 8/10;
+    E-12 deadlineStated 6/10; E-14 requestedAction 2/10; E-17 intents.complaint
+    and intents.other 9/10 each (`other` instead of `complaint` once).
+  - Newly guarded: E-21 orderNumbers and customerNumbers (0/10 in 5.1); E-16
+    intents.document_request and intents.other (9/10 in 5.1). Every check
+    guarded in 5.1 is right in all ten runs.
+- Against 5.1, per check with the table (Noise and comparing runs; one-sided
+  Fisher, computed): only E-21's two number checks moved far enough to count
+  (0/10 → 10/10). Within chance: E-08 deadlineStated 8/10 → 5/10 (p = 0.17;
+  from 8/10 a drop counts at 3/10), E-12 intents.complaint 9/10 → 8/10, E-14
+  requestedAction 0/10 → 2/10, E-16 intents.document_request and intents.other
+  9/10 → 10/10. The sorting touches none of these fields.
+
 ## Observed numbers (22-case set, CI, from 06.10.2026)
 
 - First CI eval runs on main (one run each, gate green): 06.10 eval-nmJ 16/22

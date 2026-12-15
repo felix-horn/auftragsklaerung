@@ -50,7 +50,7 @@ eval-result.json`, 22 API calls, about 12.5 US cents), upload of
   message-urgency.ts, once, failed the test that kept src/3-erp/ out. A skipped eval leaves no artifact; the
   step log says why.
 - One eval run per push that needs it, never ten: CI asks "did a check break that never broke
-  before?", one run answers that. Is the extractor better or worse is still the
+  before?", one run answers that. Whether a check got better or worse is still the
   ten-run comparison (Noise and comparing runs), by hand.
 - The gate (evals/gate/gate.ts, logic; evals/scripts/eval-gate.ts, command): every wrong check
   of the eval run is looked up in evals/baseline/. Right in every baseline run →
@@ -81,9 +81,9 @@ eval-result.json`, 22 API calls, about 12.5 US cents), upload of
   baseline, 8 of 10 runs had a wobbling check of E-08, E-12 or E-17 wrong
   (10 of 10 with E-14), counted from the export; in the 5.1 baseline, 7 of
   10 runs had one of its seven wobbling checks wrong.
-- evals/baseline/ holds the exports of the current extractor; the gate adds them
-  up, whatever the number of runs per file. After a red run on an unchanged
-  extractor whose ten-run check shows no harm, add two files in one commit: the
+- evals/baseline/ holds the exports of the current extraction stage; the gate adds
+  them up, whatever the number of runs per file. After a red run on an unchanged
+  extraction stage whose ten-run check shows no harm, add two files in one commit: the
   ten-run export and the red run's own eval-result.json (artifact on the run
   page; rename it, since every run's artifact has that name). The red run is
   the only evidence that the check can fail: a check failing about 1 time in 30

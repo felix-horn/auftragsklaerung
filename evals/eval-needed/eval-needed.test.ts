@@ -6,7 +6,7 @@ import { decideWhetherEvalIsNeeded, listCompilerFiles } from "./eval-needed.js";
 // lists; part 2 runs on this repo's own files. No API call.
 
 const compilerFiles = new Set([
-  "evals/eval/extract-email-provider.ts",
+  "evals/eval/extraction-stage-provider.ts",
   "src/1-extraction/extract.ts",
   "src/2-message-urgency/message-urgency.ts",
 ]);

@@ -8,12 +8,15 @@ the exceptions.
 ## Open experiments
 
 Each changes one thing and is judged per check against the current baseline
-(Noise and comparing runs): the 4.8 ten runs (from 25.11.2026; the 3.7 ten
-runs before) until an experiment is adopted, then that experiment's ten runs
-(CI, evals/baseline/). The target's result in the 3.7 baseline is given as
-right/10; where the 4.8 baseline differs, Observed numbers (4.8) says so. Module 5 of the roadmap runs three of
-them, in this order: Prefix assignment, Unnamed numbers, Reason vs. request.
-The others wait for the larger golden set (Module 6 onward).
+in evals/baseline/ (Noise and comparing runs): since 14.12.2026 the 5.2 ten
+runs (before them 5.1, 4.8 and 3.7). Each target's count says which baseline
+it comes from. Module 5 of the roadmap runs two of them, in this order:
+Unnamed numbers (5.3), Reason vs. request (5.4). Step 5.5 then brings the rest
+of the prompt in line with POLICY.md in one change (Prompt in line with
+POLICY.md, below). The others wait for the larger golden set (Module 6
+onward). Prefix assignment, here until 5.2, was done in 5.2 as a fix in code,
+not an experiment: the extraction stage sorts the extractor's numbers by
+prefix (Pipeline; measurements.md, 5.2 baseline).
 
 - Sender premise: remove the claim in DEFAULT_SYSTEM that all senders are
   customers. Target: E-19 (all checks 10/10): only harm can be shown.
@@ -35,19 +38,52 @@ The others wait for the larger golden set (Module 6 onward).
 - Prefix assignment: run `assignIdentifiersByPrefix` on the model's numbers inside
   extractEmail. Target: E-21 (orderNumbers and customerNumbers 0/10). It can only
   fix Stufe 1 errors.
-- Reason vs. request (R-04): say in the `intents` description that a fact which
-  only explains another request is not an intent of its own. Targets: E-16
-  (adds complaint; intents 0/10, also adds `other` in 3), E-18 (adds order_status;
-  0/10). With the checks of 5.1, in the 5.1 baseline: E-16 `intents.complaint`
-  0/10 and `intents.other` 9/10, E-18 `intents.order_status` 0/10;
-  `intents.cancellation` 10/10 on both, so guarded.
-- Unnamed numbers (R-09 Stufe 3): say in the number descriptions that a number the
-  customer does not call an order or customer number is extracted into neither list.
-  Target: E-07 (orderNumbers 0/10).
+- Reason vs. request (R-04), Module 5.4: say in the `intents` description that
+  a fact which only explains another request is not an intent of its own, and
+  replace its test for several intents, "separate requests that would be
+  handled by different people", with R-04's: several intents only when the one
+  reply must cover independent points (POLICY.md, Kontext: one team, one
+  reply). Replaced, not added next to it, or the run measures a prompt that
+  contradicts itself (roadmap, Module 5). Targets: E-16 (adds complaint;
+  intents 0/10 in 3.7, also adds `other` in 3), E-18 (adds order_status; 0/10).
+  In the 5.2 baseline: E-16 `intents.complaint` 0/10, E-18
+  `intents.order_status` 0/10; `intents.cancellation` and `intents.other`
+  10/10 on both, so guarded.
+- Unnamed numbers (R-09 Stufe 2 and 3), Module 5.3: say in the number
+  descriptions that a number without a prefix goes into the list the customer
+  names it for, and into neither list when the customer names it as neither.
+  Drop "plausibly" ("All customer numbers plausibly identifying the sender"),
+  which invites guessing. Target: E-07 (orderNumbers 0/10 in 3.7 and in 5.2).
+  E-08's unprefixed „52880“ and „66017“ (Stufe 2) are guarded in 5.2 and can
+  only show harm.
 - Deadline extent: say in the `deadlineStated` description to quote the time
-  together with the word that introduces it ("bis", "spätestens"). Target: E-12
-  (deadlineStated 4/10, "30.04." 6×; counts from 9/10). E-08 (8/10, "Freitag" 2×)
-  can only show harm.
+  together with the word that introduces it ("bis", "spätestens"). Targets:
+  E-12 (deadlineStated 6/10 in the 5.2 baseline, "30.04." 4×; 4/10 in 3.7) and
+  E-08 (5/10, "Freitag" 5×; 8/10 in 5.1). From 5/10 or 6/10, an improvement
+  counts only at 10/10 (Fisher, one-sided, computed 14.12.2026).
+- Prompt in line with POLICY.md, Module 5.5 (Felix's observation, Claude's
+  comparison rule by rule, Felix's approval, 14.12.2026): the schema
+  descriptions date from Module 2, before POLICY.md. One change, in general
+  words from POLICY.md, never its examples (Deferred design questions, last
+  entry): the system prompt's claims about senders (R-03: prospects and
+  vendors write too; a purchase inquiry may come from a first contact);
+  definitions for order_status (a missing delivery counts), complaint (a
+  demand for a replacement, a credit note or a refund counts; an invoice
+  dispute doesn't) and purchase_inquiry (prices, conditions, an
+  Angebotsanfrage); invoice_question with the due date and a corrected
+  invoice (R-05); document_request without documents that only arise while
+  another request is handled (v1.3); cancellation of part of an order, and
+  that a threatened cancellation is none (R-11, also for `threat_to_cancel`);
+  requestedAction from a request, a question or a stated expectation, null
+  when only facts are told (R-06); a deadline that has passed stays a deadline
+  (R-12). R-07 is code since 5.2 and stays out of the prompt. Takes in two
+  former entries: Sender premise (target E-19, all checks
+  10/10, only harm could be shown) and Null example ("pure venting" as the
+  null example; target E-14, requestedAction 2/10 in 5.2). Justified by
+  POLICY.md, not by an expected gain: adopted unless a check gets
+  significantly worse; if one does, the change is split to find the sentence.
+  Golden emails it touches: E-03, E-14, E-16 (document_request 9/10 in 5.1),
+  E-17 (complaint 9/10), E-18, E-19.
 
 ## Deferred design questions
 
@@ -56,8 +92,9 @@ The others wait for the larger golden set (Module 6 onward).
   break the same way. Since 5.1 (09.12.2026) the cases found then are covered
   by coarser and narrower checks (GLOSSARY.md): `intents.cancellation` on E-16
   and E-18 and `deadlinePresent` on E-08 and E-12 are guarded
-  (docs/decisions/eval-assertions.md). Still open: the 13 checks that are not
-  guarded (evals/README.md) show a break only in the ten-run comparison, for
+  (docs/decisions/eval-assertions.md), and since 5.2 E-21's number checks.
+  Still open: the checks that are not guarded (9 in the 5.2 baseline,
+  evals/README.md) show a break only in the ten-run comparison, for
   example worse deadline wording on E-12 or `other` added more often on E-16.
   The larger golden set (Module 6 onward) spreads each rule over more emails.
 - ESLint for code quality (4.9; Felix asked that it be documented): planned for
@@ -154,10 +191,18 @@ The others wait for the larger golden set (Module 6 onward).
   queue UI? Module 8. `customerNumbers` has no pipeline consumer: the ERP
   stage never takes it (R-14). A possible consumer is a hint for the clerk
   when the sender is unknown (R-14's third example), display only. Removing
-  the field may push K- numbers into `orderNumbers` (E-21 already does so in
-  10/10 baseline runs), so it needs a ten-run eval.
+  the field may push K- numbers into `orderNumbers` (the model puts E-21's
+  K-62418 there in every run; since 5.2 the extraction stage moves it to
+  `customerNumbers`, which would then be gone), so it needs a ten-run eval.
 - POLICY.md's examples are taken from the golden-set emails. So POLICY.md, or
   any excerpt of it, must never be put into the prompt: the eval would then
   measure how well the model repeats examples it was shown, not how it handles
   new emails. If the policy is ever to be used as prompt material, the golden
   set needs fresh emails first.
+- Verbatim check (R-01, R-02): code can check, not decide, that every number
+  and deadline the model returns stands in the email as written (Code or
+  model, docs/decisions/pipeline.md). In the 5.2 baseline all 220 answers
+  pass, so nothing breaks without it today. Open first: what the clerk sees
+  when one fails (POLICY.md, decided by Felix). With the approval queue,
+  Module 8. Not a regular expression that collects numbers: it would add the
+  ones R-08 leaves out (E-06's A-44100, E-11's A-33012).

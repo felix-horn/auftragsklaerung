@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 // The gate (Module 3.8): judges one eval run against the baseline.
-// The baseline is every export of the unchanged extractor in evals/baseline/,
+// The baseline is every export of the unchanged extraction stage in evals/baseline/,
 // added up whatever the number of runs per file
 // (which files: docs/decisions/ci.md).
 // A check (one assertion on one email, such as E-16

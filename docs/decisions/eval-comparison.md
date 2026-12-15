@@ -38,8 +38,8 @@ tested in the .test.ts file next to it.
   construction (R-13 was written from the function); their value is catching later
   drift between code and rule.
 - R-09 prefix assignment: `assignIdentifiersByPrefix` in
-  src/1-extraction/prefix-assignment.ts. Pipeline code, not called by extractEmail yet (see
-  Open experiments). Stufe 1 only: a number in the exact R-09 format goes to the
+  src/1-extraction/prefix-assignment.ts. Pipeline code: since 5.2 the extraction stage runs
+  it on the extractor's answer (see Pipeline), so the eval compares sorted numbers. Stufe 1 only: a number in the exact R-09 format goes to the
   list its prefix names; every other number stays in the list the model chose,
   because Stufe 2 and 3 depend on words only the model sees. Nothing is added, removed or merged. "Exact format" means capital `A-` or
   `K-` followed by five digits. This reading was chosen in 3.4; POLICY.md does not

@@ -5,9 +5,11 @@ Our application: the pipeline, which processes one email, and the scripts that s
 ```
 src/
   1-extraction/         stage 1, the extraction stage
+    extraction-stage.ts   the stage (runExtractionStage): the extractor's
+                          answer, finished by rules in code (R-09, R-07)
     extract.ts            the extractor (extractEmail): one model request
     schema.ts             the Zod schema of an extraction
-    prefix-assignment.ts  R-09's prefix rule (not used by the pipeline yet)
+    prefix-assignment.ts  R-09's prefix rule (Stufe 1)
   2-message-urgency/    stage 2
     message-urgency.ts    urgency of the message (R-13)
   3-erp/                stage 3, the ERP stage

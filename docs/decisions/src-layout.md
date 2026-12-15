@@ -70,7 +70,8 @@ things are", lists the exceptions.
     recommendations, Felix's OK; the layouts before it are under
     Rejected): folders by role, no numbers. golden/ (the golden set),
     eval/ (everything promptfoo loads: promptfooconfig.yaml,
-    golden-tests.ts, extract-email-provider.ts, assertions/), baseline/,
+    golden-tests.ts, extract-email-provider.ts (extraction-stage-provider.ts
+    since 5.2), assertions/), baseline/,
     report/ (report.ts), gate/ (gate.ts), eval-needed/ (eval-needed.ts
     and tsconfig.eval-root-files.json), scripts/. Each folder but
     baseline/ and scripts/ holds the code of one group of npm scripts.
@@ -124,7 +125,8 @@ things are", lists the exceptions.
         why, and held one file with no second planned (every experiment
         in docs/backlog.md changes the extractor in src/ and runs through
         the same provider). The full name, because GLOSSARY.md has two
-        kinds of provider.
+        kinds of provider. Since 5.2 extraction-stage-provider.ts: it runs
+        the extraction stage (see Pipeline).
       - eval-inputs.ts → eval-needed/eval-needed.ts, its test too
         (Felix's question, Claude's recommendation, Felix's OK): named
         after the question it answers, as the npm script eval:needed, the
@@ -133,8 +135,9 @@ things are", lists the exceptions.
         golden emails. The term "eval input" stays (GLOSSARY.md);
         renaming it would touch about 55 places.
       - tsconfig.eval-inputs.json →
-        eval-needed/tsconfig.eval-root-files.json (Felix's call after a
-        Claude Code review), named after what it lists: the eval's root
+        eval-needed/tsconfig.eval-root-files.json (Claude's call on a
+        point of a Claude Code review, at Felix's request; "Felix's call"
+        here until 14.12.2026 was a slip), named after what it lists: the eval's root
         files, the files the TypeScript compiler starts from (`rootNames`
         in its API). Not "entry points": an entry point is a file that is
         started, calls pipeline code and decides what to show, and most of

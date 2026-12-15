@@ -37,9 +37,13 @@ Since Module 4.7 one function, the processing pipeline, joins the two halves:
   stage result out. See Pipeline (Module 4.7). Entry point:
   src/scripts/process-golden-email.ts (`npm run
   process:golden-email`), one golden email from a sender address typed in.
-- Extractor: src/1-extraction/extract.ts (`extractEmail`, one model
-  request); its answer is the extraction, which src/2-message-urgency/message-urgency.ts
-  (`deriveMessageUrgency`, R-13) reads. Entry points: the promptfoo
+- Extraction stage: src/1-extraction/extraction-stage.ts
+  (`runExtractionStage`): the extractor, src/1-extraction/extract.ts
+  (`extractEmail`, one model request), then the rules code decides: its
+  numbers sorted by prefix (prefix-assignment.ts, R-09 Stufe 1), no requested
+  action for Werbung (R-07). Its answer is the extraction, which
+  src/2-message-urgency/message-urgency.ts (`deriveMessageUrgency`, R-13)
+  reads. Entry points: the promptfoo
   provider (`npm run eval`, all 22 golden emails) and
   src/scripts/process-golden-email.ts (one, through the whole pipeline).
 - ERP: src/3-erp/erp-stage.ts (`runErpStage`, R-14 to R-16) with
@@ -70,7 +74,7 @@ This file holds what every session needs. The rest moved out of it on
   change a decision there; the Claude Code rule of the area names it.
 - docs/measurements.md: every measured number (tokens, cost, eval runs, CI
   runs).
-- docs/backlog.md: Open experiments (Module 5 runs three of them) and
+- docs/backlog.md: Open experiments (Module 5 runs two of them) and
   Deferred design questions.
 - README.md in src/, tests/, evals/, mock-erp/ and docs/: each folder's map.
   docs/GLOSSARY.md: the terms. docs/EXPLANATIONS.md: one-minute answers to
@@ -110,9 +114,12 @@ Conventions and Commands → this file or the Claude Code rule of their area.
 - Urgency is derived in code (`deriveMessageUrgency` in src/2-message-urgency/message-urgency.ts
   and, after the ERP lookup, `deriveUrgencyAfterLookup` in
   src/4-urgency-after-lookup/urgency-after-lookup.ts), never asked of the model.
-- The extractor extracts facts from the email. A decision that follows from
-  extracted facts by a fixed rule is made in code, never asked of the model:
-  urgency, and which ERP lookups run (see ERP stage). If a decision needs
+- The extractor extracts facts from the email. A decision that a fixed rule
+  can make from the email's form or from extracted facts is made in code,
+  never asked of the model, however often the model gets it right: urgency,
+  which list a prefixed number belongs in (R-09 Stufe 1), no requested action
+  for Werbung (R-07), and which ERP lookups run (see ERP stage). Each decision
+  of stage 1: docs/decisions/pipeline.md, Code or model. If a decision needs
   something the extraction doesn't contain, add a fact field, not a field that
   names the action.
 - Golden eval labels derive from docs/POLICY.md (Module 3), never from the system

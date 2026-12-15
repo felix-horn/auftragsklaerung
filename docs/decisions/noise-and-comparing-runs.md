@@ -36,7 +36,7 @@ CLAUDE.md, "Where things are", lists the exceptions.
   between two ten-run evals (the intents box of the whole-list check, before
   5.1).
 - Checks at 7/10–9/10 cannot show an improvement with ten runs. Even if the
-  changed extractor is right in every run, it takes 20 runs per side at
+  check is right in every run after the change, it takes 20 runs per side at
   7/10, 25 at 8/10 and 50 at 9/10 (Fisher, one-sided, α = 0.05; computed
   04.12.2026, "about 25" before). Their experiments can only show harm.
 - Limits: ten runs measure steadiness on these 22 emails, not accuracy on new

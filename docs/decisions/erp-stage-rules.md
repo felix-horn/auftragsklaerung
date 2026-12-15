@@ -19,7 +19,8 @@ A-10001 to A-10003). No API call, no server.
     the ERP). "A 10001", "A--10001", "K-20001" are invalid. Limit: five
     bare digits are looked up whether R-09 Stufe 2 or Stufe 3; E-07's
     "78432" (extracted in 10/10 baseline runs) becomes a lookup of A-78432,
-    E-21's "K-62418" (10/10) is invalid.
+    E-21's "K-62418" (10/10) is invalid. Since 5.2 the extraction stage
+    moves it to customerNumbers before the ERP stage (see Pipeline).
   - `revealOrderOnlyToOwner(senderCustomerNumber, orderSearchResult)`:
     R-16. Another customer's order and a missing one give the same `refused`.
 - Types: `ErpAnswer<T>` = found (erpRecord) / not_found / unreachable, a value,

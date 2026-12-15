@@ -13,10 +13,8 @@ const CUSTOMER_NUMBER = /^K-\d{5}$/;
  * to orderNumbers, "K-20001" to customerNumbers. Every other number stays
  * where the model put it: Stufe 2 and 3 depend on the words around the
  * number, which only the model sees. Changes only which list a number is
- * in; nothing is added, removed or merged.
- *
- * TODO(Module 5): try inside extractEmail, as the experiment "Prefix
- * assignment" (docs/backlog.md, Open experiments).
+ * in; nothing is added, removed or merged. runExtractionStage runs it on
+ * every answer of the extractor (since Module 5.2).
  */
 export function assignIdentifiersByPrefix(input: Identifiers): Identifiers {
   const orderNumbers: string[] = [];

@@ -1,19 +1,24 @@
 import type { ApiProvider, ProviderResponse } from "promptfoo";
 import { NoObjectGeneratedError, NoOutputGeneratedError } from "ai";
 import { extractEmail } from "../../src/1-extraction/extract.js";
+import { runExtractionStage } from "../../src/1-extraction/extraction-stage.js";
 
-// The extractor under test:
-// every email goes through extractEmail,
-// with the system prompt, schema and settings from src/.
+// What the eval measures: the extraction stage, with the real extractor.
+// Every email goes through extractEmail,
+// with the system prompt, schema and settings from src/,
+// and then through the stage's rules in code (R-09 Stufe 1, R-07).
 // `prompt` is the filled-in '{{email}}' template from the config, i.e. the email text.
-export default class ExtractEmailProvider implements ApiProvider {
-  id = () => "extractEmail";
+export default class ExtractionStageProvider implements ApiProvider {
+  id = () => "extractionStage";
 
   async callApi(prompt: string): Promise<ProviderResponse> {
     try {
-      const { output, usage } = await extractEmail(prompt);
+      const { extraction, usage } = await runExtractionStage(
+        prompt,
+        extractEmail,
+      );
       return {
-        output,
+        output: extraction,
         tokenUsage: {
           prompt: usage.inputTokens,
           completion: usage.outputTokens, // includes the thinking tokens
@@ -21,7 +26,7 @@ export default class ExtractEmailProvider implements ApiProvider {
         },
       };
     } catch (error) {
-      // The model answered, but not with a valid extraction.
+      // The model answered, but not with an answer that fits the schema.
       // That is a result of the extractor, so it has to count as a failed case:
       // the raw answer becomes the output, and the schema assertion fails on it.
       if (NoObjectGeneratedError.isInstance(error)) {

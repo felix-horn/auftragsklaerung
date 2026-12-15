@@ -2,13 +2,16 @@ import { type LanguageModelUsage, NoOutputGeneratedError } from "ai";
 import { expect, test } from "vitest";
 import type { Customer, Order } from "../../src/3-erp/erp-contract.js";
 import type { Erp } from "../../src/3-erp/erp-stage.js";
-import { type ExtractEmail, processEmail } from "../../src/process-email.js";
+import type { ExtractEmail } from "../../src/1-extraction/extraction-stage.js";
+import { processEmail } from "../../src/process-email.js";
 import type { EmailExtraction } from "../../src/1-extraction/schema.js";
 
 // The whole pipeline with a fake extractor and a fake ERP: no API
 // call, no server. These tests check the joining, which result goes where.
 // The rules themselves are tested next to their functions
-// (src/2-message-urgency/message-urgency.test.ts, src/3-erp/erp-stage.test.ts,
+// (src/1-extraction/prefix-assignment.test.ts,
+// src/1-extraction/extraction-stage.test.ts,
+// src/2-message-urgency/message-urgency.test.ts, src/3-erp/erp-stage.test.ts,
 // src/4-urgency-after-lookup/urgency-after-lookup.test.ts).
 //
 // Invented customer and order records, the same invented customers as src/3-erp/erp-stage.test.ts
@@ -55,7 +58,7 @@ const usage: LanguageModelUsage = {
   totalTokens: 2020,
 };
 
-// A fake extractor: answers every email with the given extraction and
+// A fake extractor: answers every email with the given answer and
 // notes every email text it was given.
 function fakeExtractor(extraction: EmailExtraction) {
   const emailTexts: string[] = [];
@@ -188,6 +191,27 @@ test("R-15: only the extracted order numbers are looked up, never the customer n
     ],
   });
   expect(calls).toEqual(["customer einkauf@alpha.example", "order A-10001"]);
+});
+
+test("R-09: a K- number the model put under orderNumbers is a customer number and is not looked up as an order", async () => {
+  const { extractEmail } = fakeExtractor({
+    ...orderStatusExtraction,
+    orderNumbers: ["K-20001"],
+  });
+  const { erp, calls } = fakeErp();
+
+  const processedEmail = await processEmail(
+    {
+      emailText: "Bestellung K-20001: wann wird geliefert?",
+      senderEmailAddress: "einkauf@alpha.example",
+      lookupDate: "2026-11-11",
+    },
+    { extractEmail, erp },
+  );
+
+  expect(processedEmail.extraction.orderNumbers).toEqual([]);
+  expect(processedEmail.extraction.customerNumbers).toEqual(["K-20001"]);
+  expect(calls).toEqual(["customer einkauf@alpha.example"]);
 });
 
 test("a failed extraction stops the pipeline: its error comes through unchanged, the ERP is not asked", async () => {

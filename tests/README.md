@@ -7,10 +7,10 @@ The tests that run several parts of the application together. Each folder is nam
 - stage 2, the urgency of the message;
 - stage 3, the ERP stage, for the same ERP answers;
 - stage 4, the urgency after the lookup;
-- the code around the model call in stage 1, such as the schema and `prefix-assignment.ts`;
+- the code around the model call in stage 1, such as the schema and the rules in `extraction-stage.ts` and `prefix-assignment.ts`;
 - the pipeline that joins the stages.
 
-Stage 1's model answer is the exception: the model answers differently each time, with nothing changed. So it isn't tested here but measured, by repeated eval runs in `evals/` (`evals/README.md`, *Evals and tests*). Where a test here needs an extraction, a fake extractor or the golden labels stand in for the model, so every run gives the same result and costs nothing.
+Stage 1's model answer is the exception: the model answers differently each time, with nothing changed. So it isn't tested here but measured, by repeated eval runs in `evals/` (`evals/README.md`, *Evals and tests*). Where a test here needs the extractor's answer, a fake extractor or the golden labels stand in for the model, so every run gives the same result and costs nothing.
 
 **Every kind of test and eval, and where it lives**
 
@@ -21,7 +21,7 @@ Stage 1's model answer is the exception: the model answers differently each time
 | component test | the pipeline (`processEmail`), with the model and the ERP replaced | `component/`, below |
 | end-to-end test | everything, entered where a user enters | `e2e/`, from Module 8 |
 | contract test | the mock ERP's answers against `contracts/erp-api.json` | `mock-erp/server.test.ts` |
-| eval | the extractor with the real model | `evals/` |
+| eval | the extraction stage with the real model | `evals/` |
 
 Does it call the model? Then it's an eval: the answers vary, so runs are repeated, and each run costs money. Everything else is a test (vitest). Why we need both: `docs/EXPLANATIONS.md`, entry 2.
 

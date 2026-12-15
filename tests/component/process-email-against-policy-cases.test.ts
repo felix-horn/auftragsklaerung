@@ -27,13 +27,15 @@ import { policyCases } from "./policy-acceptance-cases.js";
 // 3. the ERP stage, with our HTTP client and the mock ERP
 //    (mock-erp/data.json),
 // 4. the urgency after the lookup.
-// Stage 1, the extraction stage, is replaced:
+// Stage 1's extractor is replaced:
 // `processEmail` needs an extractor,
-// and stages 2 to 4 read its answer
+// and stages 2 to 4 read the extraction
 // (`intents`, `orderNumbers`, `escalationSignals`, `deadlineStated`).
 // So a fake extractor returns the case's golden labels
 // instead of calling the model,
 // and no model answer can move a result.
+// The stage's sorting by prefix still runs; the labels follow R-09 already,
+// so it leaves them as they are.
 // The email text is passed along, but nothing reads it.
 // No API call.
 //
@@ -187,7 +189,7 @@ test.for(policyCases)(
       deadlineStated: goldenCase.labels.deadlineStated,
     });
 
-    // Stage 1, replaced: the extractor answers with the case's golden
+    // Stage 1's extractor, replaced: it answers with the case's golden
     // labels. Each intent gets confidence 1, since labels have none.
     const extractorAnswer: EmailExtraction = {
       ...goldenLabels,

@@ -41,7 +41,7 @@ Read before changing:
   until 11.12.2026). evals/eval/assertions/field-checks.ts only
   applies those helpers per field for promptfoo.
 - Everything promptfoo loads lives in evals/eval/ (config,
-  extract-email-provider.ts, assertions/, golden-tests.ts, which loads
+  extraction-stage-provider.ts, assertions/, golden-tests.ts, which loads
   golden/); nothing in
   src/ imports promptfoo. Paths in promptfooconfig.yaml are relative to that
   folder.
@@ -73,7 +73,7 @@ Read before changing:
 - `--retry-errors` crashes with this layout (it resolves the provider path against
   the working directory, not the config's folder, evals/eval/). Use `--filter-errors-only <eval id>`.
 - promptfoo's response cache only applies to its built-in model providers. The
-  custom provider calls extractEmail directly, so its answers are never cached:
+  custom provider calls the extraction stage directly, so its answers are never cached:
   checked in 3.7, evals without `--no-cache` still sent every request. The flag
   stays in the script; it is harmless.
 - `--repeat <n>` runs every test case n times inside one eval: one eval ID, 22·n
