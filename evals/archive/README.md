@@ -1,0 +1,26 @@
+# evals/archive/
+
+Eval exports that are no longer the baseline: former baselines, and the runs of experiments. They are kept here so their answers can be read again without searching git history (5.3 needed the 3.7 to 5.1 exports).
+
+**The gate never reads this folder.** `npm run eval:gate` lists only the files directly in `evals/baseline/`. This folder sits next to `baseline/`, not inside it, so no later change to that listing can pull these files in. They describe earlier prompts or variants, and counting them would unguard checks such as E-07, which the prompt before 5.3 got wrong in every run (`docs/decisions/ci.md`).
+
+A file comes here in the commit that stops it being the baseline (`git mv`), or, for an experiment's runs, in the commit that records the result. The numbers are in `docs/measurements.md`, under the eval ID; this table only says what produced each file. Each export keeps the ✓ and ✗ of the checks it was graded with at the time.
+
+Any of them can be read again, with no API call:
+
+```zsh
+npm run eval:report -- evals/archive/eval-4.8-repeat10.json
+```
+
+| File | Eval ID | What produced it |
+|---|---|---|
+| `eval-3.7-repeat10.json` | eval-6y4-2026-10-02T13:59:42 | Baseline from 02.10. to 25.11.2026: the prompt of Module 2, ten runs, the checks of 3.7 |
+| `eval-4.8-repeat10.json` | eval-NyC-2026-11-25T12:51:55 | Baseline from 25.11. to 09.12.2026: the same prompt, E-08 without prefix, ten runs |
+| `eval-5.1-repeat10.json` | eval-f37-2026-12-09T13:45:14 | Baseline from 09.12. to 14.12.2026: the same prompt, the 5.1 checks, ten runs |
+| `eval-5.3-wording1-repeat10.json` | eval-nx5-2026-12-16T11:07:04 | Experiment 5.3, first wording of the number descriptions, ten runs; not adopted |
+| `eval-5.3-wording2-repeat10.json` | eval-Kvb-2026-12-16T12:53:09 | Experiment 5.3, second wording, ten runs; rejected |
+| `eval-5.3-diagnosis-control.json` | eval-0Do-2026-12-16T13:08:39 | 5.3 control run: the unchanged prompt on E-07, E-16, E-17 and E-21, ten runs each |
+| `eval-5.3-diagnosis-a.json` | eval-KVU-2026-12-16T13:13:38 | 5.3 diagnosis run, variant A: the second wording without "never guess" |
+| `eval-5.3-diagnosis-b.json` | eval-UlE-2026-12-16T13:14:18 | 5.3 diagnosis run, variant B: the second wording without the prefix rule |
+| `eval-5.3-diagnosis-c.json` | eval-ta9-2026-12-16T13:26:39 | 5.3 diagnosis run, variant C: without both |
+| `eval-5.3-diagnosis-m.json` | eval-V7D-2026-12-16T13:27:23 | 5.3 diagnosis run, variant M: a shorter rewrite with the prefix rule and R-08 in POLICY.md's words |

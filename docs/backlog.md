@@ -57,7 +57,9 @@ prefix (Pipeline; measurements.md, 5.2 baseline).
   Drop "plausibly" ("All customer numbers plausibly identifying the sender"),
   which invites guessing. Target: E-07 (orderNumbers 0/10 in 3.7 and in 5.2).
   E-08's unprefixed „52880“ and „66017“ (Stufe 2) are guarded in 5.2 and can
-  only show harm.
+  only show harm. In progress (16.12.2026): two wordings not adopted, five
+  diagnosis runs on four emails; the deciding run is variant C, without the
+  prefix rule and without "never guess" (measurements.md, 5.3).
 - Deadline extent: say in the `deadlineStated` description to quote the time
   together with the word that introduces it ("bis", "spätestens"). Targets:
   E-12 (deadlineStated 6/10 in the 5.2 baseline, "30.04." 4×; 4/10 in 3.7;
@@ -86,7 +88,14 @@ prefix (Pipeline; measurements.md, 5.2 baseline).
   POLICY.md, not by an expected gain: adopted unless a check gets
   significantly worse; if one does, the change is split to find the sentence.
   Golden emails it touches: E-03, E-14, E-16 (document_request 9/10 in 5.1),
-  E-17 (complaint 9/10), E-18, E-19.
+  E-17 (complaint 9/10), E-18, E-19. Also R-08 (Felix, 16.12.2026): the
+  orderNumbers sentences "Exactly one entry … Multiple entries only if it is
+  genuinely unclear …" leave out an order the customer asks about on purpose
+  next to another; R-08 records every order the request is about. No golden
+  email has that situation, so only harm can be measured. Felix preferred to
+  wait for the larger golden set; Claude's call: 5.5, which exists for such
+  sentences. A replacement in R-08's general words was run once, inside
+  variant M of 5.3 (measurements.md).
 
 ## Deferred design questions
 
@@ -146,7 +155,8 @@ prefix (Pipeline; measurements.md, 5.2 baseline).
 
 - `other` used as a hedge (E-16, E-17): sharpen prose, remove the enum value,
   or require a justification field. After 3.6. Seen in 3.7: E-16 adds `other` in 3
-  of 10 runs; E-17 answers `other` instead of `complaint` in 2 of 10.
+  of 10 runs; E-17 answers `other` instead of `complaint` in 2 of 10. 5.3:
+  both grow when the number descriptions change (measurements.md, 5.3).
 - Confidence as a review mark in the approval queue (Module 8): in the 3.7
   baseline every intent reported at 0.85 or higher was right and all 28 wrong ones
   were at 0.80 or lower, but 18 right reports (E-17, E-18) were below 0.85 too.
@@ -180,7 +190,9 @@ prefix (Pipeline; measurements.md, 5.2 baseline).
   promptfoo upgrade as its own commit.
 - Golden set size: 22 cases in Module 3. Expand when statistical resolution
   is needed (Module 6 onward), not before. 3.7: calibration and any confidence
-  threshold need more emails with wrong intents; only four exist.
+  threshold need more emails with wrong intents; only four exist. Missing
+  situation (16.12.2026): a customer who asks about two orders on purpose
+  (R-08); E-02 has only the unclear case.
 - Lookups for reply drafts (6b), each with the extraction field it needs, a
   POLICY.md rule for extracting it, labels for the existing emails and a
   ten-run eval: getCustomerHistory (order questions and complaints without a
@@ -210,3 +222,8 @@ prefix (Pipeline; measurements.md, 5.2 baseline).
   when one fails (POLICY.md, decided by Felix). With the approval queue,
   Module 8. Not a regular expression that collects numbers: it would add the
   ones R-08 leaves out (E-06's A-44100, E-11's A-33012).
+- K- numbers collected in code (5.3, 16.12.2026): for customer numbers
+  POLICY.md has no counterpart to R-08, so by the code-or-model question
+  (docs/decisions/pipeline.md) code could take every K- number from the
+  email into customerNumbers, and a model that drops one (E-21 in 5.3)
+  couldn't lose it. Not now: nothing reads customerNumbers yet.

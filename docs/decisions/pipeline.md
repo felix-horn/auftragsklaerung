@@ -117,6 +117,13 @@ functions.
     the sorting fixes, while the pipeline's result stays the same. It would
     also ask the model for a decision code makes, keep one rule in two
     places, and carry two versions of the numbers through the pipeline.
+    The prefix rule in the descriptions alone, with the eval after the
+    sorting (Felix's proposal, 16.12.2026), was measured in 5.3 and hurt:
+    every wording that stated it made E-17 answer `other` instead of
+    `complaint` in 3 or 4 of 10 runs, and together with an instruction to
+    leave numbers out it made the model drop E-21's K-62418
+    (measurements.md, 5.3). The descriptions name the prefixes only to say
+    which numbers the customer's naming decides.
   Felix's objection to the first, Claude's call on the place. Since only
   code after the model request changed, the first version's ten-run eval
   is the 5.2 baseline: for the same model answers both versions return

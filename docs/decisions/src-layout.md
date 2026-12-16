@@ -73,8 +73,9 @@ things are", lists the exceptions.
     golden-tests.ts, extract-email-provider.ts (extraction-stage-provider.ts
     since 5.2), assertions/), baseline/,
     report/ (report.ts), gate/ (gate.ts), eval-needed/ (eval-needed.ts
-    and tsconfig.eval-root-files.json), scripts/. Each folder but
-    baseline/ and scripts/ holds the code of one group of npm scripts.
+    and tsconfig.eval-root-files.json), scripts/; archive/ since
+    16.12.2026 (ci.md). Each folder but baseline/, archive/ and scripts/
+    holds the code of one group of npm scripts.
     evals/README.md shows when each part runs, for each of the eval's two
     uses.
     - Why folders: the top level of evals/ mixed files of different roles

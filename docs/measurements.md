@@ -37,7 +37,7 @@ file in docs/decisions/.
 
 - Baseline until 25.11.2026: eval-6y4-2026-10-02T13:59:42 (`--repeat 10`; in
   the repo from 3.8 to 4.8 as evals/baseline/eval-3.7-repeat10.json, since then
-  in git history only), 220
+  in git history, since 16.12.2026 in evals/archive/), 220
   results, 0 errors. Tokens 429,240 input /
   40,425 output, about 1.26 US dollars.
 - Correct out of 220: schemaValid 220, intents 195, requestedAction 210,
@@ -74,7 +74,8 @@ real model, mock ERP with mock-erp/data.json.
 
 - Baseline from 25.11.2026 to 09.12.2026: eval-NyC-2026-11-25T12:51:55
   (`--repeat 10`; in the repo from 4.8 to 5.1 as
-  evals/baseline/eval-4.8-repeat10.json, since then in git history only), 220
+  evals/baseline/eval-4.8-repeat10.json, since then in git history, since
+  16.12.2026 in evals/archive/), 220
   results, 0 errors. Tokens
   429,230 input / 39,592 output, about 1.25 US dollars, 2 min 5 s. Run because
   E-08's text changed (Golden set); the extractor is unchanged since 3.7.
@@ -103,7 +104,8 @@ real model, mock ERP with mock-erp/data.json.
 ## Observed numbers (5.1 baseline: ten runs with the 5.1 checks, 09.12.2026)
 
 - `npm run eval -- --repeat 10` on the unchanged extractor, with the 5.1
-  checks (eval-f37-2026-12-09T13:45:14, evals/baseline/eval-5.1-repeat10.json),
+  checks (eval-f37-2026-12-09T13:45:14, evals/baseline/eval-5.1-repeat10.json
+  until 14.12.2026, since 16.12.2026 evals/archive/),
   220 results, 0 errors, 2 min 13 s. Tokens 469,755 (429,230 prompt, 40,525
   completion). Answers with every check right: 162/220.
 - Correct out of 220: schemaValid 220; intents.order_status 210,
@@ -177,6 +179,53 @@ real model, mock ERP with mock-erp/data.json.
   from 8/10 a drop counts at 3/10), E-12 intents.complaint 9/10 → 8/10, E-14
   requestedAction 0/10 → 2/10, E-16 intents.document_request and intents.other
   9/10 → 10/10. The sorting touches none of these fields.
+
+## Observed numbers (5.3 experiment: unnamed numbers, 16.12.2026)
+
+Every run judged per check against the 21 baseline runs (the 5.2 export and
+the two files of CI #121), Fisher one-sided. Exports in evals/archive/.
+
+- Wording 1 (eval-nx5-2026-12-16T11:07:04): R-09 Stufe 2 and 3 in both number
+  descriptions, the prefix rule (Stufe 1, Felix's proposal), "never guess
+  what kind of number it is", "plausibly" gone. 220 results, 0 errors;
+  tokens 494,130 prompt / 46,698 completion (429,230 / 40,178 in the ten runs
+  of the unchanged prompt that morning). E-07 orderNumbers 10/10 (0/21).
+  Worse in the direction of harm, none significant: E-17 intents.complaint
+  and .other 7/10 (p = 0.087), E-21 customerNumbers 8/10 (p = 0.097;
+  K-62418 in neither list 2×), E-16 intents.other 6/10, E-12
+  intents.complaint 7/10, E-18 intents.invoice_question 9/10
+  (`order_status` alone once; once in 4.8 too). Wrong checks per run apart
+  from E-07: 5.5 against 4.3 in the baseline (permutation test chosen after
+  the result, p = 0.018). Not adopted: K-62418 was in some list in all 51
+  earlier runs of the same prompt (3.7, 4.8, 5.1, 5.2, CI #121's two files;
+  always under orderNumbers where the model's own answer is visible, before
+  5.2), so 2 of 10 counts as worse (p = 0.025).
+- Wording 2 (eval-Kvb-2026-12-16T12:53:09): the last sentence of both
+  descriptions without the example "order number" / "customer number".
+  220 results, 0 errors; 495,670 / 47,484 tokens. E-07 10/10; worse: E-21
+  customerNumbers 7/10 (p = 0.027), E-17 intents.complaint 6/10 (p = 0.027)
+  and .other 5/10 (p = 0.007), E-16 intents.other 4/10 (p = 0.015); E-16
+  intents.document_request 8/10 (p = 0.097). Rejected. In all five runs
+  where E-21 failed (both wordings), both number lists were empty.
+- Diagnosis, E-07, E-16, E-17 and E-21 only, ten runs each, 40 results and
+  0 errors per run (13:08–13:27 UTC):
+  | Run | Prefix rule | "never guess" | E-07 | E-21 | E-17 complaint | E-16 other | Completion tokens per email, E-16 / E-17 / E-21 |
+  |---|---|---|---|---|---|---|---|
+  | control, unchanged prompt (eval-0Do) | – | – | 0/10 | 10/10 | 10/10 | 8/10 | 293 / 302 / 102 |
+  | A (eval-KVU) | yes | – | 10/10 | 10/10 | 7/10 | 5/10 | 375 / 372 / 247 |
+  | B (eval-UlE) | – | yes | 10/10 | 10/10 | 7/10 | 3/10 | 369 / 366 / 501 |
+  | C (eval-ta9) | – | – | 10/10 | 10/10 | 10/10 | 5/10 | 351 / 325 / 475 |
+  | M, shorter, R-08 in POLICY's words (eval-V7D) | yes | – ("Leave out every other number") | 10/10 | 7/10 | 7/10 | 6/10 | 389 / 387 / 296 |
+- Together: E-17 intents.complaint 34/50 in the wordings with the prefix rule
+  or "never guess", 30/30 with neither (control, the morning's ten runs, C;
+  p = 0.0002). E-21's number goes missing when the prefix rule meets a blunt
+  instruction to leave numbers out (wordings 1 and 2, M); without the prefix
+  rule it was there in 20 of 20 (B, C). E-16 intents.other 29/60 across the
+  six new wordings, C included, against 26/31 with the unchanged prompt
+  (p = 0.0008): an effect of the Stufe 2 and 3 sentences themselves. The
+  control matches the baseline, so the differences come from the wording,
+  not from drift.
+- Deciding run: wording C, ten runs; its verdict comes with the 5.3 commit.
 
 ## Observed numbers (22-case set, CI, from 06.10.2026)
 

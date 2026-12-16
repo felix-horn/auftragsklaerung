@@ -58,3 +58,28 @@ CLAUDE.md, "Where things are", lists the exceptions.
   193/193 in the label, 0.8–0.89 27/31, 0.7–0.79 7/22, 0.6–0.69 10/16,
   0.5–0.59 1/4, below 0.5 none. Only 2–4 emails stand behind each group below
   0.8. The lowest confidence reported was 0.50 (once).
+- How an experiment runs (Module 5.3, 16.12.2026; Felix asked what 5.3
+  taught): the decision rule is fixed before the run; one full ten-run eval
+  of the whole change finds what moved; a guarded check that fails gets a
+  closer look even when the table says not harmed; then diagnosis runs on the
+  emails whose checks moved, each variant leaving out one suspect sentence,
+  with a control run of the unchanged prompt next to them; a full ten-run
+  eval of the chosen wording decides (evals/README.md, Running an
+  experiment). Why:
+  - The closer look: ten runs can't tell a check that never fails from one
+    that fails 1 time in 5. In 5.3 E-21's customer number went missing in 2
+    of 10 runs: against the 21 baseline runs not significant (p = 0.097),
+    against all 51 earlier runs of the same prompt it was (p = 0.025), and
+    the changed text explained it.
+  - Diagnosis before a new wording: in 5.3 a guessed fix cost a full ten-run
+    eval and made things worse; five diagnosis runs on four emails, about
+    27 US cents each, found the two sentences.
+  - The control run: answers to an unchanged prompt can drift (GLOSSARY.md).
+    Without a control next to the variants, a difference from a baseline run
+    days earlier could be either.
+  - No best of many wordings: every extra wording tried on the same 22
+    emails makes it likelier that one scores well by chance, and tunes the
+    prompt to the golden set.
+- Runs of an earlier prompt are context, not baseline (5.3): once the prompt
+  changes, a check's history under the old prompt says how it behaved then.
+  Exports that leave evals/baseline/ are kept in evals/archive/ (ci.md).

@@ -26,7 +26,8 @@ Read before changing:
 - evals/ is sorted by role, not by order (14.12.2026,
   docs/decisions/src-layout.md, Inside evals/): golden/ (the golden set), eval/ (the
   eval: everything promptfoo loads), baseline/ (the exports the gate
-  reads), report/ (each check over the runs of one eval), gate/ (the
+  reads), archive/ (exports that left baseline/; the gate never reads
+  them), report/ (each check over the runs of one eval), gate/ (the
   verdict on one eval run), eval-needed/ (does a push need the eval?),
   scripts/ (what npm run starts). evals/ is the area, eval/ the
   measurement (docs/GLOSSARY.md, eval and evals (the area)). When each part
@@ -101,7 +102,8 @@ Read before changing:
   eval (220 API calls, about 1.25 US dollars, about 3 minutes), written to one
   file. The baseline and every experiment run this way (see Noise and comparing
   runs). A new baseline: `-o evals/baseline/eval-<step>-repeat10.json`, never
-  an existing name. Anything else: `-o eval-repeat10.json` in the repo root,
+  an existing name; the exports it replaces move to evals/archive/ (git mv)
+  in the same commit. Anything else: `-o eval-repeat10.json` in the repo root,
   which git ignores (`/eval-*.json`); the gate counts every file in
   evals/baseline/.
 - `npm run eval:report -- <export.json>` — evals/scripts/eval-report.ts over an exported eval:

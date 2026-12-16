@@ -4,6 +4,7 @@
 src/3-erp/generated/
 mock-erp/generated/
 evals/baseline/
+evals/archive/
 docs/request-body-reference.json
 docs/second-annotator-3.3-answer.json
 contracts/

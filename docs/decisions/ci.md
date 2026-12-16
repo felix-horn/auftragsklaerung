@@ -99,6 +99,13 @@ eval-result.json`, 22 API calls, about 12.5 US cents), upload of
   folder's content in the same commit. After a label or email change, run the
   baseline again first. After a change to the checks, run the baseline
   again with them, in the same commit (5.1).
+- Exports that leave evals/baseline/ move to evals/archive/ (16.12.2026,
+  Felix's suggestion: 5.3 needed the 3.7 to 5.1 exports, which were in git
+  history only). A folder next to baseline/, not inside it: the gate lists
+  only the files directly in evals/baseline/, and a folder of its own keeps
+  any later change to that listing from pulling in runs of an earlier
+  prompt, which would unguard checks such as E-07 (wrong in every run of the
+  prompt before 5.3).
 - Notifications (Felix's decision, 3.8): GitHub email for failed runs only, set in
   GitHub → Settings → Notifications → System → Actions ("Email", "Only notify for
   failed workflows"). Scheduled runs notify whoever last changed the cron line.
