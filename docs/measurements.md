@@ -190,6 +190,34 @@ real model, mock ERP with mock-erp/data.json.
   08.–16.10 (runs #8 to #22, read off the Actions list on 17.10): one scheduled
   run every day, none dropped, all nine green; started 5 h 00 min to 7 h 44 min
   late (08:17–11:01 UTC). False alarms so far: 0 in 9 scheduled runs.
+- Scheduled runs to 15.12.2026 (Felix, off the Actions list on 16.12): 68.
+  Five failed because the Anthropic balance was used up, so the eval got API
+  errors; one was red on a check (CI #121, next entry); 62 green. False
+  alarms: 1 in the 63 scheduled runs that gave a verdict.
+- False alarm, CI #121 (scheduled, 15.12.2026, on 0695c1b,
+  eval-Qkj-2026-12-15T23:24:56). Due at 03:17 UTC, started at 23:24 UTC:
+  20 h 7 min late. Gate red on E-16 intents.other (10/10 in the 5.2 baseline):
+  ["cancellation","complaint","other"]. Push run #120 on the same commit was
+  green an hour earlier. Ten runs of the unchanged extraction stage
+  (eval-7N3-2026-12-16T09:38:30, 16.12.2026, Felix's Mac): 220 results, 0
+  errors; tokens 429,230 prompt (as in the 5.2 baseline: same request) and
+  40,178 completion. E-16 intents.other 8/10: not harmed (from 10/10, harmed
+  at 6/10 or lower; one-sided Fisher p = 0.24). Both files went into
+  evals/baseline/ (eval-ci121-repeat10.json, eval-ci121-red.json): 21 runs per
+  email, 319 of 330 checks guarded (321 before). Earlier baselines, same
+  prompt and model: E-16 adds `other` in 3/10 (3.7), 5/10 (4.8), 1/10 (5.1),
+  0/10 (5.2). At 9 in 40, ten runs without it happen about 1 time in 13, so
+  the 5.2 baseline guarded the check by chance.
+- Also in those ten runs: E-12 orderNumbers 9/10 (`[]` once; 10/10 in 5.2,
+  9/10 in 4.8), now unguarded too. E-12 deadlineStated 1/10 ("30.04." 9×)
+  against 6/10 in the 5.2 baseline: worse by the table (p = 0.029), with
+  nothing changed on our side; against the four earlier baselines together
+  (23/40) p = 0.008. Chance across the wobbling checks compared at once, or a
+  change on Anthropic's side: ten runs can't tell. It is unguarded either way,
+  so no gate verdict changes. Within chance: E-08 deadlineStated 8/10 (5/10 in
+  5.2), E-14 requestedAction 0/10 (2/10), E-12 intents.complaint 10/10 (8/10),
+  E-17 intents.complaint and intents.other 10/10 (9/10). Field checks per run
+  301–304 of 308; emails fully right 16–18 of 22.
 - Tokens per run 42,924 input / 3,937–4,189 output, about 12.5–12.8 US cents. Eval
   step 15–17 s at concurrency 4; whole CI run 57–83 s.
 - Step 5 demo (branch demo/break-prompt, deleted afterwards): removing "Do not

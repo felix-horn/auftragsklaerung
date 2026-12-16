@@ -9,7 +9,8 @@ the exceptions.
 
 Each changes one thing and is judged per check against the current baseline
 in evals/baseline/ (Noise and comparing runs): since 14.12.2026 the 5.2 ten
-runs (before them 5.1, 4.8 and 3.7). Each target's count says which baseline
+runs, since 16.12.2026 with the two files of a false alarm added, 21 runs in
+all (before them 5.1, 4.8 and 3.7). Each target's count says which baseline
 it comes from. Module 5 of the roadmap runs two of them, in this order:
 Unnamed numbers (5.3), Reason vs. request (5.4). Step 5.5 then brings the rest
 of the prompt in line with POLICY.md in one change (Prompt in line with
@@ -48,7 +49,8 @@ prefix (Pipeline; measurements.md, 5.2 baseline).
   intents 0/10 in 3.7, also adds `other` in 3), E-18 (adds order_status; 0/10).
   In the 5.2 baseline: E-16 `intents.complaint` 0/10, E-18
   `intents.order_status` 0/10; `intents.cancellation` and `intents.other`
-  10/10 on both, so guarded.
+  10/10 on both, so guarded. Since 16.12.2026 E-16 `intents.other` is not:
+  18/21 after the false alarm of 15.12.2026 (measurements.md, CI).
 - Unnamed numbers (R-09 Stufe 2 and 3), Module 5.3: say in the number
   descriptions that a number without a prefix goes into the list the customer
   names it for, and into neither list when the customer names it as neither.
@@ -58,8 +60,9 @@ prefix (Pipeline; measurements.md, 5.2 baseline).
   only show harm.
 - Deadline extent: say in the `deadlineStated` description to quote the time
   together with the word that introduces it ("bis", "spätestens"). Targets:
-  E-12 (deadlineStated 6/10 in the 5.2 baseline, "30.04." 4×; 4/10 in 3.7) and
-  E-08 (5/10, "Freitag" 5×; 8/10 in 5.1). From 5/10 or 6/10, an improvement
+  E-12 (deadlineStated 6/10 in the 5.2 baseline, "30.04." 4×; 4/10 in 3.7;
+  1/10 in the ten runs of 16.12.2026) and E-08 (5/10, "Freitag" 5×; 8/10 in
+  5.1 and on 16.12.2026). From 5/10 or 6/10, an improvement
   counts only at 10/10 (Fisher, one-sided, computed 14.12.2026).
 - Prompt in line with POLICY.md, Module 5.5 (Felix's observation, Claude's
   comparison rule by rule, Felix's approval, 14.12.2026): the schema
@@ -93,7 +96,7 @@ prefix (Pipeline; measurements.md, 5.2 baseline).
   by coarser and narrower checks (GLOSSARY.md): `intents.cancellation` on E-16
   and E-18 and `deadlinePresent` on E-08 and E-12 are guarded
   (docs/decisions/eval-assertions.md), and since 5.2 E-21's number checks.
-  Still open: the checks that are not guarded (9 in the 5.2 baseline,
+  Still open: the checks that are not guarded (11 since 16.12.2026,
   evals/README.md) show a break only in the ten-run comparison, for
   example worse deadline wording on E-12 or `other` added more often on E-16.
   The larger golden set (Module 6 onward) spreads each rule over more emails.
@@ -160,7 +163,8 @@ prefix (Pipeline; measurements.md, 5.2 baseline).
   `claude-sonnet-4-5`. From the 4.6 generation onward the dateless ID is the fixed
   snapshot.
 - Gate false alarms (3.8): a check right in 10/10 can still fail now and then; the
-  nightly runs measure how often. If more than one false alarm a month: confirm
+  nightly runs measure how often (first one: CI #121, 15.12.2026;
+  measurements.md, CI). If more than one false alarm a month: confirm
   before turning red (re-run the failing email a few times inside the CI workflow, red
   only if the check fails again). Not a tolerance such as "164 of 165": it would
   miss every single-check break.

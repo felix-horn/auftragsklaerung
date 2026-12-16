@@ -20,7 +20,7 @@ A **check** is one assertion on one email, such as E-16 `intents.cancellation`. 
 | 3, ERP stage | rules in code, and the ERP over HTTP | yes, for the same ERP answers | tests |
 | 4, urgency after the lookup | a rule in code | yes | tests |
 
-A test runs code once and expects one exact result. A wrong result is a bug, because the next run would give the same one. That doesn't work for the model's answer: with nothing changed, 299 to 302 of 308 field checks come out right per run. An eval therefore measures instead of passing or failing. It runs the golden emails, ten times for the baseline, counts how often each check is right, and compares those counts. It also costs money (about 12.5 US cents per run), so `npm test` doesn't run it.
+A test runs code once and expects one exact result. A wrong result is a bug, because the next run would give the same one. That doesn't work for the model's answer: with nothing changed, 299 to 305 of 308 field checks come out right per run. An eval therefore measures instead of passing or failing. It runs the golden emails, ten times for the baseline, counts how often each check is right, and compares those counts. It also costs money (about 12.5 US cents per run), so `npm test` doesn't run it.
 
 Everything that gives the same output for the same input is tested, with no model call: stages 2 to 4, the code around the model call in stage 1 (the schema, and the rules in `extraction-stage.ts` and `prefix-assignment.ts`) and the pipeline that joins them. In those tests a fake or the golden labels stand in for the model's answer. Unit tests sit next to their files; the tests that run several parts together are in `tests/` (`tests/README.md`). The eval's own code, such as the gate and the comparison rules, gives the same output for the same input too, so it has vitest tests next to its files here. Why both: `docs/EXPLANATIONS.md`, entry 2.
 
@@ -291,18 +291,20 @@ A check is **guarded** if it was right in every run in `baseline/`. CI runs the 
 - right in every baseline run → **red** (exit code 1);
 - wrong in some or all baseline runs → listed under "Also wrong, as in some or all baseline runs", **never deciding**.
 
-**As of 14.12.2026** (baseline `eval-5.2-repeat10.json`, run on 14.12.2026 with these checks): 321 of 330 checks are guarded. These 9 are not:
+**As of 16.12.2026** (baseline `eval-5.2-repeat10.json`, run on 14.12.2026 with these checks, plus the two files of the false alarm of 15.12.2026, `eval-ci121-repeat10.json` and `eval-ci121-red.json`: 21 runs per email): 319 of 330 checks are guarded. These 11 are not:
 
 | Check | Right in the baseline | Why it isn't guarded |
 |---|---|---|
-| E-07 orderNumbers | 0/10 | always wrong: extracts the bare 78432 |
-| E-16 intents.complaint | 0/10 | always wrong: adds `complaint` |
-| E-18 intents.order_status | 0/10 | always wrong: adds `order_status` |
-| E-14 requestedAction | 2/10 | wobbles: states an action the email doesn't ask for (8×) |
-| E-08 deadlineStated | 5/10 | wobbles: "Freitag" without „bis“ |
-| E-12 deadlineStated | 6/10 | wobbles: "30.04." without „bis zum“ |
-| E-12 intents.complaint | 8/10 | wobbles: adds `complaint` (2×) |
-| E-17 intents.complaint, intents.other | 9/10 each | wobbles: `other` instead of `complaint` once |
+| E-07 orderNumbers | 0/21 | always wrong: extracts the bare 78432 |
+| E-16 intents.complaint | 0/21 | always wrong: adds `complaint` |
+| E-18 intents.order_status | 0/21 | always wrong: adds `order_status` |
+| E-14 requestedAction | 2/21 | wobbles: states an action the email doesn't ask for (19×) |
+| E-12 deadlineStated | 8/21 | wobbles: "30.04." without „bis zum“ |
+| E-08 deadlineStated | 14/21 | wobbles: "Freitag" without „bis“ |
+| E-12 intents.complaint | 18/21 | wobbles: adds `complaint` (3×) |
+| E-16 intents.other | 18/21 | wobbles: adds `other` (3×; the false alarm of 15.12.2026) |
+| E-12 orderNumbers | 20/21 | wobbles: `[]` once |
+| E-17 intents.complaint, intents.other | 20/21 each | wobbles: `other` instead of `complaint` once |
 
 `intents.cancellation` is guarded on E-16 and E-18, and `deadlinePresent` on every email, E-08 and E-12 included. E-21's two number checks are guarded since 5.2, when the extraction stage began to sort numbers by prefix.
 
@@ -320,7 +322,7 @@ CI run, E-07              baseline, E-07 (10 runs)                         verdi
 - **Every ✗, not just the first.** The gate goes through all 22 emails of the CI run. One red is enough to make the run red, but it lists every ✗, so you see all of them at once.
 - **A check belongs to one email.** E-07 `orderNumbers` is compared only with E-07 `orderNumbers` in the baseline, never with E-21's.
 - **No threshold.** A check is guarded only if it is ✓ in every baseline run: in `gate.ts`, the number of ✓ must equal the number of runs. One ✗ is enough to unguard it, however many runs there are: 100 of 101 is not guarded. Why not a rate such as 99 %: next section.
-- **The baseline files are added up.** Today there is one file with ten runs per email. After a false alarm, two more files go in, and the gate counts 21 runs (*Does every run go into the baseline?*).
+- **The baseline files are added up.** Since 16.12.2026 there are three: the ten-run export and the two files of the false alarm of 15.12.2026, so the gate counts 21 runs per email (*Does every run go into the baseline?*).
 - **Not compared:** the email text, the labels and the answer. The gate reads the texts and labels only to refuse a verdict when the baseline was graded against other ones, and it never reads the answers: they are for the report and for people. It also reads whether a result is an ERROR (no answer, so no ✓ or ✗; without that, the email would look green) and each check's reason, which it prints next to a ✗.
 
 ### Why a 9/10 check can't decide a CI run
@@ -335,7 +337,7 @@ This holds however large the baseline grows: one ✗ in 101 runs unguards a chec
 
 An unguarded check can't tell you that something broke. Until 09.12.2026, E-16 had one intents check for the whole list, wrong in every run because the model adds `complaint`. If a change had also made the model drop `cancellation`, that check would still have been wrong and the gate green. Now `intents.cancellation` is a check of its own, right in all ten baseline runs, so that change turns CI red. In the same way `deadlinePresent` guards E-12's deadline, whose wording wobbles.
 
-What stays unguarded is what the 13 checks above can't see. A change that made E-12's deadline wording worse, or E-16's `other` more frequent, shows only in the ten-run comparison (*Fisher's exact test, in practice*, below). Coarser and narrower checks (`docs/GLOSSARY.md`) are why 317 checks are guarded; `docs/decisions/eval-assertions.md` has the reasons.
+What stays unguarded is what the 11 checks above can't see. A change that made E-12's deadline wording worse, or E-16's `other` more frequent, shows only in the ten-run comparison (*Fisher's exact test, in practice*, below). Coarser and narrower checks (`docs/GLOSSARY.md`) are why `intents.cancellation` and `deadlinePresent` are guarded on those emails; `docs/decisions/eval-assertions.md` has the reasons.
 
 ---
 
@@ -368,13 +370,13 @@ What this means for us:
 
 ## Does every run go into the baseline?
 
-**No.** `baseline/` holds the ten-run export of the current extraction stage. CI never writes to it; every change to it is a commit a developer makes. When the extraction stage, the golden set or the checks change, a new ten-run export replaces it. It grows only after a false alarm: a guarded check was red in CI, and ten new runs show it isn't harmed. Then two files go in: those ten runs, and the red CI run itself, because only the red run shows that the check can fail (third row below).
+**No.** `baseline/` holds the exports of the current extraction stage: its ten-run export, and two more files for each confirmed false alarm. CI never writes to it; every change to it is a commit a developer makes. When the extraction stage, the golden set or the checks change, a new ten-run export replaces it. It grows only after a false alarm: a guarded check was red in CI, and ten new runs show it isn't harmed. Then two files go in: those ten runs, and the red CI run itself, because only the red run shows that the check can fail (third row below).
 
 | What happened | What happens to `baseline/` | Why |
 |---|---|---|
 | A CI run is green (push or nightly) | Nothing. The run's `eval-result.json` stays on the run page for 90 days. A green nightly run counts toward the false-alarm tally. | A green run has every guarded check right. Adding it would keep every guarded check guarded, and every unguarded check was already wrong at least once. No future verdict would change; only the folder would grow. |
 | CI is red after a push that changed an eval input | Nothing. Fix the change. If the change is meant to improve the extraction stage, it is an experiment: ten runs against the baseline. | The change is the first suspect. Adding the red run would unguard exactly the check the change broke. |
-| CI is red, nothing relevant changed (usually a nightly run) | Run ten times and judge the check with the table in *Fisher's exact test, in practice*. **Harmed** (6/10 or lower): keep the baseline and look for the cause, such as a change at the provider. **Not harmed**: add two files in one commit: the ten-run export, and the red run's own `eval-result.json` from its run page, renamed because every run's artifact has that name. | Only the red run shows that the check can fail. A check that fails about 1 time in 30 comes back 10/10 in ten new runs about 70 % of the time ((29/30)¹⁰ ≈ 0.71). With the ten-run file alone, the check would stay guarded (20/20) and the same false alarm could come back. With both files it is 20/21, so it is no longer guarded. However many runs the folder already holds, the same applies: without the red run every run is ✓, with it one is ✗. |
+| CI is red, nothing relevant changed (usually a nightly run) | Run ten times and judge the check with the table in *Fisher's exact test, in practice*. **Harmed** (6/10 or lower): keep the baseline and look for the cause, such as a change at the provider. **Not harmed**: add two files in one commit: the ten-run export, and the red run's own `eval-result.json` from its run page, renamed because every run's artifact has that name. Its link under Artifacts opens the file in a browser tab instead of downloading it (the workflow uploads it unzipped); the tab's text is the file. | Only the red run shows that the check can fail. A check that fails about 1 time in 30 comes back 10/10 in ten new runs about 70 % of the time ((29/30)¹⁰ ≈ 0.71). With the ten-run file alone, the check would stay guarded (20/20) and the same false alarm could come back. With both files it is 20/21, so it is no longer guarded. However many runs the folder already holds, the same applies: without the red run every run is ✓, with it one is ✗. Last done on 16.12.2026, for CI #121 (E-16 `intents.other`, 8/10 in the ten runs). |
 | An experiment is adopted | Its ten-run export replaces everything in the folder, in the same commit. | The baseline describes the current extraction stage. Runs of the old one would describe a different one. |
 | A golden email or a label changes | The gate gives no verdict until the baseline is run again. Run ten times, and replace the folder's contents with that export. | The old runs were graded against other texts or labels. Last done on 25.11.2026, after E-08's text changed. |
 | A check changes: added, removed or graded differently (`eval/assertions/`, `eval/promptfooconfig.yaml`) | Run ten times with the new checks and replace the folder's contents with that export, in the same commit. | The old runs were graded with other checks. The gate gives no verdict when the names of the checks differ; a check graded differently under the same name it can't see, so the rule has to hold. Last done on 09.12.2026 (Module 5.1). |
@@ -407,7 +409,8 @@ evals/
     assertions/             the checks: schemaValid (schema-valid.ts), the others
                             (field-checks.ts)
       helpers/                what counts as right: compare.ts, deadline.ts
-  baseline/               the ten-run export of the current extraction stage
+  baseline/               the exports of the current extraction stage: the
+                          ten-run export, plus two files per false alarm
   report/                 report.ts: each check over the runs of one eval
   gate/                   gate.ts: the verdict on one eval run
   eval-needed/            does a push need the eval?

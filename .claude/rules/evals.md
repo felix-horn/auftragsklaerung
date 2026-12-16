@@ -25,8 +25,8 @@ Read before changing:
 
 - evals/ is sorted by role, not by order (14.12.2026,
   docs/decisions/src-layout.md, Inside evals/): golden/ (the golden set), eval/ (the
-  eval: everything promptfoo loads), baseline/ (the ten-run export the
-  gate reads), report/ (each check over the runs of one eval), gate/ (the
+  eval: everything promptfoo loads), baseline/ (the exports the gate
+  reads), report/ (each check over the runs of one eval), gate/ (the
   verdict on one eval run), eval-needed/ (does a push need the eval?),
   scripts/ (what npm run starts). evals/ is the area, eval/ the
   measurement (docs/GLOSSARY.md, eval and evals (the area)). When each part
