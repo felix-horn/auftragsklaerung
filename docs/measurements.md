@@ -225,7 +225,18 @@ the two files of CI #121), Fisher one-sided. Exports in evals/archive/.
   (p = 0.0008): an effect of the Stufe 2 and 3 sentences themselves. The
   control matches the baseline, so the differences come from the wording,
   not from drift.
-- Deciding run: wording C, ten runs; its verdict comes with the 5.3 commit.
+- Deciding run, wording C (eval-FMY-2026-12-16T17:03:07): the Stufe 2 and 3
+  sentences without the prefix rule and without "never guess". 220 results,
+  0 errors; tokens 472,570 prompt / 50,993 completion, about 1.46 US dollars.
+  E-07 orderNumbers 10/10 (0/21, better); E-21 customerNumbers 10/10.
+  E-16 intents.other 4/10 against 18/21 (p = 0.015): harmed, so C is not
+  adopted for now. The outcome fixed before the run: 5.4 first, since E-16's
+  intents are its target, then C again against 5.4's baseline. Within
+  chance: E-17 intents.complaint and .other 8/10 (20/21), E-12
+  deadlineStated 7/10 (8/21), E-08 deadlineStated 8/10 (14/21), E-12
+  intents.complaint 8/10 (18/21). Field checks per run 300–305 of 308. CI
+  #124's single run of the unchanged prompt, half a minute earlier
+  (eval-Bfd-2026-12-16T17:02:30), was green.
 
 ## Observed numbers (22-case set, CI, from 06.10.2026)
 

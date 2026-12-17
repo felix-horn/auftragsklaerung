@@ -57,9 +57,32 @@ prefix (Pipeline; measurements.md, 5.2 baseline).
   Drop "plausibly" ("All customer numbers plausibly identifying the sender"),
   which invites guessing. Target: E-07 (orderNumbers 0/10 in 3.7 and in 5.2).
   E-08's unprefixed „52880“ and „66017“ (Stufe 2) are guarded in 5.2 and can
-  only show harm. In progress (16.12.2026): two wordings not adopted, five
-  diagnosis runs on four emails; the deciding run is variant C, without the
-  prefix rule and without "never guess" (measurements.md, 5.3).
+  only show harm. 16.12.2026: two wordings not adopted; five diagnosis runs
+  on four emails found the two sentences behind E-21's lost number and
+  E-17's `other` (the prefix rule, "never guess"). The deciding run of
+  variant C, without both, fixed E-07 (10/10) but harmed E-16
+  intents.other (4/10 against 18/21). Paused: 5.4 first, since E-16's
+  intents are its target; then C again against 5.4's baseline
+  (measurements.md, 5.3). C's wording, unchanged for the second run:
+  - orderNumbers: "The order numbers this email is about. Empty array if
+    none is present. Exactly one entry if the email refers unambiguously to
+    a single order. Multiple entries only if it is genuinely unclear which
+    order the customer means; then include all of them rather than choosing
+    one. Do not include order numbers mentioned merely as background context
+    when the actual subject is clear. A number without the prefix 'A-' or
+    'K-' is an order number only if the customer explicitly calls it an
+    order or an order number (Auftrag, Bestellung, Auftragsnummer,
+    Bestellnummer, or an abbreviation of one of these); copy it exactly as
+    written. Leave out any other number without such a prefix, whether the
+    customer calls it something else (an invoice number, for example) or
+    gives it no name, even if it could be an order number."
+  - customerNumbers: "The customer numbers in this email. Empty array if
+    none is present. A number without the prefix 'A-' or 'K-' is a customer
+    number only if the customer explicitly calls it a customer number
+    (Kundennummer, or an abbreviation of it); copy it exactly as written.
+    Leave out any other number without such a prefix, whether the customer
+    calls it something else (an invoice number, for example) or gives it no
+    name, even if it could be a customer number."
 - Deadline extent: say in the `deadlineStated` description to quote the time
   together with the word that introduces it ("bis", "spätestens"). Targets:
   E-12 (deadlineStated 6/10 in the 5.2 baseline, "30.04." 4×; 4/10 in 3.7;

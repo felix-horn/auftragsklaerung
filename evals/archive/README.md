@@ -24,3 +24,4 @@ npm run eval:report -- evals/archive/eval-4.8-repeat10.json
 | `eval-5.3-diagnosis-b.json` | eval-UlE-2026-12-16T13:14:18 | 5.3 diagnosis run, variant B: the second wording without the prefix rule |
 | `eval-5.3-diagnosis-c.json` | eval-ta9-2026-12-16T13:26:39 | 5.3 diagnosis run, variant C: without both |
 | `eval-5.3-diagnosis-m.json` | eval-V7D-2026-12-16T13:27:23 | 5.3 diagnosis run, variant M: a shorter rewrite with the prefix rule and R-08 in POLICY.md's words |
+| `eval-5.3-c-repeat10.json` | eval-FMY-2026-12-16T17:03:07 | Experiment 5.3, wording C (the deciding run), ten runs; not adopted for now: E-16 `intents.other` harmed |
