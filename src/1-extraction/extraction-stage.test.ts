@@ -73,4 +73,21 @@ describe("runExtractionStage", () => {
     expect(result.extraction.requestedAction).toBe(null);
     expect(result.usage).toBe(usage);
   });
+
+  test("passes the thinking summary on unchanged", async () => {
+    const extractEmail: ExtractEmail = async () => ({
+      output: orderStatusAnswer,
+      usage,
+      thinkingSummary: "Invented summary: the customer asks for a date.",
+    });
+
+    const result = await runExtractionStage(
+      "Wann kommt K-20001?",
+      extractEmail,
+    );
+
+    expect(result.thinkingSummary).toBe(
+      "Invented summary: the customer asks for a date.",
+    );
+  });
 });

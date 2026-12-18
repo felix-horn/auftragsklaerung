@@ -2,12 +2,14 @@ import type { LanguageModelUsage } from "ai";
 import { assignIdentifiersByPrefix } from "./prefix-assignment.js";
 import type { EmailExtraction } from "./schema.js";
 
-// The extractor: one email text in, the model's answer and the request's
-// token usage out. extractEmail in extract.ts has this shape; tests pass a
-// fake.
-export type ExtractEmail = (
-  emailText: string,
-) => Promise<{ output: EmailExtraction; usage: LanguageModelUsage }>;
+// The extractor: one email text in, the model's answer, the request's
+// token usage and the thinking summary out (extract.ts, "Thinking
+// summary"). extractEmail in extract.ts has this shape; tests pass a fake.
+export type ExtractEmail = (emailText: string) => Promise<{
+  output: EmailExtraction;
+  usage: LanguageModelUsage;
+  thinkingSummary?: string;
+}>;
 
 /**
  * The extraction stage: the extractor's answer, finished by the rules that
@@ -17,7 +19,7 @@ export type ExtractEmail = (
  *   (assignIdentifiersByPrefix, R-09 Stufe 1);
  * - no requested action for Werbung (removeRequestedActionFromSpam, R-07).
  * The result is the extraction, which the eval checks and the later stages
- * use.
+ * use. The usage and the thinking summary pass through unchanged.
  *
  * The extractor is passed in, because it reaches outside this process (the
  * model request); the rules are imported, so every test of the pipeline runs
@@ -29,12 +31,17 @@ export type ExtractEmail = (
 export async function runExtractionStage(
   emailText: string,
   extractEmail: ExtractEmail,
-): Promise<{ extraction: EmailExtraction; usage: LanguageModelUsage }> {
-  const { output, usage } = await extractEmail(emailText);
+): Promise<{
+  extraction: EmailExtraction;
+  usage: LanguageModelUsage;
+  thinkingSummary?: string;
+}> {
+  const { output, usage, thinkingSummary } = await extractEmail(emailText);
   const withSortedNumbers = { ...output, ...assignIdentifiersByPrefix(output) };
   return {
     extraction: removeRequestedActionFromSpam(withSortedNumbers),
     usage,
+    thinkingSummary,
   };
 }
 

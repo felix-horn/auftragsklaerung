@@ -44,8 +44,9 @@ E-06 from the golden set:
 > vielen Dank dafür. Bei Bestellung A-44821 warten wir hingegen noch auf eine
 > Versandbestätigung. Können Sie mir den Status nennen? MfG, R. Hoffmann
 
-The extraction as the model returned it in 9 of the 10 baseline runs
-(`evals/baseline/`):
+The extraction as the model returned it in 5 of the 10 baseline runs
+(`evals/baseline/`; the other five differ only in the confidence or in the
+wording of the requested action):
 
 ```json
 {
@@ -124,12 +125,14 @@ ownership in `.github/CODEOWNERS`).
 | Golden set | 22 German emails as typed TypeScript, Zod-validated on load, labelled from `POLICY.md` alone; each case names the policy version that decided it |
 | Second annotator | Gemini in a fresh session with only `POLICY.md`, `LABELLING.md` and the email texts: 148 of 154 field labels agreed (96.1%) before reconciliation. This measures how clearly the policy decides, not the model. |
 | Checks | 15 per email (schema validity, one per intent type, five fields, deadline presence), 330 per run |
-| Ten runs of the unchanged extraction stage (5.2 baseline, 14.12.2026) | 299–305 of 308 field checks right per run; 15–19 of 22 emails with every check right; 321 of 330 checks right in all ten runs, 3 wrong in all ten, 6 varying |
+| Ten runs of the unchanged extraction stage (baseline of 17.12.2026, with thinking summaries) | 300–304 of 308 field checks right per run; 16–18 of 22 emails with every check right; 320 of 330 checks right in all ten runs, 4 wrong in all ten, 6 varying |
 | Cost | about 12.5 US cents per run of 22 emails, about 0.6 US cents per email (one request to claude-sonnet-5) |
 
-The three checks that are wrong in every run are known: E-07's bare number, and
-an intent too many on E-16 and on E-18. Module 5 runs an experiment for each
-(`docs/backlog.md`, Open experiments). `npm run eval:report` lists them.
+The four checks that are wrong in every run are known: E-07's bare number, an
+intent too many on E-16 and on E-18, and E-14's requested action (right in 2 of
+21 runs before 17.12.2026). Module 5 works on each: E-07, E-16 and E-18 in
+experiments, E-14 in step 5.5 (`docs/backlog.md`, Open experiments).
+`npm run eval:report` lists them.
 
 **CI gate.** GitHub Actions runs on every push, every night and on demand:
 generated code check, formatting, type check, tests (vitest), one eval run
@@ -203,7 +206,7 @@ cp .env.example .env   # add ANTHROPIC_API_KEY for the API commands
 | `npx tsc --noEmit` | type check | no |
 | `npm run golden:check` | validates the golden set | no |
 | `npm run golden:coverage` | which golden emails exercise each rule situation, and the gaps | no |
-| `npm run eval:report -- evals/baseline/eval-5.2-repeat10.json` | the ten-run baseline, check by check | no |
+| `npm run eval:report -- evals/baseline/eval-5.4-summaries-repeat10.json` | the ten-run baseline, check by check | no |
 | `npm run erp`, then `npm run process:golden-email -- E-06 einkauf@kessler-fluidtechnik.example` in a second terminal | one golden email through the whole pipeline, as if sent from that address | 1 request, about half a US cent |
 | `npm run eval` | one eval run, as in CI | 22 requests, about 12.5 US cents |
 | `npm run eval -- --repeat 10 -o eval-repeat10.json`, then `npm run eval:report -- eval-repeat10.json` | ten runs, as for the baseline, check by check | 220 requests, about 1.25 US dollars |

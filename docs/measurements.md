@@ -238,6 +238,47 @@ the two files of CI #121), Fisher one-sided. Exports in evals/archive/.
   #124's single run of the unchanged prompt, half a minute earlier
   (eval-Bfd-2026-12-16T17:02:30), was green.
 
+## Observed numbers (5.4: thinking summaries on, unchanged prompt, 17.12.2026)
+
+extractEmail asks for the thinking as a summary (`display: "summarized"`);
+the prompt is unchanged (docs/decisions/eval-harness.md, Thinking
+summaries). Ten runs on Felix's Mac (eval-bXd-2026-12-17T15:55:34), judged
+per check against the 21 baseline runs, Fisher one-sided.
+
+- 220 results, 0 errors. Tokens 429,230 prompt (as in the ten runs of the
+  unchanged prompt on 16.12.2026: the setting adds none) / 39,601
+  completion (40,178 then). About 2 min 20 s at concurrency 4 (start
+  15:55:34 UTC, file written 15:57:52); per request median 2.2 s, slowest
+  6.8 s.
+- No check harmed, and no guarded check wrong in any run. Better by the
+  table: E-12 deadlineStated 8/10 (8/21, p = 0.035); the check has always
+  swung (23/40 in 3.7 to 5.1, 1/10 on 16.12.2026), and with 330 checks
+  compared one such result is expected by chance. Within chance: E-12
+  intents.complaint 6/10 (18/21), E-16 intents.other 8/10 (18/21), E-17
+  intents.complaint and .other 9/10 (20/21), E-08 deadlineStated 7/10
+  (14/21), E-14 requestedAction 0/10 (2/21).
+- Summaries in 121 of 220 answers: none in any run of E-01, E-03, E-08,
+  E-10, E-15 and E-19, one in every run of E-02, E-04, E-07, E-12, E-14,
+  E-16, E-17 and E-18 (adaptive thinking: the model thinks when it finds
+  the email hard). 59 to 779 characters, median 247.
+- What they say about the wrong checks (a summary is evidence, not proof):
+  - E-16 `other` (2 runs): the return label is not among the document
+    types the `intents` description lists, so `other`. In the other eight
+    runs the label "belongs to" the cancellation or the complaint.
+    `complaint` stands for the wrong item in all ten; no summary weighs it
+    as the reason for the cancellation.
+  - E-18 `order_status` (10 runs): the missing goods read as a question
+    where the delivery is; some summaries doubt `invoice_question` because
+    the description allows it "only" for the content or correctness of an
+    invoice ("points more to payment terms than to the invoice's content").
+  - E-12 `complaint` (4 runs): the demand for a credit note.
+  - E-17 `other` (1 run): a refund fits no category "since there's no
+    explicit complaint narrative".
+- The export replaced the baseline (evals/README.md, Does every run go into
+  the baseline?); the 5.2 export and the two files of CI #121 moved to
+  evals/archive/. 10 runs per email, 320 of 330 checks guarded: E-12
+  orderNumbers is 10/10 again (`[]` once in the 21 runs before).
+
 ## Observed numbers (22-case set, CI, from 06.10.2026)
 
 - First CI eval runs on main (one run each, gate green): 06.10 eval-nmJ 16/22
@@ -278,6 +319,19 @@ the two files of CI #121), Fisher one-sided. Exports in evals/archive/.
   5.2), E-14 requestedAction 0/10 (2/10), E-12 intents.complaint 10/10 (8/10),
   E-17 intents.complaint and intents.other 10/10 (9/10). Field checks per run
   301–304 of 308; emails fully right 16–18 of 22.
+- False alarm, scheduled run of 18.12.2026 on 380e016
+  (eval-6LG-2026-12-18T09:49:43). Gate red on E-16 intents.document_request
+  (21/21 in the baseline of 16.12.2026): `["complaint", "cancellation",
+  "document_request"]`. Nothing had changed since CI #126, green on the same
+  commit. The same prompt gave this answer before, 1/10 in 5.1 (2/10 under
+  5.3's wording 2), and 0/10 in the ten runs of 17.12.2026 (thinking
+  summaries on, same prompt), so the check isn't broken. Not confirmed with
+  ten runs of its own, and its export not added to the baseline (evals/
+  README.md, Does every run go into the baseline?): those ten runs of
+  17.12.2026 became the baseline the same day, and 5.4 changes the prompt
+  for this answer (the return label, POLICY.md v1.3), so its export replaces
+  the baseline again. If 5.4 is not adopted, the red export goes into the
+  baseline then.
 - Tokens per run 42,924 input / 3,937–4,189 output, about 12.5–12.8 US cents. Eval
   step 15–17 s at concurrency 4; whole CI run 57–83 s.
 - Step 5 demo (branch demo/break-prompt, deleted afterwards): removing "Do not

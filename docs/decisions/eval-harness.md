@@ -27,4 +27,33 @@ CLAUDE.md, "Where things are", lists the exceptions.
   Letting the error propagate, or logging and rethrowing, is fine. Returning a
   default (empty arrays, `other`) is not: it turns a failure into a
   plausible-looking wrong answer.
-- extractEmail returns `{ output, usage }` and prints nothing (see Conventions).
+- extractEmail returns `{ output, usage, thinkingSummary }` and prints nothing (see Conventions; `thinkingSummary` since 17.12.2026, Thinking summaries below).
+
+## Thinking summaries (Module 5.4, 17.12.2026)
+
+- extractEmail asks for `thinking: { type: "adaptive", display: "summarized" }`
+  (providerOptions) and returns the summary as `thinkingSummary`; the promptfoo
+  provider puts it into each result's metadata, so every export keeps it
+  (`response.metadata.thinkingSummary`). Felix's question: why guess what the
+  model did when its reasoning can be read?
+- Why it was missing: on claude-sonnet-5 the API's default is
+  `display: "omitted"`, thinking without its text. The request sent no
+  `thinking` field, and extractEmail kept only the answer and the usage.
+- What it is: a summary of the thinking, written by another model (Anthropic's
+  docs, Thinking, Controlling thinking display), never the thinking itself.
+  The thinking tokens are billed the same either way; the summaries make each
+  request slower, not dearer.
+- What it is for: choosing what a diagnosis run tests. A summary suggests
+  which sentence an answer leaned on, but it doesn't prove it: it can leave
+  out what moved the answer. The diagnosis run tests it, and the wording of a
+  fix still comes from POLICY.md in general words, never from a summary.
+- Measured before adoption: ten runs of the unchanged prompt with summaries
+  on, no check harmed (docs/measurements.md, 5.4). The setting changed the
+  extraction stage's request, so the export replaced the baseline.
+- In production a summary of a customer email is customer data, handled like
+  the email. processEmail ignores it for now; Module 8's trace viewer is
+  where it would be shown.
+- Rejected: a field in the answer for the model's reasoning. It would change
+  the task the model does, and with it the answers the eval measures.
+  `display: "updates"` (beta) is for progress between tool calls; the
+  extractor calls none.

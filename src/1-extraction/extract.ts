@@ -24,12 +24,23 @@ export type ExtractOptions = {
 };
 
 /**
- * Sends one email to the model and returns the extraction and the token usage.
+ * Sends one email to the model and returns the extraction, the token usage
+ * and the thinking summary.
  *
  * "Printing"
  * Printing is the caller's job:
- * process-golden-email.ts prints both,
- * the promptfoo provider passes them on to promptfoo.
+ * process-golden-email.ts prints the extraction and the usage,
+ * the promptfoo provider passes all three on to promptfoo.
+ *
+ * "Thinking summary"
+ * claude-sonnet-5 thinks before it answers, and by default the API returns
+ * that thinking with its text left out (`display: "omitted"`). Asked for
+ * `"summarized"`, it returns a summary of the thinking, written by another
+ * model: not the thinking itself, and not proof of why the model answered as
+ * it did. The thinking tokens are billed the same either way. Anthropic's
+ * docs describe the setting as changing what comes back, not how the model
+ * thinks (Building with Claude, Thinking, Controlling thinking display).
+ * `undefined` when the response has no thinking text.
  *
  * "Errors"
  * Errors from generateText are not caught here and reach the caller as they are.
@@ -47,13 +58,16 @@ export async function extractEmail(
     maxRetries = 2,
   } = options;
   const anthropic = createAnthropic({ fetch: options.fetch });
-  const { output, usage } = await generateText({
+  const { output, usage, reasoningText } = await generateText({
     model: anthropic(model),
     output: Output.object({ schema: emailExtractionSchema }),
     messages: [{ role: "user", content: `Email:\n${emailText}` }],
     instructions,
     maxOutputTokens: 2000,
     maxRetries,
+    providerOptions: {
+      anthropic: { thinking: { type: "adaptive", display: "summarized" } },
+    },
   });
-  return { output, usage };
+  return { output, usage, thinkingSummary: reasoningText };
 }

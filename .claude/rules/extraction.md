@@ -60,6 +60,11 @@ Read before changing:
   thinking budget and no off switch. Run-to-run variance is therefore irreducible by
   configuration: measure it with repeated runs, do not try to eliminate it.
   Measured in 3.7: see Noise and comparing runs.
+- claude-sonnet-5 returns its thinking without text unless asked
+  (`display: "omitted"` is its default). extractEmail asks for
+  `"summarized"`: a summary written by another model, billed the same,
+  slower. Read it to choose a diagnosis, never as proof
+  (docs/decisions/eval-harness.md, Thinking summaries).
 - Anthropic `output_tokens` already includes thinking tokens. Gemini's
   `thoughtsTokenCount` is additive on top of `candidatesTokenCount`. Do not sum them
   the same way.

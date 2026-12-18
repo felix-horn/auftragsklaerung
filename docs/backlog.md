@@ -8,9 +8,10 @@ the exceptions.
 ## Open experiments
 
 Each changes one thing and is judged per check against the current baseline
-in evals/baseline/ (Noise and comparing runs): since 14.12.2026 the 5.2 ten
-runs, since 16.12.2026 with the two files of a false alarm added, 21 runs in
-all (before them 5.1, 4.8 and 3.7). Each target's count says which baseline
+in evals/baseline/ (Noise and comparing runs): since 17.12.2026 the ten runs
+with thinking summaries (5.4); from 14.12.2026 the 5.2 ten runs, from
+16.12.2026 with the two files of a false alarm added, 21 runs in all (before
+them 5.1, 4.8 and 3.7). Each target's count says which baseline
 it comes from. Module 5 of the roadmap runs two of them, in this order:
 Unnamed numbers (5.3), Reason vs. request (5.4). Step 5.5 then brings the rest
 of the prompt in line with POLICY.md in one change (Prompt in line with

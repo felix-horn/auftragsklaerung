@@ -13,7 +13,7 @@ export default class ExtractionStageProvider implements ApiProvider {
 
   async callApi(prompt: string): Promise<ProviderResponse> {
     try {
-      const { extraction, usage } = await runExtractionStage(
+      const { extraction, usage, thinkingSummary } = await runExtractionStage(
         prompt,
         extractEmail,
       );
@@ -24,6 +24,9 @@ export default class ExtractionStageProvider implements ApiProvider {
           completion: usage.outputTokens, // includes the thinking tokens
           total: usage.totalTokens,
         },
+        // Kept in the export as response.metadata.thinkingSummary, for reading
+        // what the model weighed when a check fails. No check reads it.
+        metadata: { thinkingSummary },
       };
     } catch (error) {
       // The model answered, but not with an answer that fits the schema.
