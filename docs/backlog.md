@@ -12,11 +12,15 @@ in evals/baseline/ (Noise and comparing runs): since 17.12.2026 the ten runs
 with thinking summaries (5.4); from 14.12.2026 the 5.2 ten runs, from
 16.12.2026 with the two files of a false alarm added, 21 runs in all (before
 them 5.1, 4.8 and 3.7). Each target's count says which baseline
-it comes from. Module 5 of the roadmap runs two of them, in this order:
-Unnamed numbers (5.3), Reason vs. request (5.4). Step 5.5 then brings the rest
-of the prompt in line with POLICY.md in one change (Prompt in line with
-POLICY.md, below). The others wait for the larger golden set (Module 6
-onward). Prefix assignment, here until 5.2, was done in 5.2 as a fix in code,
+it comes from. Module 5 of the roadmap ran two of them, Unnamed numbers (5.3)
+and Reason vs. request (5.4); each paused for a side effect on a rule the
+prompt leaves open. Since 19.12.2026 (Felix's proposal; decisions/
+noise-and-comparing-runs.md, Specification gaps first) step 5.5 rewrites the
+whole prompt from POLICY.md and LABELLING.md in one change. It takes in
+Unnamed numbers, Reason vs. request, Deadline extent, Sender premise, Null
+example and Prompt in line with POLICY.md, below; what still fails after it
+gets error analysis before any experiment. The others wait for the larger
+golden set (Module 6 onward). Prefix assignment, here until 5.2, was done in 5.2 as a fix in code,
 not an experiment: the extraction stage sorts the extractor's numbers by
 prefix (Pipeline; measurements.md, 5.2 baseline).
 
@@ -52,6 +56,10 @@ prefix (Pipeline; measurements.md, 5.2 baseline).
   `intents.order_status` 0/10; `intents.cancellation` and `intents.other`
   10/10 on both, so guarded. Since 16.12.2026 E-16 `intents.other` is not:
   18/21 after the false alarm of 15.12.2026 (measurements.md, CI).
+  18.12.2026, with v1.3 for the return label and the due date in
+  `invoice_question`: E-16 complaint 6/10, E-18 order_status 9/10, but E-08
+  lost „bis“ in its deadline (0/10), which diagnosis runs traced to R-04.
+  Not adopted; into the rewrite of 5.5 (measurements.md, 5.4).
 - Unnamed numbers (R-09 Stufe 2 and 3), Module 5.3: say in the number
   descriptions that a number without a prefix goes into the list the customer
   names it for, and into neither list when the customer names it as neither.
@@ -64,7 +72,8 @@ prefix (Pipeline; measurements.md, 5.2 baseline).
   variant C, without both, fixed E-07 (10/10) but harmed E-16
   intents.other (4/10 against 18/21). Paused: 5.4 first, since E-16's
   intents are its target; then C again against 5.4's baseline
-  (measurements.md, 5.3). C's wording, unchanged for the second run:
+  (measurements.md, 5.3). 19.12.2026: no second run; C's rules go into the
+  rewrite of 5.5. C's wording, unchanged for the second run:
   - orderNumbers: "The order numbers this email is about. Empty array if
     none is present. Exactly one entry if the email refers unambiguously to
     a single order. Multiple entries only if it is genuinely unclear which
@@ -90,6 +99,9 @@ prefix (Pipeline; measurements.md, 5.2 baseline).
   1/10 in the ten runs of 16.12.2026) and E-08 (5/10, "Freitag" 5×; 8/10 in
   5.1 and on 16.12.2026). From 5/10 or 6/10, an improvement
   counts only at 10/10 (Fisher, one-sided, computed 14.12.2026).
+  19.12.2026: into the rewrite of 5.5. It is LABELLING.md's convention for
+  `deadlineStated`, so a specification gap, and 5.4 showed what leaving it
+  open costs (E-08 0/10 after R-04).
 - Prompt in line with POLICY.md, Module 5.5 (Felix's observation, Claude's
   comparison rule by rule, Felix's approval, 14.12.2026): the schema
   descriptions date from Module 2, before POLICY.md. One change, in general
@@ -119,7 +131,14 @@ prefix (Pipeline; measurements.md, 5.2 baseline).
   email has that situation, so only harm can be measured. Felix preferred to
   wait for the larger golden set; Claude's call: 5.5, which exists for such
   sentences. A replacement in R-08's general words was run once, inside
-  variant M of 5.3 (measurements.md).
+  variant M of 5.3 (measurements.md). 19.12.2026: becomes the rewrite of the
+  whole prompt, system prompt and every description, from POLICY.md and
+  LABELLING.md. It also takes in Reason vs. request (with v1.3 and the due
+  date), the rules of Unnamed numbers (C) and Deadline extent. The rule above,
+  adopted unless a check gets significantly worse, no longer fits: the old
+  prompt contradicts POLICY.md, so its baseline isn't the standard. The
+  adoption rule is fixed with the text (decisions/noise-and-comparing-runs.md,
+  Specification gaps first).
 
 ## Deferred design questions
 

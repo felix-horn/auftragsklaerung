@@ -37,7 +37,7 @@ The baseline has to exist before CI can give a verdict. The two golden-set scrip
 
 ## Scripts
 
-Each is an npm script, started from the repo root; the file it runs is in `scripts/`, named after it (`eval:gate` → `eval-gate.ts`). They follow the eval's two uses: first the golden-set scripts, which are part of neither; then `eval`, part of both; then `eval:report`, which making the baseline adds; last `eval:needed` and `eval:gate`, which CI runs before and after its eval.
+Each is an npm script, started from the repo root; the file it runs is in `scripts/`, named after it (`eval:gate` → `eval-gate.ts`). They follow the eval's two uses: first the golden-set scripts, which are part of neither; then `eval`, part of both; then `eval:report`, which making the baseline adds, and `eval:summaries`, which reading a failed check adds; last `eval:needed` and `eval:gate`, which CI runs before and after its eval.
 
 | Script | What it does | Run by, and when | API |
 |---|---|---|---|
@@ -46,6 +46,7 @@ Each is an npm script, started from the repo root; the file it runs is in `scrip
 | `npm run eval` | one eval run: 22 emails, 15 checks each | CI: every push that changes an eval input, every night, on demand. A developer: a first look at a few emails | 22 calls, about 12.5 US cents |
 | `npm run eval -- --repeat 10 -o <file>.json` | ten eval runs in one eval, written to one file | a developer: a new baseline, an experiment, a red CI run with nothing changed | 220 calls, about 1.25 US dollars |
 | `npm run eval:report -- <export.json>` | each check over all runs of an export | a developer, after every ten-run eval | no |
+| `npm run eval:summaries -- <export.json> <email id>` | one email's answer and thinking summary in each run of an export | a developer, when a check failed or moved | no |
 | `npm run eval:needed -- <before> <after>` | whether a push needs the eval | CI, on every push, before the eval. A developer: before a push | no |
 | `npm run eval:gate -- <export.json>` | one eval run against `baseline/`: green, red or no verdict | CI, after every eval. A developer: on a CI run's export | no |
 
@@ -173,7 +174,7 @@ E-07, run 2 of 10
     deadlinePresent  ✓
 ```
 
-All ten runs of E-07 look like this. The email and the labels are the same in every run; only the answer and the ✓ and ✗ could change. A real result holds all 15 checks; in the file, the labels are under `testCase.metadata.labels`, the answer under `response.output`, and the checks under `gradingResult.componentResults` (`pass`, `reason`). Since 17.12.2026 the thinking summary is under `response.metadata.thinkingSummary`, missing where the model didn't think (`docs/GLOSSARY.md`, thinking summary). What the gate takes from it: *What the gate compares*, below.
+All ten runs of E-07 look like this. The email and the labels are the same in every run; only the answer and the ✓ and ✗ could change. A real result holds all 15 checks; in the file, the labels are under `testCase.metadata.labels`, the answer under `response.output`, and the checks under `gradingResult.componentResults` (`pass`, `reason`). Since 17.12.2026 the thinking summary is under `response.metadata.thinkingSummary`, missing where the model didn't think (`docs/GLOSSARY.md`, thinking summary); `npm run eval:summaries` prints them. What the gate takes from it: *What the gate compares*, below.
 
 ### `npm run eval:report`
 
@@ -227,6 +228,28 @@ It has three parts:
 3. **The confidence of every intent the model reported, next to the label:** whether a low confidence goes with a wrong intent. In the baseline, both reports below 0.6 were intents the label doesn't have.
 
 **Code:** `scripts/eval-report.ts` reads and prints; `report/report.ts` counts.
+
+### `npm run eval:summaries`
+
+**What it does.** Prints, for one email of an export, each run's answer on one line, its output tokens and the model's thinking summary (`docs/GLOSSARY.md`, thinking summary). Where a run has no summary, it says why: the model didn't think, or the export is from before 17.12.2026, when summaries weren't requested.
+
+**Run by, and when.** A developer, when a check failed or moved: step 4 of *Running an experiment* starts here, and so does the error analysis of a new baseline.
+
+**Why.** A summary suggests what the model weighed, which a check's ✗ doesn't show. It proves nothing: another model writes it, and it can leave out what moved the answer (`docs/decisions/eval-harness.md`, Thinking summaries). Whether the model thought at all shows only here: in the export, `response.tokenUsage.completionDetails.reasoning` is always 0, because the provider reports only prompt and output tokens and Anthropic counts the thinking inside the output tokens. A run with no summary and about as many output tokens as the answer alone did not think.
+
+The baseline of 17.12.2026, shortened:
+
+```
+$ npm run eval:summaries -- evals/baseline/eval-5.4-summaries-repeat10.json E-16
+E-16 in eval-bXd-2026-12-17T15:55:34: 10 run(s), 10 with a thinking summary
+
+Run 1 (267 output tokens)
+Answer: {"intents":[{"type":"complaint","confidence":0.8},{"type":"cancellation","confidence":0.9}],"orderNumbers":["A-52140"],…}
+Summary: I'm weighing whether the return label request counts as "other" or falls under the complaint, and I'm settling on keeping complaint and cancellation. …
+…
+```
+
+**Code:** `scripts/eval-summaries.ts` reads and prints; `report/thinking-summaries.ts` picks the lines.
 
 ### `npm run eval:needed`
 
@@ -373,10 +396,12 @@ What this means for us:
 
 The order that came out of 5.3. The reasons are in `docs/decisions/noise-and-comparing-runs.md`, the runs in `docs/measurements.md` (5.3).
 
+An experiment is for a generalization failure: the prompt states what `POLICY.md` and `LABELLING.md` decide, and the model still gets it wrong. When the prompt doesn't state it, the failure is a specification failure: write the rule into the prompt instead, all such rules in one change (`docs/GLOSSARY.md`; `docs/decisions/noise-and-comparing-runs.md`, Specification gaps first, 19.12.2026).
+
 1. **Fix the wording and the decision rule before the run:** the target check, what counts as harmed, and what each outcome leads to. A rule set after the result can be bent toward it.
 2. **One full ten-run eval of the whole change,** judged per check against `baseline/`. Read every check that moved, not only the target: in 5.3 a change to the number descriptions moved the intents of other emails.
 3. **A guarded check that fails gets a closer look, even when the table says "not harmed".** Ten runs can't tell a check that never fails from one that fails 1 time in 5. Look at its history in `archive/` (runs of the same prompt and model are comparable, runs of an earlier prompt only context), at whether the changed text gives it a reason, and run a diagnosis.
-4. **If checks moved: diagnosis runs before a new wording.** First read the thinking summaries of the moved checks in the export (*What an eval writes*): they suggest which sentence to suspect, and prove nothing. Variants that each leave out one suspect sentence, run on the emails whose checks moved only, plus a control run of the unchanged prompt right before or after them, which tells the change from drift (`docs/GLOSSARY.md`). For example `npm run eval -- --filter-pattern 'E-(07|21)' --repeat 10 -o eval-variant-a.json`: ten runs per email, about 7 US cents per email. A diagnosis run decides nothing.
+4. **If checks moved: diagnosis runs before a new wording.** First read the thinking summaries of the moved checks (`npm run eval:summaries`): they suggest which sentence to suspect, and prove nothing. Variants that each leave out one suspect sentence, run on the emails whose checks moved only, plus a control run of the unchanged prompt right before or after them, which tells the change from drift (`docs/GLOSSARY.md`). For example `npm run eval -- --filter-pattern 'E-(07|21)' --repeat 10 -o eval-variant-a.json`: ten runs per email, about 7 US cents per email. A diagnosis run decides nothing.
 5. **A full ten-run eval of the chosen wording decides.** Its export goes into `baseline/` if adopted; every other export of the experiment goes to `archive/`.
 
 Not: trying wordings until one scores best. With 22 known emails, that tunes the prompt to the golden set.
@@ -428,7 +453,9 @@ evals/
                           ten-run export, plus two files per false alarm
   archive/                exports that left baseline/, and experiment runs;
                           the gate never reads them (archive/README.md)
-  report/                 report.ts: each check over the runs of one eval
+  report/                 report.ts: each check over the runs of one eval;
+                          thinking-summaries.ts: one email's answers and
+                          thinking summaries
   gate/                   gate.ts: the verdict on one eval run
   eval-needed/            does a push need the eval?
     eval-needed.ts          which changed files are eval inputs
@@ -437,7 +464,7 @@ evals/
   scripts/                what npm run starts, one file per npm script
 ```
 
-Each folder but `baseline/`, `archive/` and `scripts/` holds the code of one group of npm scripts: `golden:check` and `golden:coverage`, `eval`, `eval:report`, `eval:gate`, `eval:needed`. Tests (`*.test.ts`) sit next to the file they test. The scripts read files, refuse what they can't use and print; the logic is in the folders above. `report/`, `gate/` and `eval-needed/` make no API call: the report and the gate read an exported eval, `eval-needed.ts` the files a push changed.
+Each folder but `baseline/`, `archive/` and `scripts/` holds the code of one group of npm scripts: `golden:check` and `golden:coverage`, `eval`, `eval:report` and `eval:summaries`, `eval:gate`, `eval:needed`. Tests (`*.test.ts`) sit next to the file they test. The scripts read files, refuse what they can't use and print; the logic is in the folders above. `report/`, `gate/` and `eval-needed/` make no API call: the report, the summaries and the gate read an exported eval, `eval-needed.ts` the files a push changed.
 
 Pipeline code never imports from `evals/`; scripts and tests may import the golden set.
 

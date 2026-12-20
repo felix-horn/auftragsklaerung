@@ -279,6 +279,56 @@ per check against the 21 baseline runs, Fisher one-sided.
   evals/archive/. 10 runs per email, 320 of 330 checks guarded: E-12
   orderNumbers is 10/10 again (`[]` once in the 21 runs before).
 
+## Observed numbers (5.4: R-04, return label and due date; diagnosis, 18./19.12.2026)
+
+The change (docs/backlog.md, Reason vs. request): the `intents` description
+gets R-04's test for several intents in place of "handled by different
+people", the rule that a reason is no intent of its own, and R-04's
+tie-breaker; `document_request` gets v1.3 (a document that only arises while
+another request is handled, Felix's observation); `invoice_question` gets the
+due date (Rechnungsfrage, Claude's call from the thinking summaries). Ten
+runs on Felix's Mac (eval-ySh-2026-12-18T13:17:01), judged per check against
+the baseline of 17.12.2026 (ten runs).
+
+- 220 results, 0 errors. Tokens 452,330 prompt / 39,528 completion, about
+  1.30 US dollars. Thinking summaries in 136 of 220 answers.
+- Better: E-16 intents.complaint 6/10 (0/10, p = 0.005), E-18
+  intents.order_status 9/10 (0/10, p < 0.001), E-12 intents.complaint 10/10
+  (6/10, p = 0.043). E-16 intents.other 10/10 (8/10). No guarded check
+  wrong.
+- Harmed: E-08 deadlineStated 0/10, "Freitag" 10× (7/10, p = 0.002); E-12
+  deadlineStated 0/10, "30.04." 10× (8/10, p < 0.001). E-04 kept „bis
+  morgen“ 10/10. E-08 thought in no run (101 output tokens each time); E-12's
+  summaries name the deadline without weighing its wording.
+- On E-16 the summaries put the return label with the cancellation in every
+  run; the four runs that still add `complaint` read the wrong item as a
+  complaint, which the prompt doesn't define.
+- Diagnosis (evals/README.md, Running an experiment, step 4), E-08, E-12,
+  E-16 and E-18, ten runs each, on 19.12.2026 (eval-nna, eval-G2Y, eval-25u,
+  eval-VxF; together 322,400 / 46,546 tokens, about 1.11 US dollars).
+  Right out of ten:
+
+  | Check | Baseline | 5.4 | control | no R-04 | no return label | no due date |
+  |---|---|---|---|---|---|---|
+  | E-08 deadlineStated | 7 | 0 | 5 | 8 | 0 | 2 |
+  | E-12 deadlineStated | 8 | 0 | 2 | 2 | 1 | 3 |
+  | E-16 intents.complaint | 0 | 6 | 0 | 0 | 6 | 8 |
+  | E-18 intents.order_status | 0 | 9 | 0 | 0 | 8 | 5 |
+
+  E-08 loses „bis“ with the R-04 change: kept in 2 of 30 runs with it, 20
+  of 30 without (p < 0.001). E-12's loss is not 5.4's: the control dropped
+  it too (2/10); with R-04 4 of 30, without 4 of 20 (p = 0.40). R-04 moves
+  the targets (both 0/10 without it); the due date helps E-18 (9/10 with,
+  5/10 without).
+- Not adopted. The outcome fixed before the diagnosis, a deciding run
+  without the change found, assumed a side sentence; the change found is
+  R-04, 5.4's core, and leaving it out would keep the sentence that
+  contradicts POLICY.md. The prompt never says how much of a deadline to
+  quote (LABELLING.md does), and R-04 tipped that open choice. On
+  19.12.2026 the step-by-step experiments end: 5.5 rewrites the whole prompt
+  from POLICY.md and LABELLING.md (decisions/noise-and-comparing-runs.md,
+  Specification gaps first). The five exports are in evals/archive/.
+
 ## Observed numbers (22-case set, CI, from 06.10.2026)
 
 - First CI eval runs on main (one run each, gate green): 06.10 eval-nmJ 16/22

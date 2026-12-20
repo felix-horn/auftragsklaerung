@@ -83,3 +83,34 @@ CLAUDE.md, "Where things are", lists the exceptions.
 - Runs of an earlier prompt are context, not baseline (5.3): once the prompt
   changes, a check's history under the old prompt says how it behaved then.
   Exports that leave evals/baseline/ are kept in evals/archive/ (ci.md).
+- Specification gaps first (Module 5.4, 19.12.2026; Felix's proposal after
+  5.3 and 5.4 each paused for a side effect on another rule, Claude's call
+  on the research). A failure is a specification failure when the prompt
+  doesn't state what POLICY.md or LABELLING.md decides, or contradicts it,
+  and a generalization failure when the prompt states it and the model still
+  fails (Shankar and Husain, Evals for AI Engineers: the gulfs of
+  specification and generalization). Specification failures are fixed by
+  writing the rules into the prompt, all of them in one change; experiments
+  (evals/README.md, Running an experiment) are for generalization failures.
+  Step 5.5 rewrites the system prompt and every description from POLICY.md
+  and LABELLING.md, each rule in one place, in general words, never their
+  examples; the policy owner reviews the text against POLICY.md; one ten-run
+  eval makes the new baseline; then error analysis (GLOSSARY.md) classes and
+  counts what still fails, ranked by what it breaks downstream. Why:
+  - The prompt dates from Module 2, before POLICY.md, so most failing checks
+    were specification failures. One experiment per rule is slow, and each
+    change tipped another field the prompt left open: wording C of 5.3 moved
+    E-16's `other` (the return label, which the prompt doesn't place), and
+    R-04 in 5.4 cost E-08 its „bis“ (how much of a deadline to quote is in
+    LABELLING.md, not in the prompt; measurements.md, 5.4).
+  - Changing one factor at a time can't detect interactions between factors;
+    a factorial design can, but six descriptions at two settings each are 64
+    combinations. Closing the gaps needs no order: the target is POLICY.md,
+    not a score.
+  - The old baseline isn't the standard for the rewrite: that prompt
+    contradicts POLICY.md in places, so an answer it gets right can be right
+    for the wrong reason. The rewrite's adoption rule is fixed with its text.
+  - Rejected: going on with one experiment per rule (Module 5's plan from
+    14.12.2026, Claude's); and, for 5.4, splitting R-04 further to find a
+    sentence that doesn't tip E-08, which would choose POLICY.md sentences by
+    their side effect on one email while the next change could tip it again.

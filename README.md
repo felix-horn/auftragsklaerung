@@ -130,8 +130,8 @@ ownership in `.github/CODEOWNERS`).
 
 The four checks that are wrong in every run are known: E-07's bare number, an
 intent too many on E-16 and on E-18, and E-14's requested action (right in 2 of
-21 runs before 17.12.2026). Module 5 works on each: E-07, E-16 and E-18 in
-experiments, E-14 in step 5.5 (`docs/backlog.md`, Open experiments).
+21 runs before 17.12.2026). Module 5.5 rewrites the prompt from `POLICY.md`,
+which covers all four (`docs/backlog.md`, Open experiments).
 `npm run eval:report` lists them.
 
 **CI gate.** GitHub Actions runs on every push, every night and on demand:
@@ -151,7 +151,7 @@ followed, and the gate turned the build red.
 
 ## Status
 
-As of 02.12.2026. Built module by module along a self-designed curriculum.
+As of 19.12.2026. Built module by module along a self-designed curriculum.
 
 | Module | Content | Status |
 |---|---|---|
@@ -159,7 +159,7 @@ As of 02.12.2026. Built module by module along a self-designed curriculum.
 | 2 | Structured outputs and schema design | done, tag `module-2` |
 | 3 | Evals: `POLICY.md`, golden set, promptfoo, noise measurement, CI gate | done, tag `module-3` |
 | 4 | The ERP: ways to use a tool, mock ERP, contract, permission rules, the whole pipeline | done, tag `module-4` |
-| 5 | Eval checks per intent type and for deadline presence, with a new ten-run baseline; then prompt experiments, each judged against it | in progress |
+| 5 | Eval checks per intent type and for deadline presence; rules decided in code; two prompt experiments with diagnosis runs; thinking summaries in the eval; then the whole prompt rewritten from `POLICY.md`, error analysis, and experiments for what still fails | in progress |
 | 6 | Retrieval over the company's terms of delivery, returns and warranty: pgvector, hybrid search, recall@k | planned |
 | 6b | German reply drafts; an LLM-as-judge rubric in CI | planned |
 | 7 | Webhook ingestion, idempotency, retries, dead letters, fallback model | planned |
@@ -207,6 +207,7 @@ cp .env.example .env   # add ANTHROPIC_API_KEY for the API commands
 | `npm run golden:check` | validates the golden set | no |
 | `npm run golden:coverage` | which golden emails exercise each rule situation, and the gaps | no |
 | `npm run eval:report -- evals/baseline/eval-5.4-summaries-repeat10.json` | the ten-run baseline, check by check | no |
+| `npm run eval:summaries -- evals/baseline/eval-5.4-summaries-repeat10.json E-16` | one email's answers and the model's thinking summaries, run by run | no |
 | `npm run erp`, then `npm run process:golden-email -- E-06 einkauf@kessler-fluidtechnik.example` in a second terminal | one golden email through the whole pipeline, as if sent from that address | 1 request, about half a US cent |
 | `npm run eval` | one eval run, as in CI | 22 requests, about 12.5 US cents |
 | `npm run eval -- --repeat 10 -o eval-repeat10.json`, then `npm run eval:report -- eval-repeat10.json` | ten runs, as for the baseline, check by check | 220 requests, about 1.25 US dollars |

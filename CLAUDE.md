@@ -74,8 +74,8 @@ This file holds what every session needs. The rest moved out of it on
   change a decision there; the Claude Code rule of the area names it.
 - docs/measurements.md: every measured number (tokens, cost, eval runs, CI
   runs).
-- docs/backlog.md: Open experiments (Module 5 runs two of them) and
-  Deferred design questions.
+- docs/backlog.md: Open experiments (Module 5.5 takes most into one rewrite
+  of the prompt) and Deferred design questions.
 - README.md in src/, tests/, evals/, mock-erp/ and docs/: each folder's map.
   docs/GLOSSARY.md: the terms. docs/EXPLANATIONS.md: one-minute answers to
   why questions (see Conventions, Documentation).

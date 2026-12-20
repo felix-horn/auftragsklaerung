@@ -109,6 +109,10 @@ Read before changing:
 - `npm run eval:report -- <export.json>` — evals/scripts/eval-report.ts over an exported eval:
   checks not right in every run, totals per run and over all runs, intent
   confidences next to the labels. No API call; refuses an eval with ERRORs.
+- `npm run eval:summaries -- <export.json> <email id>` — evals/scripts/eval-summaries.ts:
+  each run's answer, output tokens and thinking summary for one email, or why
+  there is none. No API call. Read it before a diagnosis run; a summary
+  proves nothing (docs/decisions/eval-harness.md, Thinking summaries).
 - `npm run eval:gate -- <export.json>` — the CI gate (see CI) on one eval run:
   red if a check is wrong that was right in every run in
   evals/baseline/ (all exports there added up). No API call. Exit

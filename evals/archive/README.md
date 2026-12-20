@@ -28,3 +28,8 @@ npm run eval:report -- evals/archive/eval-4.8-repeat10.json
 | `eval-5.2-repeat10.json` | eval-Fza-2026-12-14T18:24:37 | Baseline from 14.12. to 17.12.2026: the numbers sorted by prefix in code (5.2), ten runs |
 | `eval-ci121-repeat10.json` | eval-7N3-2026-12-16T09:38:30 | In the baseline from 16.12. to 17.12.2026: the ten runs that showed CI #121 was a false alarm |
 | `eval-ci121-red.json` | eval-Qkj-2026-12-15T23:24:56 | In the baseline from 16.12. to 17.12.2026: the red run of CI #121 (one run) |
+| `eval-5.4-repeat10.json` | eval-ySh-2026-12-18T13:17:01 | Experiment 5.4: R-04 in the intents description, v1.3 for the return label, the due date in invoice_question; ten runs; not adopted (E-08 deadlineStated harmed) |
+| `eval-5.4-diagnosis-control.json` | eval-nna-2026-12-19T00:28:16 | 5.4 control run: the unchanged prompt on E-08, E-12, E-16 and E-18, ten runs each |
+| `eval-5.4-diagnosis-no-r04.json` | eval-G2Y-2026-12-19T00:28:55 | 5.4 diagnosis run: 5.4 without the R-04 change |
+| `eval-5.4-diagnosis-no-return-label.json` | eval-25u-2026-12-19T00:29:28 | 5.4 diagnosis run: 5.4 without the return-label sentence |
+| `eval-5.4-diagnosis-no-due-date.json` | eval-VxF-2026-12-19T00:30:05 | 5.4 diagnosis run: 5.4 without the due date |
