@@ -1,0 +1,141 @@
+# Eval-driven development, step by step
+
+As of 21.12.2026. A process for any LLM feature whose answers can be checked, written in Module 5.4 from what this project learned and from published practice. From Module 5.5 on, this repository follows it, starting at step 7.
+
+## How to use this guide
+
+Twenty-seven steps take an LLM feature from a written specification to a prompt that implements it, a measurement that shows what changed, and a way to fix failures without breaking something else. Follow them in order; steps 12 to 23 repeat after every adopted change.
+
+The examples come from an email-triage extractor: German customer emails in; intents, order and customer numbers, requested action and deadline out. Three words are used throughout:
+
+- **Check:** one field of one test case, compared with its expected value.
+- **Run:** one pass of all test cases through the system.
+- **Prompt:** everything the model receives besides the input: the system prompt and the output schema with its field names, allowed values and field descriptions.
+
+## Specify before writing any prompt
+
+Write down what a right answer is before anything produces answers; the prompt comes after these four steps, never before.
+
+1. **Write the business specification (POLICY).** The domain owner writes, in business language and independent of any prompt, every rule that decides a value: each category with what it includes and what it excludes, each rule with a stable ID, a version number, and a list of known gaps.
+   - Write each rule so that two people who read only this document decide every case the same way. Test it on a colleague before going on.
+   - Keep examples in it invented, never taken from test cases.
+   - Example: "A fact that only gives the reason for another request is not a request of its own" is a rule; "the email about part 7745-B has one intent" is not.
+2. **Write the labelling guide (LABELLING).** It says how a decision already made under POLICY is written down, so that two annotators who agree on the business decision also write the same value. It contains no business rules and no solution for any test case. It has three kinds of content, and only some of them reach the prompt later (step 7):
+   - **Names:** the field names and code values the system uses for each POLICY term (Reklamation → `complaint`). These become the schema's names; the meaning of each comes from POLICY. A code value is a name, not a definition.
+   - **Conventions per field:** how a value is written: a set or a list, each value once, the exact extent (a deadline is the time together with the word that introduces it, without the verb), numbers exactly as written without surrounding words, the language and form of free text. These go into the prompt, because the eval compares exactly this form.
+   - **The annotators' procedure:** the order of labelling, what to do after 30 seconds of doubt, label metadata (policy version, notes), fields the model never produces (a value computed in code), and the table of which question belongs where. These stay out of the prompt.
+3. **Define the success criteria.** They say what counts as success for the whole system, before any test case exists:
+   - **Correctness:** POLICY plus LABELLING decide what a right answer is for any input. The expected outputs of the test cases are not the criteria; they are the criteria applied to concrete inputs.
+   - **How each field is compared:** exactly, as a set, or only whether a value is present.
+   - **Targets:** what share of checks must be right, and which errors are never acceptable (another customer's data, a wrong order number that triggers a wrong lookup).
+   - **Limits:** cost and latency per input.
+4. **Build the test set.** Collect realistic inputs, then label them from POLICY and LABELLING alone. The order is always criteria, then inputs, then expected outputs.
+   - **Coverage:** each rule is exercised by several cases, each case exercises several rules, and typical inputs sit next to nasty ones. List the situations each case exercises.
+   - **Independence:** the prompt never influences a label. A second annotator, a person or a model from another family, labels the same inputs from the same two documents. Their agreement before reconciliation measures how clearly POLICY decides; resolve every difference against POLICY, and where POLICY doesn't decide, amend it first, with a new version.
+   - **Traceability:** record for every check which POLICY rule and which LABELLING convention decide it: the check map. Step 16 depends on it.
+   - Each case records the POLICY version it was checked against.
+
+## Build the first version
+
+The first version implements the whole specification at once, on a strong model, with every fixed rule in code; it is the system the first baseline measures.
+
+5. **Choose the model and effort: start strong.** Use the most capable model you can afford for the experiments, with its default settings, thinking included. The first question is whether the task can be done at all; cost comes later (step 27). Settle the model before fine-tuning wording: wording tuned on one model carries over poorly to another, so a later model switch means a new baseline and a new error analysis.
+6. **Decide, per decision, whether code or the model makes it.** Ask: can a fixed rule decide every case POLICY covers, from the form of the text or from facts already extracted? If yes, code decides, and the rule stays out of the prompt. The model extracts facts; code decides what follows from them.
+   - Example: sorting numbers by their prefix ("A-" order, "K-" customer) is code. So is the urgency computed from the deadline and the escalation signals. Whether a sentence is a request or the reason for one needs reading: the model.
+7. **Write the prompt from POLICY and LABELLING, as a whole.**
+   - The system prompt holds what applies to every field: the task, who writes in, the definition of every category.
+   - Each field's description holds that field's rules and its LABELLING convention (step 2).
+   - State each rule once, in one place, in general words. Never use test-case text or the specification's examples; if you add examples, invent them and treat them as a deliberate choice (step 22).
+   - Contradict nothing in POLICY, and leave nothing to the model's choice that POLICY or LABELLING decides. A choice left open is where later changes tip the answer.
+   - Keep a **rule map**: a table of every POLICY rule and LABELLING convention, and where the prompt states it, or "code", or "not the model's". An empty cell is a gap. Update it with every change. Step 16 depends on it.
+8. **Store the model's reasoning.** Ask the API for the model's thinking, or a summary of it, and keep it next to every answer. A wrong check shows what the model answered; the reasoning shows what it weighed. It is evidence, not proof: it can leave out what really moved the answer.
+9. **Build the harness.** One command runs every test case and compares each check with its expected value. Every run is exported with the answers, the reasoning and the token counts. Then decide where the eval reads the answer:
+   - **Who produces a value decides between eval and test.** Whatever the model can change is measured by the eval; a value that code alone produces gets ordinary unit tests. Whether a value has an expected label decides nothing.
+   - **So the eval reads the answer after code that changes the model's answer, and before code that computes something new from it.** Example: sorting the model's numbers into order and customer numbers by prefix changes the model's answer, so the eval runs that code and compares the sorted lists. Urgency computed from the deadline and the escalation signals is a new value: unit tests cover it, and the eval stops before it.
+   - Every code-decided rule (step 6) also gets unit tests of its own, which don't need the model.
+
+## Measure
+
+Measure how much the answers vary on their own, then read the failures before acting on any number.
+
+10. **Measure the noise.** Run the unchanged system ten times. The model gives different answers to the same input, so the totals move between runs with nothing changed (in the example: 145 to 148 of 154 field comparisons). Two consequences:
+    - Never compare single runs.
+    - A comparison is ten runs against ten runs, judged check by check with a fixed statistical test (one-sided Fisher's exact test, α = 0.05). Count what it means before trusting it: against 0 right in 10, a change counts as better only from 4 right in 10.
+11. **Make the baseline.** Those ten runs are the baseline. Sort every check:
+    - **Guarded:** right in every run. A single later run can judge it.
+    - **Wobbling:** right in some runs. Only a new set of ten runs can judge it.
+    - **Always wrong:** the failures to work on.
+12. **Read the outputs before the numbers.** For every failed check, read the answer and the model's reasoning, and write one line saying what went wrong. Don't change anything yet. Together with steps 13 to 23 this is what "test a preliminary prompt against the test cases and refine it" means.
+    - Example note: "listed the return label as a separate `other` intent, because it isn't among the document types the prompt names."
+13. **Expect the criteria to drift.** You need criteria to judge answers, but judging answers is also how you find out what the criteria should be: reading failures shows cases POLICY doesn't decide, or decides in a way the domain owner doesn't want. Then:
+    - The domain owner amends POLICY, with a new version, and the cases the rule touches are labelled again.
+    - A label never changes to match what the model answered; it changes only because POLICY changed.
+    - Example: during labelling it was unclear whether a request for a return label is a document request of its own. POLICY got a sentence saying such a document belongs to the request it comes with (version 1.3).
+
+## Sort every failure
+
+Group the failures by cause, then decide for each group whether the prompt failed to say what the specification says, or the model fails although the prompt says it.
+
+14. **Build the failure taxonomy.** The taxonomy is the list of failure categories, made from the notes of step 12:
+    - Group notes that share a cause, and give each group a name that states the cause, not the field.
+    - Count the failures in each category, across all ten runs.
+    - Example categories: "a reason counted as a request of its own" (two emails, 10 of 10 runs each); "a document that comes with another request counted separately"; "deadline quoted without the word that introduces it"; "action recorded although the sender only reports facts".
+15. **Name the kind of each category.** There are two:
+    - **Specification failure:** the prompt doesn't say what POLICY or LABELLING decides, says it ambiguously, or contradicts it. The fix is to write the rule into the prompt. Example: the deadline came without "bis" because the prompt said "quoted verbatim" but not how much to quote, while LABELLING says the time together with the word that introduces it. Another: the prompt said to list several intents only for "requests that would be handled by different people", while POLICY says one team writes one reply.
+    - **Generalization failure:** the prompt states the rule clearly, and the model still gets some inputs wrong. The fix needs stronger means (step 22). Example: once the prompt says a reason is not a request of its own, the model still lists the reason as a complaint in, say, 2 of 10 runs.
+16. **Decide with the two maps, not by rereading POLICY.** A long POLICY can't be searched by reading it each time; the maps of steps 4 and 7 make the search mechanical:
+    1. Look up the failed check in the check map (step 4): which rules and conventions decide it? Usually one to three.
+    2. Look up each of them in the rule map (step 7): where does the prompt state it? An empty cell is a specification failure, found.
+    3. Read that prompt text with only the test input in front of you, not POLICY. Would a new colleague with only this text write the expected value? If not, or if two readings are possible, it is a specification failure.
+    4. Search the rest of the prompt for the same term or concept. A second statement elsewhere that pulls the other way is a contradiction: a specification failure.
+    5. Read the reasoning. A model that hunts for a rule ("isn't among the listed types", "no category fits a refund") points to a missing or narrow definition.
+    6. If neither POLICY nor LABELLING decides the case, the gap is upstream: step 13, not the prompt.
+    7. Only if the rule is stated clearly, once, without contradiction, and the answer still varies or is wrong, is it a generalization failure.
+    8. In doubt, treat it as a specification failure: making a rule explicit is cheap, and whatever still fails afterwards is a generalization failure for certain.
+17. **Rank the categories.** Rank by how often each fails and by what it breaks downstream. A wrong intent sends an email to the wrong place, and a wrong order number triggers a wrong lookup: high. A deadline written without "bis" changes nothing when only the deadline's presence drives the urgency: low.
+
+## Fix
+
+Close every specification gap in one change; spend experiments, one change at a time, only on generalization failures.
+
+18. **Close all specification gaps in one change.** Write every missing or contradicted rule into the prompt as in step 7, and update the rule map. No order is needed, because the target is POLICY, not a score.
+    - The domain owner reviews the new text against POLICY before anything runs.
+    - Fix the adoption rule before the run. The old baseline is not the standard here, because the old prompt contradicted POLICY: adopt unless the system gets fewer checks right per run overall, and read every check that got worse before adopting.
+    - One ten-run eval; once adopted, it is the new baseline.
+19. **Repeat steps 12 to 17 on the new baseline.** Specification gaps that are still there get the same treatment; what is left is the list of generalization failures.
+20. **Run one experiment per change.** For one generalization category at a time:
+    - Fix the decision rule before the run: what counts as better, what counts as harmed, and what each outcome leads to.
+    - Run one full ten-run eval of the whole change, and compare every check with the baseline, not only the target.
+    - If a guarded check fails even once, compare it with all earlier runs of the same prompt before any verdict; ten runs can't tell a check that never fails from one that fails 1 time in 5.
+    - Never try several wordings and keep the best: on a small test set the winner partly wins by chance and partly because it suits those cases, so its score stops saying anything about inputs you haven't seen.
+21. **If checks moved that you didn't expect, diagnose before rewording.**
+    - Read the reasoning of the checks that moved.
+    - Run variants that each leave out one suspect part, on the moved cases only. Next to them, run the unchanged system as a control, at the same time, so a change on the provider's side isn't mistaken for the effect of your change.
+    - One full ten-run eval of the chosen version decides; the variant runs decide nothing.
+    - If the cause is a choice the prompt leaves open, that is a specification failure: back to step 18.
+22. **Use stronger means for what wording doesn't fix.** Roughly in rising order of cost:
+    - Move the decision into code, if a fixed rule can make it after all (step 6).
+    - Restructure the output: let the model quote the deciding sentence before the value, or split one field into two.
+    - Add invented examples to the prompt, never test cases.
+    - Give the hard decision its own model call.
+    - Use a stronger model or a higher effort setting.
+    - Validate the answer in code and ask again when it breaks a rule.
+    - Send uncertain cases to a person instead of deciding automatically.
+23. **Choose the order of experiments, and watch for interactions.**
+    - Start with the category ranked highest in step 17.
+    - Changing one thing at a time can't detect two changes that affect each other. Testing every combination can, but it multiplies the runs: six parts with two settings each are 64 combinations.
+    - So test a pair together only where you suspect an interaction: four variants (neither, the first, the second, both), on the cases concerned.
+    - Form those suspicions from the reasoning and from checks that moved in an experiment. The reasoning is evidence, not proof.
+
+## Keep it working
+
+Guard what works on every change, keep the baseline current, and make it cheaper only once the failures are understood.
+
+24. **Gate every change in CI.** On every push, and nightly, one run is judged against the guarded checks: one that fails turns the build red. A red build is a reason to look, not proof.
+    - If ten runs of the unchanged system show the check still right nearly always, it was a false alarm: add the red run and those ten runs to the baseline, so that check stops being guarded.
+    - A nightly run of the unchanged system also catches a model that changed on the provider's side.
+25. **Replace the baseline whenever the system changes.** A change to the prompt, the schema, the model, its settings or the code around the model makes a new ten-run eval the baseline, in the same commit. Archive the old exports; their answers are still worth reading.
+26. **Repeat the error analysis after every adopted change, and keep the test set growing.**
+    - After each adopted change or model switch: steps 12 to 17 again.
+    - Add a test case when a situation appears that no case covers, labelled from POLICY as in step 4, with both maps updated.
+27. **Economise on model and effort: last.** Once the prompt implements the whole specification and the failure list is stable, try a cheaper model or a lower effort setting as an experiment (step 20): cost and latency against the checks it harms. Never mid-fix: a model switch moves every check at once and calls for a new baseline and a new error analysis.
