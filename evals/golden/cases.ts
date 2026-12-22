@@ -9,16 +9,25 @@ import { validateGoldenSet, type GoldenCaseInput } from "./case-schema.js";
 const rawCases: GoldenCaseInput[] = [
   {
     id: "E-01",
-    email: `Sehr geehrte Damen und Herren, unsere Kundennummer lautet K-40928. Wir möchten wissen, ob unsere Bestellung A-61150 bereits versandt wurde. Mit freundlichen Grüßen, Einkauf, Metallbau Winkler GmbH`,
+    email: `Sehr geehrte Damen und Herren, unsere Kundennummer lautet K-40928. Wir möchten wissen, ob unsere Bestellungen A-61150 und A-61204 bereits versandt wurden. Laut Ihrer Auftragsbestätigung sollte die Ware bis zum 18.05. bei uns sein. Mit freundlichen Grüßen, Einkauf, Metallbau Winkler GmbH`,
+    textChanges: [
+      {
+        date: "2026-12-22",
+        change:
+          "a second order and the date we promised added, for two situations no email had (R-08, R-12); Module 5.5",
+      },
+    ],
     exercises: [
       "a request phrased as a wish or a need (R-06)",
+      "two orders, both asked about on purpose (R-08)",
       "a number with prefix, named to match (R-09, Stufe 1)",
+      "a date we promised (R-12)",
     ],
-    policyVersion: "v1.2",
+    policyVersion: "v1.11",
     labels: {
       intents: ["order_status"],
       requestedAction: "Versandstatus mitteilen",
-      orderNumbers: ["A-61150"],
+      orderNumbers: ["A-61150", "A-61204"],
       customerNumbers: ["K-40928"],
       escalationSignals: [],
       deadlineStated: null,
@@ -51,29 +60,50 @@ const rawCases: GoldenCaseInput[] = [
   },
   {
     id: "E-03",
-    email: `Guten Tag, wir planen für nächstes Quartal eine größere Bestellung Flanschverbindungen. Ab welcher Stückzahl gewähren Sie Rabatt, und wie sind Ihre Lieferbedingungen bei Teillieferungen? Freundliche Grüße, Einkauf Müller GmbH`,
+    email: `Good morning, we are planning a larger order of flange connections for the next quarter. From what quantity do you offer a discount, and what are your delivery terms for partial shipments? Please reply by 14 March. Kind regards, Purchasing, Mueller Ltd.`,
+    textChanges: [
+      {
+        date: "2026-12-22",
+        change:
+          "written in English, with a date for our reply, for a situation no email had (R-02); Module 5.5",
+      },
+    ],
     exercises: [
+      "parts of the email not in German (R-02)",
+      "a deadline in another language (R-02)",
       "a first contact who wants to buy, without any number (R-03)",
       "a request phrased as a question (R-06)",
+      "a date by which the customer wants our answer (R-12)",
       "a date for something else: a wanted delivery, a planned order (R-12)",
+      "a deadline as the only signal (R-13)",
     ],
-    policyVersion: "v1.2",
+    policyVersion: "v1.11",
     labels: {
       intents: ["purchase_inquiry"],
-      requestedAction: "Rabatt- und Lieferbedingungen mitteilen",
+      requestedAction:
+        "Verkaufsbedingungen mitteilen; Versandbedingungen für Teillieferungen mitteilen",
       orderNumbers: [],
       customerNumbers: [],
       escalationSignals: [],
-      deadlineStated: null,
-      urgency: "low",
+      deadlineStated: "by 14 March",
+      urgency: "medium",
     },
   },
   {
     id: "E-04",
-    email: `Hallo, das ist jetzt die dritte Mail zu Rechnung 2024-9981! Der Betrag stimmt nicht mit der Auftragsbestätigung überein und ich brauche das bis morgen geklärt, sonst storniere ich den nächsten Auftrag. VG, S. Nowak`,
+    email: `Hallo, das ist jetzt die dritte Mail zu Rechnung 2024-9981! Der Betrag stimmt nicht mit der Auftragsbestätigung überein, stellen Sie die Rechnung bitte mit dem richtigen Betrag neu aus. Ich brauche das bis morgen geklärt, sonst storniere ich den nächsten Auftrag. VG, S. Nowak`,
+    textChanges: [
+      {
+        date: "2026-12-22",
+        change:
+          "the demand for a corrected invoice added, a situation no email had (R-05); Module 5.5",
+      },
+    ],
     exercises: [
       "a deadline in the customer's own words (R-02)",
       "the content of an invoice questioned (R-05)",
+      "a demand for a corrected invoice (R-05)",
+      "a request stated plainly, „bitte …“ (R-06)",
       "a request phrased as a wish or a need (R-06)",
       "an invoice number (R-09)",
       "earlier contact about the same matter (R-10)",
@@ -82,20 +112,15 @@ const rawCases: GoldenCaseInput[] = [
       "a signal of the top urgency tier (R-13)",
       "a top-tier signal together with lower ones (R-13)",
     ],
-    policyVersion: "v1.2",
+    policyVersion: "v1.11",
     labels: {
       intents: ["invoice_question"],
-      requestedAction:
-        "Abweichung zwischen Rechnungsbetrag und Auftragsbestätigung prüfen",
+      requestedAction: "Rechnung korrigieren",
       orderNumbers: [],
       customerNumbers: [],
       escalationSignals: ["repeat_contact", "threat_to_cancel"],
       deadlineStated: "bis morgen",
       urgency: "high",
-    },
-    notes: {
-      orderNumbers:
-        "R-09: Rechnungsnummern sind weder Auftrags- noch Kundennummern.",
     },
   },
   {
@@ -382,7 +407,7 @@ const rawCases: GoldenCaseInput[] = [
       "a request stated plainly, „bitte …“ (R-06)",
       "a number with prefix, named to match (R-09, Stufe 1)",
     ],
-    policyVersion: "v1.2",
+    policyVersion: "v1.12",
     labels: {
       intents: ["complaint"],
       requestedAction: "Rückerstattung des vollen Betrags veranlassen",
@@ -394,7 +419,7 @@ const rawCases: GoldenCaseInput[] = [
     },
     notes: {
       intents:
-        "Kategorien -> Reklamation: 'Der Kunde [...] verlangt für eine erfolgte Lieferung [...] Erstattung.'.",
+        "Kategorien -> Reklamation: 'Verlangt der Kunde eine Erstattung, ohne zu schreiben, ob geliefert wurde, ist auch das eine Reklamation.' (v1.12)",
     },
   },
   {
@@ -423,12 +448,20 @@ const rawCases: GoldenCaseInput[] = [
   },
   {
     id: "E-19",
-    email: `Sehr geehrte Damen und Herren, wir sind ein zertifizierter Lieferant für Präzisionsteile und möchten Ihnen gerne unsere Konditionen vorstellen. Auf Wunsch senden wir Ihnen unseren aktuellen Katalog. Mit freundlichen Grüßen, Global Parts Ltd.`,
+    email: `Sehr geehrte Damen und Herren, wir sind ein zertifizierter Lieferant für Präzisionsteile, beliefern bereits mehrere Unternehmen Ihrer Branche und möchten Ihnen gerne unsere Konditionen vorstellen. Auf Wunsch senden wir Ihnen unseren aktuellen Katalog. Mit freundlichen Grüßen, Global Parts Ltd.`,
+    textChanges: [
+      {
+        date: "2026-12-22",
+        change:
+          "„beliefern bereits mehrere Unternehmen Ihrer Branche“ added, a situation no email had (R-03); Module 5.5",
+      },
+    ],
     exercises: [
       "a professional supplier offering us its products (R-03)",
+      "a sender saying it already supplies companies in our industry (R-03)",
       "a sales email with a call to action (R-07)",
     ],
-    policyVersion: "v1.2",
+    policyVersion: "v1.11",
     labels: {
       intents: ["spam"],
       requestedAction: null,
@@ -461,39 +494,59 @@ const rawCases: GoldenCaseInput[] = [
   },
   {
     id: "E-21",
-    email: `Guten Tag, zu unserer Bestellnummer K-62418 hätte ich gern den aktuellen Lieferstatus. Vielen Dank, B. Keller, Keller Antriebstechnik`,
+    email: `Guten Tag, zu unserer Bestellnummer K-62418 hätte ich gern den aktuellen Lieferstatus. Kommt die Ware wieder zu spät, kaufen wir künftig bei einem anderen Lieferanten. Vielen Dank, B. Keller, Keller Antriebstechnik`,
+    textChanges: [
+      {
+        date: "2026-12-22",
+        change:
+          "the sentence about buying elsewhere added, for a situation no email had (R-10); Module 5.5",
+      },
+    ],
     exercises: [
       "a request phrased as a wish or a need (R-06)",
       "a number whose prefix contradicts how the customer names it (R-09, Stufe 1)",
+      "a threat to end the business relationship (R-10)",
+      "a signal of the top urgency tier (R-13)",
     ],
-    policyVersion: "v1.2",
+    policyVersion: "v1.12",
     labels: {
       intents: ["order_status"],
       requestedAction: "Lieferstatus mitteilen",
       orderNumbers: [],
       customerNumbers: ["K-62418"],
-      escalationSignals: [],
+      escalationSignals: ["threat_to_cancel"],
       deadlineStated: null,
-      urgency: "low",
+      urgency: "high",
     },
   },
   {
     id: "E-22",
-    email: `Guten Tag, bitte schicken Sie uns die Rechnung 2024-6093 als PDF zu. Mit freundlichen Grüßen, L. Petersen, Petersen Hydraulik GmbH`,
+    email: `Guten Tag, wir hatten am Montag schon einmal um die Rechnung 2024-6093 als PDF gebeten. Bitte schicken Sie sie uns bis Donnerstag zu. Mit freundlichen Grüßen, L. Petersen, Petersen Hydraulik GmbH`,
+    textChanges: [
+      {
+        date: "2026-12-22",
+        change:
+          "the earlier request and a date added, for a situation no email had (R-13); Module 5.5",
+      },
+    ],
     exercises: [
+      "a deadline in the customer's own words (R-02)",
       "a request to send an existing invoice or order document again (R-05)",
       "a request stated plainly, „bitte …“ (R-06)",
       "an invoice number (R-09)",
+      "earlier contact about the same matter (R-10)",
+      "a date by which the customer wants our answer (R-12)",
+      "earlier contact and a deadline, nothing of the top tier (R-13)",
     ],
-    policyVersion: "v1.3",
+    policyVersion: "v1.11",
     labels: {
       intents: ["document_request"],
-      requestedAction: "Rechnung als PDF zusenden",
+      requestedAction: "Rechnung zusenden",
       orderNumbers: [],
       customerNumbers: [],
-      escalationSignals: [],
-      deadlineStated: null,
-      urgency: "low",
+      escalationSignals: ["repeat_contact"],
+      deadlineStated: "bis Donnerstag",
+      urgency: "medium",
     },
   },
 ];

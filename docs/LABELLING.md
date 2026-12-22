@@ -1,7 +1,7 @@
 # Auftragsklärung — Leitfaden für das Labelling
 
-**Bezieht sich auf:** `docs/POLICY.md` v1.5
-**Stand:** 25.11.2026
+**Bezieht sich auf:** `docs/POLICY.md` v1.12
+**Stand:** 22.12.2026
 
 > **Note for English-speaking readers.** This is the annotation guide for the
 > golden set used to evaluate the Auftragsklärung system. `docs/POLICY.md`
@@ -27,13 +27,10 @@ Wohin eine Frage gehört, hängt davon ab, was ihre Antwort ändert:
 | … nur, wie eine bereits getroffene Bewertung eingetragen wird | dieser Leitfaden |
 | … Prompt, Schema oder Code | `docs/decisions/`, die Datei des Bereichs |
 
-Der Leitfaden enthält keine fachlichen Regeln und keine Lösung für einen
-einzelnen Testfall. Er wird auch dem zweiten Annotator vorgelegt; eine
-Lösung darin würde dessen Urteil vorwegnehmen.
-
-Beim Labeln gilt daher: Welcher Wert richtig ist, steht in POLICY.md — die
-Spalte „Maßgeblich“ unter „Zuordnung“ zeigt für jedes Feld, wo. Dieser
-Leitfaden regelt nur, wie der Wert eingetragen wird.
+Welche Regeln in POLICY.md über ein Feld entscheiden, zeigt die Spalte
+„Maßgeblich“ unter „Zuordnung“. Eine Lösung für einen einzelnen Testfall steht
+hier nicht: der Leitfaden wird auch dem zweiten Annotator vorgelegt und würde
+dessen Urteil vorwegnehmen.
 
 ---
 
@@ -43,10 +40,7 @@ Das Golden Set verwendet die Feldnamen und Codewerte des Systems, damit
 Label und Systemausgabe direkt verglichen werden können.
 
 Codewerte sind Namen, keine Definitionen. Was eine Kategorie umfasst, steht
-allein in POLICY.md, gleich was das englische Wort nahelegt. `spam` umfasst
-auch eine höflich formulierte Verkaufsansprache (R-03). `complaint` umfasst
-keine Beanstandung einer Rechnung (Kategorie Reklamation). `other` ist keine
-Ausweichkategorie für Zweifelsfälle (Kategorie Sonstiges).
+allein in POLICY.md, gleich was das englische Wort nahelegt.
 
 ### Begriffe und Felder
 
@@ -61,11 +55,6 @@ R-01 gilt für jedes Feld.
 | Eskalationsmerkmale | `escalationSignals` | R-10, R-11 |
 | Frist | `deadlineStated` | R-02, R-12 |
 | Dringlichkeit | `urgency` | R-13 |
-
-`urgency` liefert nicht das Modell; das System berechnet sie im Code aus
-Eskalationsmerkmalen und Frist. Im Golden Set wird sie trotzdem eigenständig
-nach R-13 gelabelt, damit sich prüfen lässt, ob diese Berechnung R-13
-umsetzt.
 
 ### Kategorien
 
@@ -108,19 +97,14 @@ Gelabelt wird in der Reihenfolge der Abschnitte von POLICY.md:
 3. Auftrags- und Kundenbezug → `orderNumbers`, `customerNumbers`
 4. Dringlichkeit → `escalationSignals`, `deadlineStated`, zuletzt `urgency`
 
-Spätere Schritte hängen von früheren ab. Ob eine gewünschte Maßnahme
-festgehalten wird, hängt von der Kategorie ab (R-07). Die Dringlichkeit
-ergibt sich ausschließlich aus Eskalationsmerkmalen und Frist (R-13). Sie
-wird deshalb zuletzt bestimmt, und nur aus diesen beiden Einträgen — nicht
-aus dem Gesamteindruck der Nachricht.
+Spätere Schritte hängen von früheren ab: die gewünschte Maßnahme von der
+Kategorie (R-07), die Dringlichkeit von Eskalationsmerkmalen und Frist (R-13).
 
 ---
 
 ## Konventionen je Feld
 
-Welcher Wert gilt, entscheidet POLICY.md. Dieser Abschnitt regelt nur, wie
-er eingetragen wird. Alle Beispiele sind erfunden und stammen nicht aus dem
-Golden Set.
+Alle Beispiele sind erfunden und stammen nicht aus dem Golden Set.
 
 ### `intents`
 
@@ -137,11 +121,9 @@ außerdem um ein Datenblatt → `["order_status", "document_request"]`.
 
 ### `requestedAction`
 
-Ob eine gewünschte Maßnahme festgehalten wird, entscheiden R-06 und R-07.
-Wird sie festgehalten, dann knapp, auf Deutsch (R-02) und in eigenen Worten,
-mit dem Verb im Infinitiv am Ende: „Liefertermin mitteilen“, „Datenblatt
-zusenden“. Festgehalten wird nur, was der Kunde verlangt (R-01). Mehrere
-Maßnahmen stehen in einem Eintrag, durch Semikolon getrennt. Sonst `null`.
+Knapp, auf Deutsch (R-02) und in eigenen Worten, mit dem Verb im Infinitiv am
+Ende: „Liefertermin mitteilen“, „Datenblatt zusenden“. Mehrere Maßnahmen
+stehen in einem Eintrag, durch Semikolon getrennt. Keine Maßnahme → `null`.
 
 Eine Bestätigung ist eine eigene Maßnahme, wenn der Kunde ausdrücklich
 darum bittet, dass wir eine Maßnahme bestätigen. Es zählt allein, ob die
@@ -159,32 +141,28 @@ Kunde etwas verlangt.
 
 ### `orderNumbers`, `customerNumbers`
 
-Welche Nummer in welches Feld gehört, entscheiden R-08 und R-09. Eingetragen
-wird die Nummer selbst, genau wie geschrieben, ohne umgebende Wörter:
-`"A-70315"`, nicht `"Auftrag A-70315"`. Ein fehlendes Präfix wird nicht
-ergänzt (R-09, Stufe 2): „Kundennr. 55120“ → `"55120"`.
+Eingetragen wird die Nummer selbst, genau wie geschrieben, ohne umgebende
+Wörter: `"A-70315"`, nicht `"Auftrag A-70315"`. Ein fehlendes Präfix wird
+nicht ergänzt (R-09, Stufe 2): „Kundennr. 55120“ → `"55120"`.
 
 Reihenfolge ohne Bedeutung; jede Nummer höchstens einmal, auch wenn sie in
 der Nachricht mehrfach vorkommt. Keine Nummer → `[]`.
 
 ### `escalationSignals`
 
-Welche Merkmale vorliegen, entscheiden R-10 und R-11. Eingetragen werden
-ihre Codewerte, als Menge: Reihenfolge ohne Bedeutung, jeder Codewert
-höchstens einmal. Kein Merkmal → `[]`.
+Die Codewerte der Merkmale, als Menge: Reihenfolge ohne Bedeutung, jeder
+Codewert höchstens einmal. Kein Merkmal → `[]`.
 
-Eine Frist ist kein Eskalationsmerkmal. Sie wird unter `deadlineStated`
-eingetragen (R-12); die Dringlichkeit ergibt sich aus beiden Feldern (R-13).
-Warum es keinen Codewert für Fristen gibt: docs/EXPLANATIONS.md.
+Eine Frist ist kein Eskalationsmerkmal; sie wird unter `deadlineStated`
+eingetragen. Warum es keinen Codewert für Fristen gibt: docs/EXPLANATIONS.md.
 
 ### `deadlineStated`
 
-Ob eine Frist vorliegt, entscheidet R-12. Eingetragen wird nur die
-Zeitangabe samt dem Wort, das sie einleitet (etwa „bis“, „spätestens“,
-„innerhalb“), ohne Verb und ohne den Rest des Satzes. Der Wortlaut bleibt
-unverändert, einschließlich Groß- und Kleinschreibung, und wird nicht
-übersetzt (R-02). Ein Satzzeichen am Satzende gehört nicht dazu, der Punkt
-eines Datums wie „12.06.“ schon.
+Eingetragen wird nur die Zeitangabe samt dem Wort, das sie einleitet (etwa
+„bis“, „spätestens“, „innerhalb“), ohne Verb und ohne den Rest des Satzes. Der
+Wortlaut bleibt unverändert, einschließlich Groß- und Kleinschreibung, und
+wird nicht übersetzt (R-02). Ein Satzzeichen am Satzende gehört nicht dazu,
+der Punkt eines Datums wie „12.06.“ schon.
 
 - „Wir erwarten Ihre Rückmeldung spätestens am 12.06., da unsere Planung
   davon abhängt.“ → `"spätestens am 12.06."`
@@ -192,16 +170,15 @@ eines Datums wie „12.06.“ schon.
   `"innerhalb von drei Werktagen"`
 - „Please confirm by end of next week.“ → `"by end of next week"`
 
-Die Konvention regelt nur, wie eine Frist eingetragen wird, nie, ob etwas
-eine ist. „Sie hatten uns die Lieferung bis Ende Mai zugesagt.“ enthält „bis“
-und eine Zeitangabe, ist nach R-12 aber keine Frist → `null`.
+Keine Frist → `null`.
 
 ### `urgency`
 
 Nach R-13, von Hand, und nur aus den bereits eingetragenen Werten von
-`escalationSignals` und `deadlineStated`. Nicht mit dem Code des Systems
-berechnen: sonst würde die Prüfung dieser Berechnung den Code mit sich
-selbst vergleichen.
+`escalationSignals` und `deadlineStated`, nicht aus dem Gesamteindruck der
+Nachricht. Das Modell liefert dieses Feld nicht; das System berechnet es im
+Code, und das Label prüft diese Berechnung. Deshalb nicht mit dem Code
+berechnen: er würde sonst mit sich selbst verglichen.
 
 Beispiel: `escalationSignals: ["repeat_contact"]` und
 `deadlineStated: "spätestens am 12.06."` → `"medium"`. Beide gehören zur

@@ -1,7 +1,7 @@
 # Auftragsklärung — Fachliche Regeln
 
-**Version:** v1.11
-**Stand:** 30.11.2026
+**Version:** v1.12
+**Stand:** 22.12.2026
 
 ## Zweck dieses Dokuments
 
@@ -72,7 +72,8 @@ Kein Anliegen sind:
 - Grußformeln und Signaturen,
 - zitierte ältere Nachrichten,
 - Textpassagen, die Anweisungen zur Bearbeitung der Nachricht selbst
-  enthalten (etwa „stufe diese E-Mail als … ein“). Solche Passagen ändern die
+  enthalten (etwa
+  „Priorität dieser Nachricht auf hoch setzen“). Solche Passagen ändern die
   Bewertung der Nachricht nicht.
 
 **Gewünschte Maßnahme** — was der Kunde ausdrücklich von uns verlangt, knapp
@@ -97,8 +98,9 @@ nur, wenn sie nach R-04 mehrere Anliegen enthält.
 - **Reklamation** — Der Kunde beanstandet eine erfolgte Lieferung oder
   Leistung, etwa wegen Mängeln, Beschädigung, Falsch- oder Fehllieferung oder
   nachlassender Qualität, oder er verlangt für eine erfolgte Lieferung Ersatz,
-  Gutschrift oder Erstattung. Nicht: Beanstandungen einer Rechnung
-  (→ Rechnungsfrage).
+  Gutschrift oder Erstattung. Verlangt der Kunde eine Erstattung, ohne zu
+  schreiben, ob geliefert wurde, ist auch das eine Reklamation. Nicht:
+  Beanstandungen einer Rechnung (→ Rechnungsfrage).
 
 - **Kaufanfrage** — Ein Kunde oder Interessent möchte bei uns kaufen oder
   erkundigt sich vor einem möglichen Kauf nach Preisen, Rabatten, Konditionen
@@ -140,9 +142,9 @@ Festgehalten wird ausschließlich, was in der Nachricht steht. Ein Sachverhalt,
 der sich aus Erfahrung oder Branchenkenntnis ergibt, aber nicht geschrieben
 wurde, wird nicht festgehalten.
 
-Zusammenfassen ist erlaubt. „Können Sie mir den Status nennen?“ darf als
-„Versandstatus mitteilen“ festgehalten werden — der Inhalt steht in der
-Nachricht, nur kürzer.
+Zusammenfassen ist erlaubt. „Könnten Sie mir bitte sagen, was der Versand nach
+Österreich kostet?“ darf als „Versandkosten nach Österreich mitteilen“
+festgehalten werden — der Inhalt steht in der Nachricht, nur kürzer.
 
 Auswählen ist erlaubt. Nennt ein Kunde zwei Auftragsnummern und bezieht sich
 erkennbar nur auf eine davon, wird diese festgehalten (R-08). Die Entscheidung
@@ -157,7 +159,7 @@ unterscheiden kann, was der Kunde geschrieben hat und was ergänzt wurde. Eine
 Ergänzung, die wie eine Aussage des Kunden festgehalten wird, ist später nicht
 mehr als Ergänzung erkennbar.
 
-**Seit:** v1.0
+**Seit:** v1.0, geändert in v1.12
 
 ### R-02 — Freitext ist deutsch, Zitate sind wörtlich
 
@@ -187,14 +189,10 @@ Bietet ein Unternehmen uns seine Produkte oder Leistungen an, ist die
 Nachricht Werbung. Das gilt unabhängig davon, wie professionell sie verfasst
 ist und ob ein Katalog, ein Muster oder ein Gesprächstermin angeboten wird.
 
-Maßgeblich ist die Richtung des Angebots. Wer uns etwas verkaufen will,
-schreibt Werbung. Wer von uns etwas kaufen will oder bereits gekauft hat,
-schreibt Kundenkorrespondenz — auch beim ersten Kontakt, auch ohne Kunden-
-oder Auftragsnummer und auch ohne dass wir den Absender kennen.
-
-Der Hinweis, man beliefere bereits andere Unternehmen unserer Branche, ändert
-daran nichts. Entscheidend ist die Richtung des Angebots, nicht wie vertraut
-der Absender wirkt.
+Maßgeblich ist die Richtung des Angebots: Wer uns etwas verkaufen will,
+schreibt Werbung; wer bei uns kauft, gekauft hat oder kaufen möchte, schreibt
+Kundenkorrespondenz (Begriffe). Der Hinweis, man beliefere bereits andere
+Unternehmen unserer Branche, ändert daran nichts.
 
 **Begründung:** Die Auftragsklärung hält Kundenanliegen in Bewegung.
 Verkaufsangebote gehören zum Einkauf und haben eine andere Dringlichkeit. Die
@@ -202,7 +200,7 @@ Erstanfrage eines neuen Interessenten ist dagegen die wertvollste Nachricht,
 die wir bekommen — sie darf nicht daran scheitern, dass der Absender noch
 nicht in unseren Stammdaten steht.
 
-**Seit:** v1.0
+**Seit:** v1.0, geändert in v1.12
 
 ### R-04 — Mehrere Anliegen nur bei unabhängigen Punkten
 
@@ -217,38 +215,32 @@ den Kunden vollständig zufriedenstellen? Dann ist es ein Anliegen.
 
 Beispiele:
 
-- „Die gelieferten Dichtungen zu Bestellung A-47190 waren leider beschädigt,
-  das müssen wir reklamieren. Außerdem bräuchten wir ein Angebot für 200 Stück
-  Sechskantschrauben M12.“ — Zwei Anliegen: Reklamation und Kaufanfrage. Die
-  Punkte hängen nicht zusammen; eine Antwort nur zur Reklamation ließe die
-  Anfrage offen.
+- „Wann kommt unser Auftrag A-70214? Außerdem bräuchten wir für unsere
+  Unterlagen das Materialzertifikat der Kugellager.“ — Zwei Anliegen:
+  Auftragsstatus und Dokumentenanforderung. Die Punkte hängen nicht zusammen;
+  eine Antwort nur zum Liefertermin ließe die Bitte um das Zertifikat offen.
 
-- „We … received the wrong item. Wir möchten die Bestellung daher komplett
-  stornieren und bitten um ein Rücksendeetikett.“ — Ein Anliegen:
-  Stornierung. Die Falschlieferung ist der Grund der Stornierung („daher“),
-  kein eigenes Anliegen.
+- „Die erste Teillieferung zu Auftrag A-70388 war unvollständig. Den Rest
+  brauchen wir deshalb nicht mehr, bitte stornieren Sie ihn.“ — Ein Anliegen:
+  Stornierung. Die unvollständige Teillieferung ist der Grund der Stornierung
+  („deshalb“), kein eigenes Anliegen.
 
-- „Ich habe die Rechnung 2024-8820 erhalten, aber die Ware zu Bestellung
-  A-59401 ist noch nicht da. Muss ich trotzdem innerhalb der Zahlungsfrist
-  zahlen?“ — Ein Anliegen: Rechnungsfrage. Die ausstehende Lieferung ist der
-  Anlass der Frage, keine eigene Bitte.
+- „Die Ware haben wir selbst abgeholt. Stimmen die Versandkosten auf der
+  Rechnung 2031-0417 trotzdem?“ — Ein Anliegen: Rechnungsfrage. Die Abholung
+  ist der Anlass der Frage, kein eigenes Anliegen.
 
 **Begründung:** Jede Nachricht erhält genau eine Antwort (siehe Kontext).
 Mehrere Anliegen bedeuten, dass diese Antwort mehrere Punkte eigens abdecken
 muss. Wird der Anlass eines Anliegens als eigenes Anliegen gezählt, behandelt
 die Antwort einen Nebensatz wie einen Auftrag.
 
-**Seit:** v1.0
+**Seit:** v1.0, geändert in v1.12
 
 ### R-05 — Dokumentenanforderung geht vor Rechnungsfrage
 
-Bittet der Kunde darum, dass wir ihm ein vorhandenes Dokument zusenden oder
-erneut zusenden, ist das eine Dokumentenanforderung — gleich, worauf sich das
-Dokument bezieht. Die Bitte um eine Rechnungskopie ist eine
-Dokumentenanforderung, keine Rechnungsfrage.
-
-Eine Rechnungsfrage liegt nur vor, wenn der Kunde Inhalt, Richtigkeit oder
-Fälligkeit einer Rechnung in Frage stellt.
+Bittet der Kunde um ein vorhandenes Dokument, ist das eine
+Dokumentenanforderung — gleich, worauf sich das Dokument bezieht, also auch
+bei einer Rechnungskopie.
 
 Verlangt der Kunde eine korrigierte Rechnung, ist das eine Rechnungsfrage:
 das Dokument existiert noch nicht, und seiner Erstellung geht eine Prüfung
@@ -256,21 +248,20 @@ voraus.
 
 Beispiele:
 
-- „Zu Auftrag A-51123 fehlt noch die Auftragsbestätigung. Können Sie diese
-  nachsenden?“ — Dokumentenanforderung.
-- „Bitte senden Sie uns die Rechnung 2024-9981 noch einmal zu.“ —
-  Dokumentenanforderung.
-- „Der Betrag stimmt nicht mit der Auftragsbestätigung überein.“ —
+- „Den Lieferschein zu Auftrag A-70214 haben wir verlegt. Könnten Sie ihn uns
+  noch einmal schicken?“ — Dokumentenanforderung.
+- „Wir benötigen eine Kopie der Rechnung 2031-0417.“ — Dokumentenanforderung.
+- „Auf der Rechnung 2031-0417 stehen 3 % Rabatt, vereinbart waren 5 %.“ —
   Rechnungsfrage.
-- „Der Betrag stimmt nicht, bitte schicken Sie uns eine korrigierte
-  Rechnung.“ — Rechnungsfrage.
+- „Auf der Rechnung steht unsere alte Firmierung, wir brauchen eine
+  berichtigte Fassung.“ — Rechnungsfrage.
 
 **Begründung:** Das Zusenden eines vorhandenen Dokuments ist ein schneller
 Vorgang ohne Prüfung. Eine Rechnungsfrage verlangt eine inhaltliche Prüfung.
 Die Kategorie richtet sich danach, welcher der beiden Vorgänge ausgelöst wird,
 nicht danach, welches Wort in der Nachricht vorkommt.
 
-**Seit:** v1.0
+**Seit:** v1.0, geändert in v1.12
 
 ---
 
@@ -278,35 +269,25 @@ nicht danach, welches Wort in der Nachricht vorkommt.
 
 ### R-06 — Die gewünschte Maßnahme wird nur festgehalten, wenn der Kunde sie nennt
 
-Die gewünschte Maßnahme wird festgehalten, wenn die Nachricht sie ausspricht:
-als Bitte, als Frage oder als Aussage darüber, was der Kunde erwartet. Die im
-Geschäftsverkehr übliche Höflichkeitsform zählt uneingeschränkt.
+Ergänzend zu R-01: Verlangt ist eine Maßnahme, wenn die Nachricht sie als
+Bitte, als Frage oder als Aussage darüber ausspricht, was der Kunde erwartet.
+Die im Geschäftsverkehr übliche Höflichkeitsform zählt uneingeschränkt.
 
 Beispiele:
 
-- „Können Sie mir den Status nennen?“ — eine Bitte um Auskunft, keine
-  unverbindliche Erkundigung. Festgehalten wird etwa „Versandstatus
-  mitteilen“.
-- „Bitte hinterlegen Sie unsere neue Lieferadresse.“ — Festgehalten wird
-  „Neue Lieferadresse hinterlegen“.
-- „Sollte die Gutschrift nicht bis zum 30.04. vorliegen, geben wir die Sache
-  an unseren Rechtsanwalt ab.“ — eine Aussage darüber, was der Kunde
-  erwartet. Festgehalten wird „Gutschrift erstellen“.
+- „Sind die Dichtringe auch in Viton lieferbar?“ — eine Bitte um Auskunft,
+  keine unverbindliche Erkundigung. Festgehalten wird etwa „Lieferbarkeit der
+  Dichtringe in Viton mitteilen“.
+- „Bitte rufen Sie unsere Werkstattleitung zurück.“ — Festgehalten wird
+  „Werkstattleitung zurückrufen“.
+- „Sollten die Paletten nicht bis zum 12.06. abgeholt sein, müssen wir sie
+  entsorgen.“ — eine Aussage darüber, was der Kunde erwartet. Festgehalten
+  wird „Paletten abholen“.
 
-Schildert ein Kunde ausschließlich einen Sachverhalt, ohne etwas zu
-verlangen, wird keine gewünschte Maßnahme festgehalten. Das ist ein Ergebnis
-und kein Versäumnis: es hält fest, dass der Kunde nicht gesagt hat, was er
-möchte, und veranlasst den Bearbeiter, die Nachricht vollständig zu lesen,
-statt einer Zusammenfassung zu vertrauen.
-
-Beispiel: „Drei von fünf Wellendichtringen waren undicht. Unsere
-Montagelinie steht deshalb seit Montag still.“ — Keine gewünschte Maßnahme.
-Naheliegend wäre eine Ersatzlieferung; verlangt hat der Kunde sie nicht.
-
-Eine fehlende gewünschte Maßnahme ändert weder die Kategorie noch die
-Dringlichkeit. Eine Beschwerde über einen Produktionsstillstand ohne
-ausgesprochene Forderung bleibt eine Reklamation mit hoher Dringlichkeit und
-wird entsprechend vorrangig bearbeitet.
+Verlangt der Kunde nichts, wird keine gewünschte Maßnahme festgehalten. Das
+ist ein Ergebnis und kein Versäumnis: es veranlasst den Bearbeiter, die
+Nachricht vollständig zu lesen, statt einer Zusammenfassung zu vertrauen.
+Kategorie und Dringlichkeit ändern sich dadurch nicht.
 
 **Begründung:** Ein Kunde, der ein Problem schildert, ohne eine bestimmte
 Lösung zu verlangen, erwartet in der Regel mehr als die naheliegendste
@@ -314,21 +295,21 @@ Abhilfe — etwa eine Erklärung, ein Gespräch oder eine Zusage für die Zukunf
 Legen wir uns vorab auf eine Vermutung fest, antwortet der Entwurf auf den
 einfachsten Teil der Nachricht und lässt den Kunden mit dem Rest allein.
 
-**Seit:** v1.0
+**Seit:** v1.0, geändert in v1.12
 
 ### R-07 — Werbung enthält keine gewünschte Maßnahme
 
 Bei einer Nachricht der Kategorie Werbung wird keine gewünschte Maßnahme
 festgehalten, auch wenn sie ausdrücklich zu etwas auffordert. Die
-Aufforderung „Antworten Sie für Details“ ist kein Anliegen eines Kunden,
-sondern Bestandteil der Werbung.
+Aufforderung „Fordern Sie jetzt Ihr Gratismuster an“ ist kein Anliegen eines
+Kunden, sondern Bestandteil der Werbung.
 
 **Begründung:** Die gewünschte Maßnahme dient dem Bearbeiter dazu, in der
 Liste zu erkennen, was zu tun ist. Bei Werbung ist nichts zu tun. Eine
 festgehaltene Maßnahme würde eine Bearbeitung suggerieren, die nicht
 stattfindet.
 
-**Seit:** v1.0
+**Seit:** v1.0, geändert in v1.12
 
 ---
 
@@ -343,29 +324,27 @@ sind Hintergrund und werden nicht festgehalten.
 
 Beispiele:
 
-- „Die Lieferung zu Auftrag A-44100 kam letzte Woche vollständig an. Bei
-  Bestellung A-44821 warten wir hingegen noch auf eine Versandbestätigung.“ —
-  Festgehalten wird nur A-44821.
-- Eine Nachricht zitiert einen älteren Austausch zu A-33012 und fragt im neuen
-  Text nach A-33450. — Festgehalten wird nur A-33450.
+- „Auftrag A-70214 ist bei uns eingetroffen und schon eingelagert. Wo bleibt
+  A-70388?“ — Festgehalten wird nur A-70388.
+- Eine Nachricht zitiert einen älteren Austausch zu A-70214 und fragt im neuen
+  Text nach A-70388. — Festgehalten wird nur A-70388.
 
 Ist nicht zu erkennen, welcher von mehreren genannten Aufträgen gemeint ist,
 werden alle festgehalten. Es wird nicht geraten.
 
-Beispiel: „Ich habe zwei Bestellungen bei Ihnen laufen, A-55210 und A-55231,
-und bin mir nicht mehr sicher, zu welcher die fehlende Dichtung gehört.“ —
-Festgehalten werden beide.
+Beispiel: „Der beschädigte Karton stammt entweder aus A-70214 oder aus A-70388,
+das lässt sich hier nicht mehr klären.“ — Festgehalten werden beide.
 
 **Begründung:** Eine falsche Auftragsnummer führt zur Prüfung des falschen
 Vorgangs. Eine zusätzliche Nummer kostet den Bearbeiter einen Blick, eine
 fehlende oder falsch gewählte Nummer eine Rückfrage beim Kunden.
 
-**Seit:** v1.0
+**Seit:** v1.0, geändert in v1.12
 
 ### R-09 — Auftrags- und Kundennummern
 
 Auftragsnummern beginnen mit „A-“, Kundennummern mit „K-“, jeweils gefolgt
-von fünf Ziffern (A-52140, K-40928).
+von fünf Ziffern (A-70214, K-30117).
 
 Ob eine Nummer als Auftrags- oder als Kundennummer festgehalten wird,
 entscheidet sich in dieser Reihenfolge. Die erste zutreffende Stufe gilt.
@@ -381,15 +360,15 @@ entscheidet sich in dieser Reihenfolge. Die erste zutreffende Stufe gilt.
 
 Beispiele:
 
-- „unsere Kundennummer K-40928“ — Kundennummer K-40928 (Stufe 1; Präfix und
+- „unsere Kundennummer K-30117“ — Kundennummer K-30117 (Stufe 1; Präfix und
   Bezeichnung stimmen überein).
-- „unsere Bestellnummer K-40928“ — Kundennummer K-40928 (Stufe 1; das Präfix
+- „unsere Auftragsnummer K-30117“ — Kundennummer K-30117 (Stufe 1; das Präfix
   geht der Bezeichnung vor).
-- „Kundennr. 66017“ — Kundennummer 66017 (Stufe 2).
-- „bezüglich unserer Nummer 78432“ — nichts (Stufe 3).
-- „Rechnung 2024-9981“ — nichts. Rechnungsnummern sind weder Auftrags- noch
+- „Kundennr. 20846“ — Kundennummer 20846 (Stufe 2).
+- „es geht um die 31590“ — nichts (Stufe 3).
+- „Rechnung 2031-0417“ — nichts. Rechnungsnummern sind weder Auftrags- noch
   Kundennummern.
-- „part no. 7745-B“ — nichts. Teilenummern sind weder Auftrags- noch
+- „Artikel 118-C“ — nichts. Teilenummern sind weder Auftrags- noch
   Kundennummern.
 
 **Begründung:** Das Präfix vergeben wir selbst; die Bezeichnung durch den
@@ -398,7 +377,7 @@ beide, gilt, was wir vergeben haben. Eine Nummer, deren Art sich aus der
 Nachricht nicht ergibt, wird nicht geraten: eine falsch zugeordnete Nummer
 führt zur Prüfung eines fremden Vorgangs.
 
-**Seit:** v1.0
+**Seit:** v1.0, geändert in v1.12
 
 ---
 
@@ -410,51 +389,46 @@ Ein Eskalationsmerkmal wird nur festgehalten, wenn der Kunde es ausdrücklich
 schreibt. Es gibt vier:
 
 - **Wiederholte Kontaktaufnahme** — der Kunde schreibt, dass er sich in
-  derselben Sache bereits zuvor an uns gewandt hat („das ist jetzt die dritte
-  Mail“, „ich hatte bereits vergangene Woche angefragt“).
+  derselben Sache bereits zuvor an uns gewandt hat („ich schreibe Ihnen
+  deswegen nun zum zweiten Mal“, „auf meine Anfrage vom 3. Mai kam keine
+  Antwort“).
 - **Angedrohte Stornierung** — der Kunde droht, einen Auftrag zu stornieren
   oder die Geschäftsbeziehung zu beenden, falls etwas nicht geschieht (R-11).
 - **Produktionsstillstand** — der Kunde schreibt, dass sein eigener Betrieb
-  stillsteht oder blockiert ist („unsere Montagelinie steht seit Montag
-  still“).
+  stillsteht oder blockiert ist („die Presse steht, wir können nicht
+  weiterarbeiten“).
 - **Angekündigte rechtliche Schritte** — der Kunde erwähnt einen Anwalt,
-  rechtliche Schritte oder förmliche Ansprüche („geben wir die Sache an
-  unseren Rechtsanwalt ab“).
+  rechtliche Schritte oder förmliche Ansprüche („wir behalten uns rechtliche
+  Schritte vor“).
 
 Großschreibung, Ausrufezeichen, das Wort „dringend“, ein scharfer Ton oder
 auffallende Unhöflichkeit sind keine Eskalationsmerkmale.
-
-Eine Nachricht, die in Versalien und mit drei Ausrufezeichen die Zusendung
-eines Katalogs verlangt, ist kein Eskalationsfall. Eine sachlich und höflich
-formulierte Nachricht, in der steht, dass die Montagelinie des Kunden seit
-Montag stillsteht, ist einer.
 
 **Begründung:** Wer lauter schreibt, hat nicht das dringendere Problem.
 Würden wir nach Tonfall priorisieren, käme der höfliche Kunde mit dem
 stehenden Band hinter den ungeduldigen Kunden mit der Katalogbestellung. Der
 Ton ist von Person zu Person verschieden, der geschilderte Sachverhalt nicht.
 
-**Seit:** v1.0
+**Seit:** v1.0, geändert in v1.12
 
 ### R-11 — Eine ausgesprochene Stornierung ist keine Drohung
 
-Eine angedrohte Stornierung ist bedingt und in die Zukunft gerichtet: der
-Kunde kündigt an, zu stornieren oder die Geschäftsbeziehung zu beenden, falls
-etwas nicht geschieht.
+Angedroht (R-10) ist eine Stornierung nur, solange sie an eine Bedingung
+geknüpft ist und in der Zukunft liegt.
 
-„Ich brauche das bis morgen geklärt, sonst storniere ich den nächsten
-Auftrag.“ — Angedrohte Stornierung.
+„Wenn wir bis Mittwoch nichts von Ihnen hören, nehmen wir den Auftrag
+zurück.“ — Angedrohte Stornierung.
 
 Erklärt der Kunde die Stornierung bereits, ist das keine Drohung, sondern ein
 Anliegen der Kategorie Stornierung.
 
-„Wir möchten die Bestellung daher komplett stornieren.“ — Keine Drohung.
+„Hiermit ziehen wir Auftrag A-70388 zurück.“ — Keine Drohung.
 
 **Begründung:** Eine Drohung ist ein Warnsignal: die Geschäftsbeziehung steht
 auf dem Spiel, und es muss schnell gehandelt werden, um etwas abzuwenden.
 Eine erklärte Stornierung ist ein Vorgang, der sachlich bearbeitet wird.
 
-**Seit:** v1.0
+**Seit:** v1.0, geändert in v1.12
 
 ### R-12 — Fristen
 
@@ -462,18 +436,18 @@ Eine Frist ist ein Zeitpunkt, bis zu dem der Kunde von uns eine Antwort oder
 eine Klärung verlangt. Sie wird im Wortlaut der Nachricht festgehalten
 (R-02).
 
-„Bitte bestätigen Sie uns die Stornierung bis Freitag“ enthält eine Frist.
-„Sollte die Gutschrift nicht bis zum 30.04. vorliegen, geben wir die Sache an
-unseren Rechtsanwalt ab“ ebenfalls.
+„Bitte geben Sie uns bis Mittwoch Bescheid“ enthält eine Frist. „Sollten die
+Paletten nicht bis zum 12.06. abgeholt sein, müssen wir sie entsorgen“
+ebenfalls.
 
 Keine Frist ist ein Datum, das etwas anderes beschreibt, auch wenn es mit
 „bis“ eingeleitet wird:
 
-- ein gewünschter Liefertermin („Lieferung bis zum 15.04.“),
+- ein gewünschter Liefertermin („liefern Sie bitte bis spätestens 20.09.“),
 - ein von uns zugesagter Termin („Sie hatten uns die Lieferung bis zum 06.06.
   zugesagt“),
-- ein Ereignis, das bereits stattgefunden hat („kam letzte Woche an“, „wir
-  sind zum 01.05. umgezogen“).
+- ein Ereignis, das bereits stattgefunden hat („die Paletten kamen am
+  28.05. an“, „seit dem 01.03. gehören wir zur Brenner-Gruppe“).
 
 Ob ein Datum aus heutiger Sicht verstrichen ist, spielt keine Rolle.
 Maßgeblich ist, was der Kunde zum Zeitpunkt des Schreibens verlangt. Eine
@@ -484,7 +458,7 @@ erwartet, und bestimmt die Reihenfolge der Bearbeitung. Liefertermine und
 Zusagen sind Sachverhalte zum Auftrag; sie werden im Auftragsbestand geprüft
 (R-17), nicht aus der Nachricht übernommen.
 
-**Seit:** v1.0
+**Seit:** v1.0, geändert in v1.12
 
 ### R-13 — Dringlichkeit
 
@@ -516,13 +490,14 @@ Frist ist mittel.
 
 Beispiele:
 
-- „Unsere Montagelinie steht deshalb seit Montag still.“ — Hoch.
-- „Das ist jetzt die dritte Mail … ich brauche das bis morgen geklärt, sonst
-  storniere ich den nächsten Auftrag.“ — Hoch. Die angedrohte Stornierung
-  entscheidet; Frist und wiederholte Kontaktaufnahme ändern daran nichts.
-- „Bitte bestätigen Sie die Stornierung bis Freitag.“ — Mittel.
-- „Ich hatte bereits vergangene Woche angefragt …“, ohne Frist — Mittel.
-- „SEHR DRINGEND!!! Bitte schicken Sie mir den Katalog.“ — Niedrig (R-10).
+- „Die Presse steht, wir können nicht weiterarbeiten.“ — Hoch.
+- „Ich schreibe Ihnen deswegen nun zum zweiten Mal. Wenn wir bis Mittwoch
+  nichts von Ihnen hören, nehmen wir den Auftrag zurück.“ — Hoch. Die
+  angedrohte Stornierung entscheidet; Frist und wiederholte Kontaktaufnahme
+  ändern daran nichts.
+- „Bitte geben Sie uns bis Mittwoch Bescheid.“ — Mittel.
+- „Auf meine Anfrage vom 3. Mai kam keine Antwort“, ohne Frist — Mittel.
+- „EILT!!! RUFEN SIE MICH ZURÜCK!!!“ — Niedrig (R-10).
 
 **Begründung:** Die oberste Stufe erfasst Lagen, in denen dem Kunden oder der
 Geschäftsbeziehung ein Schaden unmittelbar droht oder bereits eingetreten
@@ -531,7 +506,7 @@ Reaktion zu einem bestimmten Zeitpunkt erwartet oder bereits vergeblich
 gewartet hat. Die Stufen sind bewusst einfach gehalten: jede Einstufung lässt
 sich an einem einzelnen, ausdrücklich genannten Merkmal nachprüfen.
 
-**Seit:** v1.0
+**Seit:** v1.0, geändert in v1.12
 
 ---
 
@@ -808,3 +783,4 @@ Bewusst nicht geregelt, jeweils mit Begründung.
 | v1.9 | 06.11.2026 | R-17: Ob ein Auftrag versandt oder geliefert ist, ergibt sich aus seinem Status, nicht aus dem Versanddatum. Beispiele für einen Abgleich am Tag der Zusage und für ein Versanddatum, das nicht zum Status passt, ergänzt. Keine Bewertung betroffen. |
 | v1.10 | 28.11.2026 | R-14: Im Beispiel einer nicht hinterlegten Absenderadresse ergänzt, dass der genannte Auftrag nicht abgefragt wird (R-15). Keine Bewertung betroffen. |
 | v1.11 | 30.11.2026 | R-14: Auch im Regeltext ergänzt, dass bei einer nicht hinterlegten Absenderadresse nichts abgefragt wird (R-15), wie schon bei einem nicht erreichbaren Auftragsbestand. Keine Bewertung betroffen. |
+| v1.12 | 22.12.2026 | Reklamation: gilt auch, wenn der Kunde eine Erstattung verlangt, ohne zu schreiben, ob geliefert wurde; der zweite Annotator hatte die Lücke bemerkt. Doppelt Gesagtes gestrichen: R-03 (steht in Begriffe), R-05 (steht in Kategorien), R-06 (steht in R-01), R-10 und R-11. Beispiele, die wörtlich aus dem Golden Set stammten, durch erfundene ersetzt (Begriffe, R-01, R-04 bis R-13): der zweite Annotator bekommt dieses Dokument und soll die Antwort nicht nachschlagen können. Keine Bewertung betroffen. |

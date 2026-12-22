@@ -30,6 +30,7 @@ export const policySituations = [
   "an order the customer describes as finished (R-08)",
   "an order that appears only in a quoted older message (R-08)",
   "two orders, and the email doesn't say which one is meant (R-08)",
+  "two orders, both asked about on purpose (R-08)",
   "a number with prefix, named to match (R-09, Stufe 1)",
   "a number whose prefix contradicts how the customer names it (R-09, Stufe 1)",
   "a customer number without prefix, named as one (R-09, Stufe 2)",

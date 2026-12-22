@@ -123,7 +123,7 @@ ownership in `.github/CODEOWNERS`).
 | | |
 |---|---|
 | Golden set | 22 German emails as typed TypeScript, Zod-validated on load, labelled from `POLICY.md` alone; each case names the policy version that decided it |
-| Second annotator | Gemini in a fresh session with only `POLICY.md`, `LABELLING.md` and the email texts: 148 of 154 field labels agreed (96.1%) before reconciliation. This measures how clearly the policy decides, not the model. |
+| Second annotator | Gemini in a fresh session with only `POLICY.md`, `LABELLING.md` and the email texts: 152 of 154 field labels agreed (98.7%) before reconciliation. This measures how clearly the policy decides, not the model. |
 | Checks | 15 per email (schema validity, one per intent type, five fields, deadline presence), 330 per run |
 | Ten runs of the unchanged extraction stage (baseline of 17.12.2026, with thinking summaries) | 300–304 of 308 field checks right per run; 16–18 of 22 emails with every check right; 320 of 330 checks right in all ten runs, 4 wrong in all ten, 6 varying |
 | Cost | about 12.5 US cents per run of 22 emails, about 0.6 US cents per email (one request to claude-sonnet-5) |

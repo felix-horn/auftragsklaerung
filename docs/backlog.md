@@ -233,9 +233,8 @@ prefix (Pipeline; measurements.md, 5.2 baseline).
   promptfoo upgrade as its own commit.
 - Golden set size: 22 cases in Module 3. Expand when statistical resolution
   is needed (Module 6 onward), not before. 3.7: calibration and any confidence
-  threshold need more emails with wrong intents; only four exist. Missing
-  situation (16.12.2026): a customer who asks about two orders on purpose
-  (R-08); E-02 has only the unclear case.
+  threshold need more emails with wrong intents; only four exist. Every
+  situation has an email since 22.12.2026 (docs/decisions/golden-set.md).
 - Lookups for reply drafts (6b), each with the extraction field it needs, a
   POLICY.md rule for extracting it, labels for the existing emails and a
   ten-run eval: getCustomerHistory (order questions and complaints without a
@@ -253,11 +252,12 @@ prefix (Pipeline; measurements.md, 5.2 baseline).
   the field may push K- numbers into `orderNumbers` (the model puts E-21's
   K-62418 there in every run; since 5.2 the extraction stage moves it to
   `customerNumbers`, which would then be gone), so it needs a ten-run eval.
-- POLICY.md's examples are taken from the golden-set emails. So POLICY.md, or
-  any excerpt of it, must never be put into the prompt: the eval would then
-  measure how well the model repeats examples it was shown, not how it handles
-  new emails. If the policy is ever to be used as prompt material, the golden
-  set needs fresh emails first.
+- POLICY.md's examples were taken from the golden-set emails until v1.12
+  (22.12.2026); since then they are invented (docs/decisions/golden-set.md).
+  The prompt still takes its rules in general words, never POLICY.md's
+  examples: an example teaches the model one case, not the rule. Examples in
+  the prompt are a later means of their own (docs/eval-driven-development.md,
+  step 22).
 - Verbatim check (R-01, R-02): code can check, not decide, that every number
   and deadline the model returns stands in the email as written (Code or
   model, docs/decisions/pipeline.md). In the 5.2 baseline all 220 answers

@@ -14,7 +14,7 @@ Our specifications and the project's documentation. What a code folder holds is 
 | `measurements.md` | What did we measure: tokens, cost, eval runs, CI runs? The numbers in the root `README.md` come from here. | something is measured |
 | `backlog.md` | What is still open: experiments not run yet, design questions left for a later module. | an item is added or settled |
 | `request-body-reference.json` | What exactly goes to Anthropic for one extraction? | `npm run write:request-body-reference` writes it, never a person; read its `git diff` after a change to the system prompt, the schema or a `generateText` parameter |
-| `second-annotator-3.3-prompt.md`, `second-annotator-3.3-answer.json` | What the second annotator got and answered in Module 3.3 (German) | never: a record |
+| `second-annotator-3.3-prompt.md`, `second-annotator-3.3-answer.json`, `second-annotator-5.5-prompt.md`, `second-annotator-5.5-answer.json` | What the second annotator got and answered in Modules 3.3 and 5.5 (German) | never: a record |
 
 **`decisions/`, by area**
 

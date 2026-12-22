@@ -88,30 +88,27 @@ E-01:
 
 **Run by, and when.** Whoever adds or changes a golden email, before and after the change. The policy owner after changing a rule in `POLICY.md`, which updates the situations and the cases' `exercises` in the same commit.
 
-**Why.** The golden set is built so that one email exercises several rules, and one rule is exercised by several emails, each in a different situation. A changed email text can take away a situation's last email, and no test or check would notice; this script shows it. Its list "Without an email" is also the to-do list for the larger golden set (Module 6 onward). It decides nothing, so CI doesn't run it: a situation without an email is allowed (six today). How to give a situation to an email: `.claude/rules/golden-set.md`.
+**Why.** The golden set is built so that one email exercises several rules, and one rule is exercised by several emails, each in a different situation. A changed email text can take away a situation's last email, and no test or check would notice; this script shows it. Its list "Without an email" is the to-do list for the golden set. It decides nothing, so CI doesn't run it: a situation without an email is allowed (none today). How to give a situation to an email: `.claude/rules/golden-set.md`.
 
 Shortened:
 
 ```
 $ npm run golden:coverage
-Golden set coverage: 47 situations, 6 without an email
+Golden set coverage: 48 situations, 0 without an email
 
 Without an email:
-  a deadline in another language (R-02)
-  a demand for a corrected invoice (R-05)
-  …
 
 By situation (POLICY.md order):
   a deadline in the customer's own words (R-02)
-    E-04, E-08, E-12
+    E-04, E-08, E-12, E-22
   a deadline in another language (R-02)
-    none
+    E-03
   …
 
 By email:
   E-01
     a request phrased as a wish or a need (R-06)
-    a number with prefix, named to match (R-09, Stufe 1)
+    two orders, both asked about on purpose (R-08)
   …
 
 Intents (22 labelled emails):
@@ -120,9 +117,9 @@ Intents (22 labelled emails):
   …
 
 Urgency:
-  high    E-04, E-12, E-14
-  medium  E-08, E-18
-  low     E-01, E-02, E-03, …
+  high    E-04, E-12, E-14, E-21
+  medium  E-03, E-08, E-18, E-22
+  low     E-01, E-02, E-05, …
 ```
 
 **Code:** `scripts/golden-coverage.ts`; the situations in `golden/policy-situations.ts`.

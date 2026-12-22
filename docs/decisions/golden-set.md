@@ -99,3 +99,28 @@ CLAUDE.md, "Where things are", lists the exceptions.
   policy-situations-coverage): it also lists the intents and urgency the
   labels give, which are no situations, and the file name follows the npm
   script, whose `golden:` prefix groups it with `golden:check`.
+- Module 5.5, 22.12.2026 (step 4 of docs/eval-driven-development.md):
+  - Seven situations had no email: six of the list, and a customer who asks
+    about two orders on purpose (R-08), added to the list. Six existing emails
+    now carry them: E-01, E-03, E-04, E-19, E-21 and E-22 (`textChanges`).
+    Now and not in Module 6 (Claude's call): the prompt of step 7 states these
+    rules, and without an email nothing would measure them; the baseline is
+    made again in step 11 anyway.
+  - POLICY.md v1.12: its examples are invented now. Until then 26 quotes
+    stood word for word in 15 golden emails, so the second annotator could
+    look answers up, probably in 3.3 too (Claude's finding, Felix's OK). The rules
+    stated twice are cut (Felix's observation on R-01 and R-06).
+  - Felix labelled the six emails anew; then a second annotator labelled all
+    22: Gemini Helium in AI Studio, fresh session, given only POLICY.md
+    v1.12, LABELLING.md and docs/second-annotator-5.5-prompt.md (the prompt of
+    3.3 with today's texts); its answer:
+    docs/second-annotator-5.5-answer.json. Agreement before reconciliation:
+    98.7% (152/154); escalationSignals and urgency 21/22, every other field
+    22/22. Not comparable with 3.3's 96.1%: other texts, examples and model.
+  - Both differences are one decision, E-21: buying elsewhere in future is a
+    threat to end the business relationship (R-10), so `threat_to_cancel` and
+    high. Felix resolved it toward the second annotator's reading.
+  - The second annotator marked two emails as uncertain. E-17, a refund
+    demanded without a word on whether the goods were delivered, was a gap:
+    Reklamation now says so (v1.12, Felix's OK), label unchanged. E-18 is
+    decided by R-04.
