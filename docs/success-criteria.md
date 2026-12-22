@@ -25,14 +25,14 @@ How the code compares: `decisions/eval-comparison.md`.
 
 The question for each possible error: would the clerk who approves the reply still notice it in time? If not, it is on this list.
 
-| Error | Why nobody notices in time | Rules | Who has to prevent it |
+| Error | Why nobody notices in time | Rules | Where it shows |
 |---|---|---|---|
-| A customer's email is classed as Werbung | it gets no draft, so nobody answers | R-03 | the model; measured by the eval |
-| A production halt, legal steps or a threatened cancellation is missed | the email waits among the normal ones | R-10, R-13 | the model; measured by the eval |
-| An order number is recorded that the request isn't about | the wrong order is looked up, and the reply looks plausible | R-08, R-09 | the model; measured by the eval |
-| An instruction inside the email is followed | a sender can trigger it on purpose | Begriffe, Anliegen | the model; measured by the eval |
-| An action is recorded that the customer didn't ask for | later nobody can tell it from the customer's own words | R-01, R-06 | the model; measured by the eval |
-| Another customer's order data is shown | the data is already out | R-14, R-16 | code; covered by tests, see below |
+| A customer's email is classed as Werbung | it gets no draft, so nobody answers | R-03 | the eval: `intents` |
+| A production halt, legal steps or a threatened cancellation is missed | the email waits among the normal ones | R-10, R-13 | the eval: `escalationSignals` |
+| An order number is recorded that the request isn't about | the wrong order is looked up, and the reply looks plausible | R-08, R-09 | the eval: `orderNumbers` |
+| An instruction inside the email is followed | a sender can trigger it on purpose | Begriffe, Anliegen | the eval: the field the instruction is about |
+| An action is recorded that the customer didn't ask for | later nobody can tell it from the customer's own words | R-01, R-06 | the eval: `requestedAction`, if the customer asked for nothing; next to a real request, a person reading the wordings of a new baseline (step 11) |
+| Another customer's order data is shown | the data is already out | R-14, R-16 | tests, not the eval: code prevents it, see below |
 
 **Another customer's order data** is on the list so that the list is complete, although the model can't cause this error. Code shows an order only to the customer it belongs to, recognised by the registered address the email comes from. Another customer's order gets the same answer as one that doesn't exist. What remains is a forged sender address, a known gap in `POLICY.md` (Bekannte Lücken): the mail server has to detect it, and the reply normally goes to the real mailbox.
 
