@@ -20,7 +20,7 @@ The steps leave behind things that stay: documents, data, code. Each one answers
 | --- | --- | --- | --- | --- |
 | POLICY | 1 | What does the business want for a given input? | A delivery date the customer asks for is not a deadline (R-12). | `docs/POLICY.md` |
 | LABELLING | 2 | How is that decision written down? | A deadline is quoted together with the word that introduces it. | `docs/LABELLING.md` |
-| Success criteria | 3 | When is the system good enough? | Never acceptable: a customer's email treated as advertising. | `docs/success-criteria.md` * |
+| Success criteria | 3 | When is the system good enough? | Never acceptable: a customer's email treated as advertising. | `docs/success-criteria.md` |
 | Test set | 4 | What is the right answer for these inputs? | An email with the expected value of every field. | `evals/golden/cases.ts` |
 | Situation list | 4 | Which cases exercise a rule, and what does no case cover yet? | A date we promised (R-12): no email yet. | `evals/golden/policy-situations.ts`, `npm run golden:coverage` |
 | Check map | 4 | This check failed: which rules decide it? | `deadlineStated`: R-02 and R-12; LABELLING, `deadlineStated`. | `docs/check-map.md` * |

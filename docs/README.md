@@ -6,6 +6,7 @@ Our specifications and the project's documentation. What a code folder holds is 
 |---|---|---|
 | `POLICY.md` | What is the right answer? The business rules R-01 to R-17, versioned (German). The golden labels and the policy cases are decided from it alone. | the policy owner changes a rule: `POLICY.md` first, with a version bump, then the code |
 | `LABELLING.md` | How is that answer written down in the golden set, so that two annotators write the same thing? (German) | the policy owner settles a labelling question that `POLICY.md` leaves open |
+| `success-criteria.md` | When is the system good enough? The errors that are never acceptable, the target, the limits for cost and time. | the policy owner changes a criterion, with date and reason; never to fit a result |
 | `eval-driven-development.md` | How is an LLM feature specified, built, measured and fixed, step by step? 27 steps, general, with examples from this project, and a table of the artifacts they produce; Module 5.5 on follows them. | the process changes: a lesson that holds beyond one step |
 | `GLOSSARY.md` | What does a word mean here? One meaning per word, and the wordings it replaced. | a term is added or renamed, in the same commit |
 | `EXPLANATIONS.md` | Why is it built this way? Answers that take under a minute. | a question keeps coming back. Where it disagrees with `decisions/`, `decisions/` is right |

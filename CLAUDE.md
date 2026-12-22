@@ -74,6 +74,8 @@ This file holds what every session needs. The rest moved out of it on
   change a decision there; the Claude Code rule of the area names it.
 - docs/measurements.md: every measured number (tokens, cost, eval runs, CI
   runs).
+- docs/success-criteria.md: when the system is good enough: errors never
+  acceptable, target, limits for cost and time. Never changed to fit a result.
 - docs/eval-driven-development.md: the steps for specifying, building,
   measuring and fixing the extractor; from Module 5.5 on, work follows them.
 - docs/backlog.md: Open experiments (Module 5.5 takes most into one rewrite
