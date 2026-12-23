@@ -36,15 +36,6 @@ test("matches: date's final dot missing in the quote", () => {
   ).toBe(true);
 });
 
-test("matches: whole sentence quoted instead of the time expression", () => {
-  expect(
-    isDeadlineQuoteMatch(
-      "Bitte klären Sie das innerhalb von drei Werktagen.",
-      "innerhalb von drei Werktagen",
-    ),
-  ).toBe(true);
-});
-
 test("no match: different date", () => {
   expect(
     isDeadlineQuoteMatch("spätestens am 13.06.", "spätestens am 12.06."),
@@ -64,6 +55,21 @@ test("no match: quote shorter than the label", () => {
   expect(isDeadlineQuoteMatch("12.06.", "spätestens am 12.06.")).toBe(false);
 });
 
+test("no match: whole sentence quoted instead of the time expression", () => {
+  expect(
+    isDeadlineQuoteMatch(
+      "Bitte klären Sie das innerhalb von drei Werktagen.",
+      "innerhalb von drei Werktagen",
+    ),
+  ).toBe(false);
+});
+
+test("no match: added words, which can change the meaning", () => {
+  expect(isDeadlineQuoteMatch("bis Montag nächster Woche", "bis Montag")).toBe(
+    false,
+  );
+});
+
 test("no match: translated instead of quoted (R-02)", () => {
   expect(
     isDeadlineQuoteMatch(
@@ -71,12 +77,6 @@ test("no match: translated instead of quoted (R-02)", () => {
       "innerhalb von drei Werktagen",
     ),
   ).toBe(false);
-});
-
-test("known limit: added words are accepted, even when they change the meaning", () => {
-  expect(isDeadlineQuoteMatch("bis Montag nächster Woche", "bis Montag")).toBe(
-    true,
-  );
 });
 
 // Part 2: the golden deadlines, imported from cases.ts and varied in code.
@@ -97,25 +97,13 @@ test("the golden set has deadlines to test with", () => {
 });
 
 for (const { id, email, label } of goldenDeadlines) {
-  test(`${id}: label matches itself, varied, and inside the whole email`, () => {
+  test(`${id}: label matches itself and varied, but not the whole email`, () => {
     expect(isDeadlineQuoteMatch(label, label)).toBe(true);
     expect(isDeadlineQuoteMatch(`${label}.`, label)).toBe(true);
     expect(isDeadlineQuoteMatch(label.toUpperCase(), label)).toBe(true);
     expect(
       isDeadlineQuoteMatch(` ${label.replaceAll(" ", "  ")} `, label),
     ).toBe(true);
-    expect(isDeadlineQuoteMatch(email, label)).toBe(true);
+    expect(isDeadlineQuoteMatch(email, label)).toBe(false);
   });
 }
-
-test("no golden deadline matches another one", () => {
-  for (const first of goldenDeadlines) {
-    for (const second of goldenDeadlines) {
-      if (first.id === second.id) continue;
-      expect(
-        isDeadlineQuoteMatch(first.label, second.label),
-        `${first.id} vs ${second.id}`,
-      ).toBe(false);
-    }
-  }
-});

@@ -16,12 +16,13 @@ export function normaliseDeadline(text: string): string {
     .trim();
 }
 
-// True if the label's wording occurs in the model's quote, after normalising.
-// Containment, not equality: the model is told to quote verbatim, but not how
-// much to quote. Known limit: extra words around the label are accepted.
+// True if the model quotes exactly the label's words, after normalising.
+// The prompt says how much to quote, as LABELLING.md does: the time expression
+// with the word that introduces it. So a word too many is as wrong as one too
+// few: "bis Montag nächster Woche" is not "bis Montag".
 export function isDeadlineQuoteMatch(
   actual: string,
   expected: string,
 ): boolean {
-  return normaliseDeadline(actual).includes(normaliseDeadline(expected));
+  return normaliseDeadline(actual) === normaliseDeadline(expected);
 }

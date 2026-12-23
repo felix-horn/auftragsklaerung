@@ -20,14 +20,14 @@ tested in the .test.ts file next to it.
   Since 5.1 presence is also a check of its own, `deadlinePresent`
   (eval-assertions.md).
   Wording: `isDeadlineQuoteMatch` in evals/eval/assertions/helpers/deadline.ts. The normalised label
-  must be contained in the normalised output (lower case, whitespace collapsed,
-  punctuation at the very end removed, on both sides). Containment, not equality:
-  the schema says "quoted verbatim" but not how much to quote, and LABELLING.md's
-  quoting convention is for annotators only. Known limit, pinned by a test: extra
-  words around the label are accepted. If the 3.6 raw outputs show over-long
-  quotes, telling the model how much to quote is a prompt experiment. No calendar
-  resolution: the emails carry no sent date, and R-12 anchors deadlines to the time
-  of writing.
+  and the normalised output must be equal (lower case, whitespace collapsed,
+  punctuation at the very end removed, on both sides). Until 23.12.2026 the
+  label only had to be contained in the output: the prompt didn't say how much
+  to quote, so extra words weren't the model's mistake. Since step 7 of Module
+  5.5 the prompt states LABELLING.md's convention (the time expression with the
+  word that introduces it, without the rest of the sentence), so they are. No
+  calendar resolution: the emails carry no sent date, and R-12 anchors deadlines
+  to the time of writing.
 - `requestedAction`: present vs. null only (see Deferred design questions,
   assertion coverage).
 - `urgency` (an eval check until 5.1; the tests stay): `deriveMessageUrgency` takes
