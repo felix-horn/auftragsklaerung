@@ -56,6 +56,12 @@ export type ExtractOptions = {
  * thinks (Building with Claude, Thinking, Controlling thinking display).
  * `undefined` when the response has no thinking text.
  *
+ * "Prompt cache"
+ * The system prompt and the schema are the same in every request; only the
+ * email differs. `cacheControl` lets Anthropic keep that part for 5 minutes
+ * after its last use and charge far less for reading it again. It changes the
+ * price, never the answer.
+ *
  * "Errors"
  * Errors from generateText are not caught here and reach the caller as they are.
  * Two of them mean the model answered but gave nothing usable:
@@ -76,7 +82,13 @@ export async function extractEmail(
     model: anthropic(model),
     output: Output.object({ schema: emailExtractionSchema }),
     messages: [{ role: "user", content: `Email:\n${emailText}` }],
-    instructions,
+    instructions: {
+      role: "system",
+      content: instructions,
+      providerOptions: {
+        anthropic: { cacheControl: { type: "ephemeral" } },
+      },
+    },
     maxOutputTokens: 2000,
     maxRetries,
     providerOptions: {

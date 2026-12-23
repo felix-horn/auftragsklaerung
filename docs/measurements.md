@@ -329,6 +329,21 @@ the baseline of 17.12.2026 (ten runs).
   from POLICY.md and LABELLING.md (decisions/noise-and-comparing-runs.md,
   Specification gaps first). The five exports are in evals/archive/.
 
+## Observed numbers (5.5: prompt caching, 23.12.2026)
+
+- Two requests one after the other with the prompt of step 7, Sonnet 5.6,
+  effort at its default (medium): eval-UYC-2026-12-23T11:09:54, Felix's Mac,
+  0 errors. The first fills the cache, the second reads it.
+
+| Email | Input | of it written to the cache | of it read from the cache | Output |
+|---|---|---|---|---|
+| E-01 | 3,090 | 2,931 | 0 | 170 |
+| E-02 | 3,048 | 0 | 2,931 | 234 |
+
+- So everything but the email is cached, the schema included. Both requests
+  returned a thinking summary.
+- The export isn't kept: two emails say nothing about the answers.
+
 ## Observed numbers (22-case set, CI, from 06.10.2026)
 
 - First CI eval runs on main (one run each, gate green): 06.10 eval-nmJ 16/22

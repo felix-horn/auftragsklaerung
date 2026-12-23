@@ -47,13 +47,21 @@ is better in one of two ways:
 Neither counts if Opus 5.6 makes a never-acceptable error in significantly more
 runs than Sonnet 5.6. Then Felix decides, with both lists in front of him.
 
-A model that exceeds a limit per email is out, whatever its results. One run of
-Opus 5.6 before its ten shows the cost per email, so an expensive surprise
-costs one run.
+A model that exceeds a limit per email is out, whatever its results. The cost
+limit is compared with the price without caching, because production may get
+too few emails for the cache to pay (prompt.md, Prompt caching).
 
-Expected cost, with about 3,000 input and 400 output tokens per email: 4.40 US
-dollars for ten runs of Opus 5.6, 2.20 for Sonnet 5.6. Prompt caching should
-lower both; step 7 tests that.
+Expected cost, from the first two requests with the new prompt (Sonnet 5.6,
+23.12.2026: about 3,070 input and 200 output tokens per email), if Opus 5.6
+answers at the same length:
+
+| | Per email without caching | Ten runs with caching |
+|---|---|---|
+| Opus 5.6 | 1.6 US cents | 1.20 US dollars |
+| Sonnet 5.6 | 0.8 US cents | 0.60 US dollars |
+
+Opus 5.6 stays within 2 US cents up to about 385 output tokens per email on
+average, thinking included.
 
 The runs, `EVAL_MODEL` naming the model (evals/README.md, `npm run eval`):
 

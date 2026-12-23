@@ -1,7 +1,8 @@
 # The prompt (Module 5.5)
 
 Step 7 of docs/eval-driven-development.md: the system prompt and the schema
-descriptions, written new from POLICY.md v1.12 and LABELLING.md on 23.12.2026.
+descriptions, written new from POLICY.md v1.12, then v1.13, and LABELLING.md on
+23.12.2026.
 The old prompt left rules out and contradicted one: several intents only for
 requests "that would be handled by different people", while POLICY.md says one
 team writes one reply.
@@ -34,7 +35,7 @@ team writes one reply.
 ## The check rule by rule (23.12.2026)
 
 Every rule from Begriffe to R-12 and every convention of LABELLING.md has its
-sentence, or is on the list above. Three places changed in the approved draft:
+sentence, or is on the list above. Four places changed in the approved draft:
 
 - `complaint`: a refund demanded without saying whether anything was delivered
   (new in POLICY.md v1.12).
@@ -43,3 +44,26 @@ sentence, or is on the list above. Three places changed in the approved draft:
   in our industry; the old words didn't cover that.
 - `intents`: each request belongs to exactly one category (Begriffe, Anliegen).
   It was missing.
+- `requestedAction`: every action the customer asks for, also one that is no
+  request of its own (R-06, new in v1.13). Without it, `document_request`'s "it
+  belongs to that request" could be read as a reason to leave the action out.
+
+## Prompt caching (23.12.2026)
+
+The system prompt and the schema are the same in every request, so extractEmail
+marks the end of the system prompt with `cacheControl`. Anthropic keeps that
+part for five minutes after its last use, and reading it again costs a
+twentieth of the normal input price of both candidate models. The answer stays the same (Anthropic's
+docs, Prompt caching).
+
+- Measured, because the docs don't say whether the schema is cached too: it is.
+  2,931 of about 3,070 input tokens came from the cache; the rest is the email
+  (docs/measurements.md, 5.5).
+- What it saves: ten runs of Opus 5.6 cost about 1.20 US dollars instead of
+  3.60, of Sonnet 5.6 about 0.60 instead of 1.80 (decisions/model.md).
+- What it can cost: writing the cache is a quarter dearer than normal input. If
+  emails arrive more than five minutes apart, every request writes and none
+  reads. Then caching is switched off in production; decided when the real
+  volume is known.
+- The provider passes the tokens read and written on, so every export shows
+  them (`response.tokenUsage.completionDetails`).

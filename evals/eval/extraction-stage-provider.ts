@@ -29,6 +29,12 @@ export default class ExtractionStageProvider implements ApiProvider {
           prompt: usage.inputTokens,
           completion: usage.outputTokens, // includes the thinking tokens
           total: usage.totalTokens,
+          // Both are part of `prompt`. Read costs a fraction of the normal
+          // price, written a quarter more (extract.ts, "Prompt cache").
+          completionDetails: {
+            cacheReadInputTokens: usage.inputTokenDetails.cacheReadTokens,
+            cacheCreationInputTokens: usage.inputTokenDetails.cacheWriteTokens,
+          },
         },
         // Kept in the export as response.metadata.thinkingSummary, for reading
         // what the model weighed when a check fails. No check reads it.
