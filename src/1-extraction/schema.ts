@@ -19,39 +19,43 @@ export const emailExtractionSchema = z.object({
           .min(0)
           .max(1)
           .describe(
-            "Confidence that this specific intent is present, 0 to 1. Judge each intent independently — these are not probabilities that sum to 1 across the array.",
+            "Your confidence that this intent is present, from 0 to 1, judged for each intent on its own: the values need not add up to 1. Leave out an intent whose confidence would be below 0.5.",
           ),
       }),
     )
     .min(1)
     .describe(
-      "All distinct intents present in this email, each with a self-assessed confidence from 0 to 1. Most emails have exactly one. Use multiple entries only when the email genuinely contains separate requests that would be handled by different people, and you are confident each one is actually present. Do not include an intent with a confidence below 0.5 — omit marginal or hedged intents entirely rather than listing them with low confidence. 'cancellation' means the customer wants an existing order cancelled or withdrawn, not a question about its status. 'document_request' means the customer is asking us to send or resend a document — an Auftragsbestätigung, catalogue, certificate, delivery note or a copy of an invoice. A request for a document is 'document_request' even when it concerns an invoice; 'invoice_question' is only for questions about the content or correctness of an invoice. 'other' means a genuine request that does not fit any category above, for example an administrative change such as updating stored master data. Use it only for real requests that fall outside the taxonomy, never as a hedge when unsure which category applies. It may appear alongside another intent when an email contains both a classifiable and an unclassifiable request. Never return an empty array.",
+      "Every request in the email, each as the code of its category with your confidence. Each request belongs to exactly one category. A request is something the sender wants from us that the reply must deal with in its own right. One team answers each email with a single reply; list several intents only when that reply must cover several independent points. A fact that only gives the reason for another request is not a request of its own. In doubt: would a reply that dealt with only one of the two leave the sender fully satisfied? Then it is one request. Greetings, signatures and quoted earlier messages hold no request. Each code at most once, even when two requests share a category. At least one intent; never an empty array.",
     ),
 
+  // Left out of the next two descriptions on purpose: 'A-' marks an order
+  // number and 'K-' a customer number, whatever the customer calls it.
+  // assignIdentifiersByPrefix applies that after the model. Stated here, it
+  // made the answers worse (docs/decisions/pipeline.md, Code or model).
   orderNumbers: z
     .array(z.string())
     .describe(
-      "All order numbers that could plausibly be the subject of this email. Empty array if none is present. Exactly one entry if the email refers unambiguously to a single order. Multiple entries only if it is genuinely unclear which order the customer means — do not include order numbers mentioned merely as background context when the actual subject is clear. Never include invoice numbers or other reference numbers that are not order numbers.",
+      "The order numbers the customer's current request is about, each number once and on its own, without the words around it. Empty array if there is none. Orders the customer describes as settled, and orders that appear only in quoted earlier messages, are background: leave them out. If it cannot be told which of several orders the customer means, include all of them rather than choosing one. A number without the prefix 'A-' or 'K-' is an order number only if the customer explicitly calls it an order or an order number (Auftrag, Bestellung, Auftragsnummer, Bestellnummer, or an abbreviation of one of these); copy it as written, without adding a prefix. Leave out any other number without such a prefix, whether the customer calls it something else or gives it no name, even if it could be an order number.",
     ),
 
   customerNumbers: z
     .array(z.string())
     .describe(
-      "All customer numbers plausibly identifying the sender. Empty array if none is present. Never include invoice numbers, order numbers, or other reference numbers that are not customer numbers.",
+      "The customer numbers in the email, each number once and on its own, without the words around it. Empty array if there is none. A number without the prefix 'A-' or 'K-' is a customer number only if the customer explicitly calls it a customer number (Kundennummer, or an abbreviation of it); copy it as written, without adding a prefix. Leave out any other number without such a prefix, whether the customer calls it something else or gives it no name, even if it could be a customer number.",
     ),
 
   requestedAction: z
     .string()
     .nullable()
     .describe(
-      "What the customer wants done, in a few words. Null if the email does not clearly request an action (e.g. spam, pure venting).",
+      "What the customer explicitly asks us to do, in a few words of your own ending with the verb in the infinitive. Record it when the email states it: as a request, as a question, or as a statement of what the customer expects; the polite forms usual in business correspondence count in full. Several actions go into one entry, separated by semicolons. A confirmation is an action of its own only when the customer explicitly asks us to confirm something. Null when the customer only describes facts and asks for nothing, even when an action seems obvious: null records that the customer did not say what they want. Whether an action is stated changes nothing in the intents.",
     ),
 
   deadlineStated: z
     .string()
     .nullable()
     .describe(
-      "A deadline by which the customer requires a response or resolution, quoted verbatim. Null if none is stated. Do not include requested or promised delivery dates. Do not include dates describing when something was expected in the past or has already occurred.",
+      "A deadline: a point in time by which the customer demands a reply or a resolution from us. Quote only the time expression together with the word that introduces it, without the verb and without the rest of the sentence, capitalisation unchanged. A punctuation mark that ends the sentence is not part of it; the dot of a date is. Null if the email states no deadline. A date that describes something else is not a deadline, even when 'bis' introduces it: a delivery date the customer asks for, a date we promised, or something that has already happened. A deadline that has passed by now is still a deadline: what counts is what the customer demanded when writing.",
     ),
 
   escalationSignals: z
@@ -64,7 +68,7 @@ export const emailExtractionSchema = z.object({
       ]),
     )
     .describe(
-      "Escalation signals explicitly present in the text. 'repeat_contact' — the customer states they have contacted us before about this. 'threat_to_cancel' — threatens to cancel an order or end the business relationship. 'production_halt' — states their own operations are blocked or stopped. 'legal_threat' — mentions lawyers, legal action or formal claims. Empty array if none are present. Base this only on what the text explicitly says. Never infer from tone, punctuation, capitalisation or politeness.",
+      "The escalation signals the email states explicitly, each code at most once. Empty array if there is none. 'repeat_contact': the customer writes that they have contacted us before about the same matter. 'threat_to_cancel': the customer threatens to cancel an order or to end the business relationship if something does not happen; a cancellation the customer already declares is no threat but a request of the category 'cancellation'. 'production_halt': the customer writes that their own operations stand still or are blocked. 'legal_threat': the customer mentions a lawyer, legal steps or formal claims. How the email is written decides nothing: capital letters, exclamation marks, words calling the matter urgent, a sharp tone and rudeness are no escalation signal.",
     ),
 });
 

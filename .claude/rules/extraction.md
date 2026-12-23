@@ -16,6 +16,8 @@ Read before changing:
 
 - how a failed extraction reaches the eval and the pipeline, and why
   extractEmail never returns a fallback: docs/decisions/eval-harness.md
+- where the prompt states what, and what it leaves out on purpose:
+  docs/decisions/prompt.md
 - which decisions of stage 1 code makes and which the model makes:
   docs/decisions/pipeline.md, Code or model
 - the R-09 prefix rule (prefix-assignment.ts): docs/decisions/eval-comparison.md;
@@ -31,6 +33,12 @@ Read before changing:
   are sent to the model and all three can move a result.
 - The system prompt is `DEFAULT_SYSTEM` in src/1-extraction/extract.ts. Do not inline it again;
   source indentation inside a template literal is sent over the wire.
+- The prompt states every rule of POLICY.md and LABELLING.md that the model has
+  to apply, each once: the system prompt what holds for every field and what each
+  category covers, a field's description that field's rules. In general words,
+  never text from a golden email or an example from POLICY.md or LABELLING.md.
+  After a change to any of the three, check it rule by rule
+  (docs/eval-driven-development.md, step 7; docs/decisions/prompt.md).
 - After changing DEFAULT_SYSTEM, schema.ts, or any generateText parameter: run
   `npm run write:request-body-reference`, then
   `git diff docs/request-body-reference.json`. Commit the regenerated reference in
