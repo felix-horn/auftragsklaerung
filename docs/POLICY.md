@@ -1,7 +1,7 @@
 # Auftragsklärung — Fachliche Regeln
 
-**Version:** v1.12
-**Stand:** 22.12.2026
+**Version:** v1.13
+**Stand:** 23.12.2026
 
 ## Zweck dieses Dokuments
 
@@ -119,7 +119,8 @@ nur, wenn sie nach R-04 mehrere Anliegen enthält.
   Katalogs, eines Zertifikats, eines Lieferscheins oder einer Rechnungskopie.
   Nicht: Unterlagen, die erst bei der Bearbeitung eines anderen Anliegens
   entstehen, etwa ein Rücksendeetikett; sie gehören zu diesem Anliegen und
-  sind keine eigene Dokumentenanforderung.
+  sind keine eigene Dokumentenanforderung. Als gewünschte Maßnahme werden sie
+  trotzdem festgehalten, wenn der Kunde sie verlangt (R-06).
 
 - **Werbung** — Nachrichten, mit denen uns jemand etwas verkaufen will (R-03),
   sowie offensichtlich unseriöse oder betrügerische Massennachrichten.
@@ -273,6 +274,10 @@ Ergänzend zu R-01: Verlangt ist eine Maßnahme, wenn die Nachricht sie als
 Bitte, als Frage oder als Aussage darüber ausspricht, was der Kunde erwartet.
 Die im Geschäftsverkehr übliche Höflichkeitsform zählt uneingeschränkt.
 
+Eine Maßnahme muss kein eigenes Anliegen sein. Verlangt der Kunde etwas, das zu
+einem anderen Anliegen gehört, bleibt es bei einem Anliegen, aber jede verlangte
+Maßnahme wird festgehalten.
+
 Beispiele:
 
 - „Sind die Dichtringe auch in Viton lieferbar?“ — eine Bitte um Auskunft,
@@ -283,6 +288,9 @@ Beispiele:
 - „Sollten die Paletten nicht bis zum 12.06. abgeholt sein, müssen wir sie
   entsorgen.“ — eine Aussage darüber, was der Kunde erwartet. Festgehalten
   wird „Paletten abholen“.
+- „Die gelieferte Pumpe läuft nicht an. Bitte schicken Sie einen Techniker und
+  nennen Sie uns vorab seinen Namen.“ — Ein Anliegen (Reklamation), zwei
+  Maßnahmen: „Techniker schicken; Namen des Technikers mitteilen“.
 
 Verlangt der Kunde nichts, wird keine gewünschte Maßnahme festgehalten. Das
 ist ein Ergebnis und kein Versäumnis: es veranlasst den Bearbeiter, die
@@ -294,8 +302,10 @@ Lösung zu verlangen, erwartet in der Regel mehr als die naheliegendste
 Abhilfe — etwa eine Erklärung, ein Gespräch oder eine Zusage für die Zukunft.
 Legen wir uns vorab auf eine Vermutung fest, antwortet der Entwurf auf den
 einfachsten Teil der Nachricht und lässt den Kunden mit dem Rest allein.
+Umgekehrt darf keine ausdrückliche Bitte fehlen, nur weil sie zu einem anderen
+Anliegen gehört: der Bearbeiter würde sie übersehen.
 
-**Seit:** v1.0, geändert in v1.12
+**Seit:** v1.0, geändert in v1.12 und v1.13
 
 ### R-07 — Werbung enthält keine gewünschte Maßnahme
 
@@ -784,3 +794,4 @@ Bewusst nicht geregelt, jeweils mit Begründung.
 | v1.10 | 28.11.2026 | R-14: Im Beispiel einer nicht hinterlegten Absenderadresse ergänzt, dass der genannte Auftrag nicht abgefragt wird (R-15). Keine Bewertung betroffen. |
 | v1.11 | 30.11.2026 | R-14: Auch im Regeltext ergänzt, dass bei einer nicht hinterlegten Absenderadresse nichts abgefragt wird (R-15), wie schon bei einem nicht erreichbaren Auftragsbestand. Keine Bewertung betroffen. |
 | v1.12 | 22.12.2026 | Reklamation: gilt auch, wenn der Kunde eine Erstattung verlangt, ohne zu schreiben, ob geliefert wurde; der zweite Annotator hatte die Lücke bemerkt. Doppelt Gesagtes gestrichen: R-03 (steht in Begriffe), R-05 (steht in Kategorien), R-06 (steht in R-01), R-10 und R-11. Beispiele, die wörtlich aus dem Golden Set stammten, durch erfundene ersetzt (Begriffe, R-01, R-04 bis R-13): der zweite Annotator bekommt dieses Dokument und soll die Antwort nicht nachschlagen können. Keine Bewertung betroffen. |
+| v1.13 | 23.12.2026 | R-06: Eine Maßnahme muss kein eigenes Anliegen sein; auch was zu einem anderen Anliegen gehört, wird als Maßnahme festgehalten, wenn der Kunde es verlangt. Verweis darauf bei der Dokumentenanforderung. Keine Bewertung betroffen. |

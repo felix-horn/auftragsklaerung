@@ -23,7 +23,7 @@ The steps leave behind things that stay: documents, data, code. Each one answers
 | POLICY | 1 | What does the business want for a given input? | A delivery date the customer asks for is not a deadline (R-12). | [docs/POLICY.md][policy] |
 | LABELLING | 2 | How is that decision written down, and which rules decide each field? | A deadline is quoted together with the word that introduces it. | [docs/LABELLING.md][labelling] |
 | Success criteria | 3 | When is the system good enough? | Never acceptable: a customer's email treated as advertising. | [docs/success-criteria.md][criteria] |
-| Golden set | 4 | What is the right answer for these inputs, and which situations do they cover? | An email with the expected value of every field, and the situations it exercises. | [evals/golden/cases.ts][golden-set], [evals/golden/policy-situations.ts][situations] |
+| Golden set | 4 | What is the right answer for these inputs, and which situations do they cover? | An email with the expected value of every field, and the situations it exercises. | [evals/golden/cases.ts][golden-set], [evals/golden/situations.ts][situations] |
 | Decisions | 5, 6 | Which model and effort, what does code decide instead of the model, and why? | Urgency: code, because it follows from facts already extracted. | [docs/decisions/][decisions]; code or model: [pipeline.md][code-or-model] |
 | Prompt | 7 | What does the model get told? | The description of the field `deadlineStated`. | [src/1-extraction/extract.ts][prompt] (system prompt), [schema.ts][schema] (field descriptions) |
 | Harness | 9 | How does the system answer the golden set today? | One command, one export with every answer and every check. | [evals/README.md][harness], `npm run eval` |
@@ -64,7 +64,8 @@ Write down what a right answer is before anything produces answers; the prompt c
 4. **Build the [golden set][golden-set].** Collect realistic inputs, then label them from [POLICY][policy] and [LABELLING][labelling] alone. The order is always criteria, then inputs, then expected outputs.
    - **Artifact:** the golden set, with a [list of the situations][situations] it covers.
    - **Made to measure the criteria:** every error that is never acceptable needs cases in which it could happen. The percentage of step 3 becomes a count here: with 20 inputs, one input is five percentage points, so "at least 90 %" means at least 18 of 20.
-   - **Coverage:** each rule should be tested by several cases, and each case should cover several rules; typical inputs sit next to nasty ones. A list ([policy-situations.ts][situations]) names every situation a rule describes, and each case in [cases.ts][golden-set] has an array, `exercises`, of the situations it covers. A situation without a case is a gap. The script `npm run golden:coverage` finds these gaps: it compares the `exercises` of all cases with the list.
+   - **Coverage:** each rule should be tested by several cases, and each case should cover several rules; typical inputs sit next to nasty ones. A list ([situations.ts][situations]) names every situation that a POLICY rule or a LABELLING convention describes, and each case in [cases.ts][golden-set] has an array, `exercises`, of the situations it covers. A situation without a case is a gap. The script `npm run golden:coverage` finds these gaps: it compares the `exercises` of all cases with the list.
+   - **The prompt adds no situations.** The golden set tests the [prompt][prompt], so the situations come only from the documents that decide the right answer. A situation taken from the prompt could never show that the prompt forgot a rule.
    - **Independence:** the [prompt][prompt] never influences a label. A second annotator, a person or a model from another family, labels the same inputs from the same two documents. Their agreement before reconciliation measures how clearly POLICY decides; resolve every difference against POLICY, and where POLICY doesn't decide, amend it first, with a new version.
    - Each case records the POLICY version it was checked against.
 
@@ -108,7 +109,7 @@ Measure how much the answers vary on their own, then read the failures before ac
 12. **Read the outputs before the numbers.** For every failed check, read the answer and the model's reasoning, and write one line saying what went wrong. Don't change anything yet. Together with steps 13 to 23 this is what "test a preliminary prompt against the test cases and refine it" means.
     - Example note: "listed the return label as a separate `other` intent, because it isn't among the document types the [prompt][prompt] names."
 13. **Expect the criteria to drift.** You need criteria to judge answers, but judging answers is also how you find out what the criteria should be: reading failures shows cases [POLICY][policy] doesn't decide, or decides in a way the domain owner doesn't want. Then:
-    - The domain owner amends POLICY, with a new version, and the cases the rule touches are labelled again.
+    - The domain owner amends POLICY, with a new version, and the cases the rule touches are labelled again. The list of situations (step 4) changes in the same commit.
     - A label never changes to match what the model answered; it changes only because POLICY changed.
     - Example: during labelling it was unclear whether a request for a return label is a document request of its own. POLICY got a sentence saying such a document belongs to the request it comes with (version 1.3).
 
@@ -187,7 +188,7 @@ Guard what works on every change, keep the baseline current, and make it cheaper
 [labelling]: LABELLING.md
 [criteria]: success-criteria.md
 [golden-set]: ../evals/golden/cases.ts
-[situations]: ../evals/golden/policy-situations.ts
+[situations]: ../evals/golden/situations.ts
 [decisions]: decisions/
 [code-or-model]: decisions/pipeline.md
 [prompt]: ../src/1-extraction/extract.ts

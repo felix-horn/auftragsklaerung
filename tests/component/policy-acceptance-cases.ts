@@ -231,7 +231,8 @@ export const policyCases: PolicyCase[] = [
     goldenCaseId: "E-08",
     goldenLabels: {
       intents: ["cancellation"],
-      requestedAction: "Bestellung stornieren; Stornierung bestätigen",
+      requestedAction:
+        "Bestellung teilweise stornieren; Stornierung bestätigen",
       orderNumbers: ["52880"],
       customerNumbers: ["66017"],
       escalationSignals: [],
@@ -246,7 +247,7 @@ export const policyCases: PolicyCase[] = [
       "R-15": "52880, extracted without prefix, is looked up as A-52880",
       "R-16": "A-52880 is K-63370's order: the clerk sees its data",
       "R-17":
-        "a cancellation, and A-52880 is in progress, not shipped: at least medium, which the message already is",
+        "a cancellation (of part of the order counts too), and A-52880 is in progress, not shipped: at least medium, which the message already is",
     },
     expected: {
       messageUrgency: "medium",

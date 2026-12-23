@@ -1,7 +1,7 @@
 # Auftragsklärung — Leitfaden für das Labelling
 
-**Bezieht sich auf:** `docs/POLICY.md` v1.12
-**Stand:** 22.12.2026
+**Bezieht sich auf:** `docs/POLICY.md` v1.13
+**Stand:** 23.12.2026
 
 > **Note for English-speaking readers.** This is the annotation guide for the
 > golden set used to evaluate the Auftragsklärung system. `docs/POLICY.md`
@@ -125,7 +125,7 @@ Knapp, auf Deutsch (R-02) und in eigenen Worten, mit dem Verb im Infinitiv am
 Ende: „Liefertermin mitteilen“, „Datenblatt zusenden“. Mehrere Maßnahmen
 stehen in einem Eintrag, durch Semikolon getrennt. Keine Maßnahme → `null`.
 
-Eine Bestätigung ist eine eigene Maßnahme, wenn der Kunde ausdrücklich
+Eine Bestätigung ist eine eigene Maßnahme (R-06), wenn der Kunde ausdrücklich
 darum bittet, dass wir eine Maßnahme bestätigen. Es zählt allein, ob die
 Bitte im Text steht, nicht ob wir ohnehin bestätigen würden:
 

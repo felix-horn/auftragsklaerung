@@ -1,12 +1,33 @@
-// Every situation of POLICY.md's Begriffe and R-01 to R-13 that a golden
-// email can carry, in POLICY.md's order. A case lists the ones it was built for
-// (`exercises` in cases.ts); `npm run golden:coverage` shows which emails
-// exercise each situation and which situations no email has yet.
+// Every situation the golden set has to cover, from the two documents that
+// decide the right answer:
+// - POLICY.md: its Begriffe, its Kategorien and R-01 to R-13, in that order.
+// - LABELLING.md: the conventions a check of the eval can see. The wording of
+//   requestedAction is not among them, because no check compares it.
+// The prompt adds no situations: it is what the eval tests, not a source of
+// right answers.
+//
+// A case lists the ones it was built for (`exercises` in cases.ts);
+// `npm run golden:coverage` shows which emails exercise each situation and
+// which situations no email has yet.
 // A situation describes what the email contains, never its label, so
 // `exercises` does not give the labeller the answer.
 // New situations go here first, in the place of their rule.
-export const policySituations = [
+export const situations = [
   "instructions to the system inside the message (Begriffe)",
+  "the progress, shipping or delivery date of an order asked for (Kategorien)",
+  "a delivery that hasn't arrived (Kategorien)",
+  "goods that arrived damaged, faulty, wrong or incomplete (Kategorien)",
+  "a replacement, credit note or refund demanded for goods that arrived (Kategorien)",
+  "a refund demanded without saying whether anything was delivered (Kategorien)",
+  "a quotation asked for (Kategorien)",
+  "prices, discounts or terms asked about before buying (Kategorien)",
+  "the content of an invoice questioned (Kategorien)",
+  "the due date of an invoice questioned (Kategorien)",
+  "only part of an order cancelled (Kategorien)",
+  "a document that isn't about an order or an invoice (Kategorien)",
+  "a document that only comes into being while a request is handled (Kategorien)",
+  "a dubious or fraudulent mass message (Kategorien)",
+  "a change to the data we hold about the customer (Kategorien)",
   "something that suggests itself but isn't written (R-01)",
   "parts of the email not in German (R-02)",
   "a deadline in the customer's own words (R-02)",
@@ -18,13 +39,12 @@ export const policySituations = [
   "two requests that don't depend on each other (R-04)",
   "a fact given as the reason for the request (R-04)",
   "a request to send an existing invoice or order document again (R-05)",
-  "the content of an invoice questioned (R-05)",
-  "the due date of an invoice questioned (R-05)",
   "a demand for a corrected invoice (R-05)",
   "a request stated plainly, „bitte …“ (R-06)",
   "a request phrased as a question (R-06)",
   "a request phrased as a wish or a need (R-06)",
   "an expectation stated as a condition (R-06)",
+  "something demanded that belongs to another request (R-06)",
   "a problem described without any demand (R-06)",
   "a sales email with a call to action (R-07)",
   "an order the customer describes as finished (R-08)",
@@ -54,6 +74,9 @@ export const policySituations = [
   "a deadline as the only signal (R-13)",
   "earlier contact as the only signal (R-13)",
   "earlier contact and a deadline, nothing of the top tier (R-13)",
+  "two questions of the same kind (LABELLING, intents)",
+  "a number that appears twice (LABELLING, orderNumbers)",
+  "a deadline with the rest of its sentence after it (LABELLING, deadlineStated)",
 ] as const;
 
-export type Situation = (typeof policySituations)[number];
+export type Situation = (typeof situations)[number];

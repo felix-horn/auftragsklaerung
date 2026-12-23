@@ -124,3 +124,36 @@ CLAUDE.md, "Where things are", lists the exceptions.
     demanded without a word on whether the goods were delivered, was a gap:
     Reklamation now says so (v1.12, Felix's OK), label unchanged. E-18 is
     decided by R-04.
+- Module 5.5, 23.12.2026: the list of situations completed (Felix's
+  questions: is it up to date with POLICY.md, and does it have to cover
+  LABELLING.md and the system prompt?).
+  - It wasn't up to date: v1.12's sentence on refunds had no situation. And
+    the list had only ever covered Begriffe and R-01 to R-13, never the
+    section Kategorien, although that decides most of `intents`. 12
+    situations added from it; the two on questioned invoices moved there from
+    R-05, which doesn't mention a due date.
+  - LABELLING.md: yes, for what a check can see, because the labels are
+    written by its conventions. Three situations added. Not the wording of
+    requestedAction: no check compares it.
+  - The system prompt: no. It is what the eval tests; a situation taken from
+    it could never show that it forgot a rule.
+  - So policy-situations.ts is situations.ts again. The reason for the old
+    rename (11.12.2026, the name didn't say where the situations come from)
+    is met by the brackets, which now name one of two documents.
+  - 12 of the 15 new situations had an email. The other three went into E-08
+    (only part of an order cancelled), E-09 (a replacement demanded) and E-15
+    (a number that appears twice), relabelled by Felix against v1.12, then by
+    Gemini Helium with the instructions of 22.12.2026
+    (docs/second-annotator-5.5-answer-changed-emails.json). The seven fields
+    agree in all three emails (21/21; requestedAction compared as in the eval,
+    present or not).
+  - The policy test's copy of E-08's labels follows. Its expected result
+    stays: R-17 speaks of the category Stornierung, whole or in part.
+- POLICY.md v1.13, 23.12.2026: an action need not be a request of its own
+  (R-06). Felix had labelled E-08 without the confirmation the customer asks
+  for, because a return label (E-16) counts as part of the cancellation. Both
+  labels already treated the two alike: no request of its own in `intents`, an
+  action of its own in requestedAction. POLICY.md said only the first half.
+  E-08 corrected by Felix, E-16 unchanged, both rechecked against v1.13; Gemini
+  had recorded both actions as well. New situation: something demanded that
+  belongs to another request (E-08, E-16), so 64 in all.

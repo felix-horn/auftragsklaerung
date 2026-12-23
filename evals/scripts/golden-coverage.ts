@@ -1,9 +1,9 @@
-// Which golden emails exercise each situation of golden/policy-situations.ts, and which
+// Which golden emails exercise each situation of golden/situations.ts, and which
 // situations no email has yet. Also the intents and urgency the labels give.
 // Run: npm run golden:coverage
 import { emailExtractionSchema } from "../../src/1-extraction/schema.js";
 import { goldenCases } from "../golden/cases.js";
-import { policySituations } from "../golden/policy-situations.js";
+import { situations } from "../golden/situations.js";
 
 const emailsFor = (situation: string) =>
   goldenCases
@@ -12,20 +12,20 @@ const emailsFor = (situation: string) =>
     )
     .map((goldenCase) => goldenCase.id);
 
-const withoutEmail = policySituations.filter(
+const withoutEmail = situations.filter(
   (situation) => emailsFor(situation).length === 0,
 );
 
 console.log(
-  `Golden set coverage: ${policySituations.length} situations, ` +
+  `Golden set coverage: ${situations.length} situations, ` +
     `${withoutEmail.length} without an email\n`,
 );
 
 console.log("Without an email:");
 for (const situation of withoutEmail) console.log(`  ${situation}`);
 
-console.log("\nBy situation (POLICY.md order):");
-for (const situation of policySituations) {
+console.log("\nBy situation (POLICY.md's order, then LABELLING.md's):");
+for (const situation of situations) {
   const emails = emailsFor(situation);
   console.log(`  ${situation}`);
   console.log(`    ${emails.length === 0 ? "none" : emails.join(", ")}`);

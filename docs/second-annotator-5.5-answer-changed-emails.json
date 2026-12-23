@@ -1,0 +1,38 @@
+[
+  {
+    "id": "E-08",
+    "labels": {
+      "intents": ["cancellation"],
+      "requestedAction": "40 der 100 Kugelhähne aus Bestellung 52880 stornieren; Stornierung bestätigen",
+      "orderNumbers": ["52880"],
+      "customerNumbers": ["66017"],
+      "escalationSignals": [],
+      "deadlineStated": "bis Freitag",
+      "urgency": "medium"
+    }
+  },
+  {
+    "id": "E-09",
+    "labels": {
+      "intents": ["complaint", "purchase_inquiry"],
+      "requestedAction": "Ersatz für die beschädigten Dichtungen senden; Angebot für 200 Stück Sechskantschrauben M12 erstellen",
+      "orderNumbers": ["A-47190"],
+      "customerNumbers": [],
+      "escalationSignals": [],
+      "deadlineStated": null,
+      "urgency": "low"
+    }
+  },
+  {
+    "id": "E-15",
+    "labels": {
+      "intents": ["document_request"],
+      "requestedAction": "Auftragsbestätigung zu A-51123 nachsenden",
+      "orderNumbers": ["A-51123"],
+      "customerNumbers": ["K-88231"],
+      "escalationSignals": [],
+      "deadlineStated": null,
+      "urgency": "low"
+    }
+  }
+]

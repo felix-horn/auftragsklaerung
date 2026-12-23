@@ -34,7 +34,7 @@ Read before changing:
   runs is in evals/README.md, for each of its two uses. A new file goes into the folder
   of its role.
 - The golden set lives in evals/golden/ (cases.ts, case-schema.ts,
-  policy-situations.ts; moved from src/golden/ in 4.5) and is never called by the
+  situations.ts; moved from src/golden/ in 4.5) and is never called by the
   pipeline. Tests and entry points may import it (message-urgency.test.ts,
   process-golden-email.ts).
 - The code that compares model output with golden labels lives in

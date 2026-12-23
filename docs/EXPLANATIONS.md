@@ -50,7 +50,7 @@ About 2,600 lines of code and labels, plus one 105,000-line data file: the basel
 
 | Part | Files | Why it's there |
 |---|---|---|
-| golden set | `golden/cases.ts`, `case-schema.ts`, `policy-situations.ts`, `scripts/golden-coverage.ts` | the emails, their right answers, and which situations they cover |
+| golden set | `golden/cases.ts`, `case-schema.ts`, `situations.ts`, `scripts/golden-coverage.ts` | the emails, their right answers, and which situations they cover |
 | what counts as right | `eval/assertions/helpers/compare.ts`, `deadline.ts` | lists ignore order but count duplicates; a deadline must be present before its words are compared |
 | assertions | `eval/assertions/` | the checks: one per intent type, one per other field, deadline presence; a broken answer counts as wrong in every field instead of dropping out of the count |
 | report | `report/report.ts`, `scripts/eval-report.ts` | each check over ten runs: always right, always wrong, or wobbling |

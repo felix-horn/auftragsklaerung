@@ -18,15 +18,19 @@ annotator, and what the model got wrong: docs/decisions/golden-set.md.
   several rules, and one rule is exercised by several emails, each in a
   different situation.
 - Each case lists the situations it was built for (`exercises` in
-  evals/golden/cases.ts), taken from evals/golden/policy-situations.ts: every
-  situation of POLICY.md's Begriffe and R-01 to R-13 that a golden email can
-  carry, in POLICY.md's order. A situation says what the email contains,
-  never its label, so `exercises` does not give the labeller the answer. The
-  second annotator gets the texts only, never `exercises`.
+  evals/golden/cases.ts), taken from evals/golden/situations.ts: every
+  situation of POLICY.md's Begriffe, Kategorien and R-01 to R-13, in
+  POLICY.md's order, then the conventions of LABELLING.md that a check can
+  see. The prompt adds none: it is what the eval tests. A situation says what
+  the email contains, never its label, so `exercises` does not give the
+  labeller the answer. The second annotator gets the texts only, never
+  `exercises`.
 - A misspelt situation fails tsc (the case type allows only the listed
-  texts) and the golden set's validation. evals/golden/policy-situations.test.ts
-  checks that each situation names a rule that is a heading in POLICY.md and
-  that the list follows POLICY.md's order.
+  texts) and the golden set's validation. evals/golden/situations.test.ts
+  checks that each situation names a heading of POLICY.md or LABELLING.md,
+  that Begriffe, Kategorien and every rule to R-13 have one, and that the
+  list follows the documents' order. It can't see a situation missing within
+  a rule: that takes reading.
 - `npm run golden:coverage` (no API): the situations without an email, each
   situation with its emails, each email with its situations, and the intents
   and urgency the labels give. Every situation has an email since
@@ -43,8 +47,8 @@ annotator, and what the model got wrong: docs/decisions/golden-set.md.
 - Examples in POLICY.md and LABELLING.md are invented, never taken from a
   golden email, and no email is written from one of them: the second
   annotator gets both documents and must not find an answer there.
-- A rule change in POLICY.md updates policy-situations.ts and the cases'
-  `exercises` in the same commit; a change to R-13 to R-17 also rechecks
+- A rule change in POLICY.md or LABELLING.md updates situations.ts and the
+  cases' `exercises` in the same commit; a change to R-13 to R-17 also rechecks
   the policy cases' rule lines and expected results (ERP stage, Test data).
 - Outside the coverage: the wording of requestedAction is compared present
   vs null only, so an invented detail inside a stated action passes. R-14 to

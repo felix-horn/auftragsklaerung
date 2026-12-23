@@ -57,7 +57,7 @@ Each is an npm script, started from the repo root; the file it runs is in `scrip
 - an order number, customer number or deadline that doesn't occur in the email text (R-02);
 - a requested action on spam (R-07);
 - labels without a `policyVersion`, or the other way round;
-- an intent type the extraction schema doesn't have, a situation not in `golden/policy-situations.ts`, a duplicate ID.
+- an intent type the extraction schema doesn't have, a situation not in `golden/situations.ts`, a duplicate ID.
 
 **Run by, and when.** The policy owner after changing a label; a developer after changing an email text or adding an email (how: `.claude/rules/golden-set.md`). Before the next eval.
 
@@ -84,7 +84,7 @@ E-01:
 
 ### `npm run golden:coverage`
 
-**What it does.** Prints which golden emails exercise each situation in `golden/policy-situations.ts`, and which situations no email has yet. A situation is something an email can contain that one rule of `POLICY.md` decides, such as "a request phrased as a question (R-06)"; each test case lists its own in `exercises`. Below that come each email with its situations, and the intents and urgency the labels give.
+**What it does.** Prints which golden emails exercise each situation in `golden/situations.ts`, and which situations no email has yet. A situation is something an email can contain that `POLICY.md` decides or a convention of `LABELLING.md` covers, such as "a request phrased as a question (R-06)"; each test case lists its own in `exercises`. Below that come each email with its situations, and the intents and urgency the labels give.
 
 **Run by, and when.** Whoever adds or changes a golden email, before and after the change. The policy owner after changing a rule in `POLICY.md`, which updates the situations and the cases' `exercises` in the same commit.
 
@@ -94,11 +94,11 @@ Shortened:
 
 ```
 $ npm run golden:coverage
-Golden set coverage: 48 situations, 0 without an email
+Golden set coverage: 64 situations, 0 without an email
 
 Without an email:
 
-By situation (POLICY.md order):
+By situation (POLICY.md's order, then LABELLING.md's):
   a deadline in the customer's own words (R-02)
     E-04, E-08, E-12, E-22
   a deadline in another language (R-02)
@@ -122,7 +122,7 @@ Urgency:
   low     E-01, E-02, E-05, …
 ```
 
-**Code:** `scripts/golden-coverage.ts`; the situations in `golden/policy-situations.ts`.
+**Code:** `scripts/golden-coverage.ts`; the situations in `golden/situations.ts`.
 
 ### `npm run eval`
 
@@ -437,7 +437,7 @@ evals/
   golden/                 the golden set; validated whenever it is imported
     cases.ts                the 22 test cases: emails, labels, situations
     case-schema.ts          the rules every test case must keep
-    policy-situations.ts    the situations of POLICY.md a golden email can carry
+    situations.ts           the situations of POLICY.md and LABELLING.md a golden email can carry
   eval/                   the eval: everything promptfoo loads
     promptfooconfig.yaml    the only list of the checks
     golden-tests.ts         the golden set as promptfoo test cases, labels as metadata
