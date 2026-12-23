@@ -8,14 +8,20 @@ import { runExtractionStage } from "../../src/1-extraction/extraction-stage.js";
 // with the system prompt, schema and settings from src/,
 // and then through the stage's rules in code (R-09 Stufe 1, R-07).
 // `prompt` is the filled-in '{{email}}' template from the config, i.e. the email text.
+//
+// EVAL_MODEL measures another model with everything else unchanged. Without it
+// the eval uses the model that extractEmail uses by default. The id names the
+// model, so an export says which one it measured.
+const evalModel = process.env.EVAL_MODEL || undefined;
+
 export default class ExtractionStageProvider implements ApiProvider {
-  id = () => "extractionStage";
+  id = () => (evalModel ? `extractionStage (${evalModel})` : "extractionStage");
 
   async callApi(prompt: string): Promise<ProviderResponse> {
     try {
       const { extraction, usage, thinkingSummary } = await runExtractionStage(
         prompt,
-        extractEmail,
+        (emailText) => extractEmail(emailText, { model: evalModel }),
       );
       return {
         output: extraction,

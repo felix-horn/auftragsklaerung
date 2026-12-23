@@ -20,6 +20,6 @@ Our specifications and the project's documentation. What a code folder holds is 
 
 - Evals: `eval-harness.md`, `eval-assertions.md`, `eval-comparison.md`, `noise-and-comparing-runs.md`, `golden-set.md`, `ci.md`
 - ERP: `ways-to-use-a-tool.md`, `erp-stage.md`, `erp-stage-rules.md`, `erp-client.md`, `erp-contract.md`, `mock-erp.md`
-- Pipeline and code layout: `pipeline.md`, `urgency-after-the-lookup.md`, `src-layout.md`
+- Pipeline and code layout: `pipeline.md`, `model.md`, `urgency-after-the-lookup.md`, `src-layout.md`
 
 Before you change a decision, read its area's file; the Claude Code rule of the area names it.

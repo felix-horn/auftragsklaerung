@@ -52,7 +52,7 @@ Each is an npm script, started from the repo root; the file it runs is in `scrip
 
 ### `npm run golden:check`
 
-**What it does.** Validates every golden case and prints how many are labelled. The validation itself is in `golden/cases.ts`: its last line runs `validateGoldenSet`, so every import of the golden set validates it, promptfoo's and the tests' included. The script only does that import and prints the result as a short message instead of a stack trace. It rejects a case that breaks a rule of `golden/case-schema.ts`, such as:
+**What it does.** Validates every test case and prints how many are labelled. The validation itself is in `golden/cases.ts`: its last line runs `validateGoldenSet`, so every import of the golden set validates it, promptfoo's and the tests' included. The script only does that import and prints the result as a short message instead of a stack trace. It rejects a case that breaks a rule of `golden/case-schema.ts`, such as:
 
 - an order number, customer number or deadline that doesn't occur in the email text (R-02);
 - a requested action on spam (R-07);
@@ -84,7 +84,7 @@ E-01:
 
 ### `npm run golden:coverage`
 
-**What it does.** Prints which golden emails exercise each situation in `golden/policy-situations.ts`, and which situations no email has yet. A situation is something an email can contain that one rule of `POLICY.md` decides, such as "a request phrased as a question (R-06)"; each golden case lists its own in `exercises`. Below that come each email with its situations, and the intents and urgency the labels give.
+**What it does.** Prints which golden emails exercise each situation in `golden/policy-situations.ts`, and which situations no email has yet. A situation is something an email can contain that one rule of `POLICY.md` decides, such as "a request phrased as a question (R-06)"; each test case lists its own in `exercises`. Below that come each email with its situations, and the intents and urgency the labels give.
 
 **Run by, and when.** Whoever adds or changes a golden email, before and after the change. The policy owner after changing a rule in `POLICY.md`, which updates the situations and the cases' `exercises` in the same commit.
 
@@ -134,6 +134,7 @@ Urgency:
 - Ten runs, `npm run eval -- --repeat 10 -o <file>.json` (about 3 minutes): a developer, for a new baseline, an experiment, or after a red CI run on an unchanged extraction stage (*Does every run go into the baseline?*). Always with `-o`: the report and the gate read a file, and without it the eval is only in promptfoo's database (then `npx promptfoo export eval <eval id> -o <file>.json`). Which file:
   - **A new baseline:** straight into the folder, named after the step that made it: `-o evals/baseline/eval-5.2-repeat10.json`. Move the old exports to `archive/` in the same commit (`git mv`). Never an existing name: promptfoo would overwrite the current baseline.
   - **An experiment, or after a red CI run:** `-o eval-repeat10.json`, in the repo root. Its export goes into `baseline/` only if the experiment is adopted or the red run was a false alarm, and until then the gate must not count it. An experiment's export that isn't adopted goes to `archive/`, with its numbers in `docs/measurements.md`. Git ignores `eval-*.json` in the repo root, so it isn't committed by mistake.
+- Another model, everything else unchanged: put `EVAL_MODEL=<model id>` in front, as in `EVAL_MODEL=claude-opus-5-6 npm run eval -- --repeat 10 -o <file>.json`. Without it the eval measures the model `extractEmail` uses. The export names the model in each result's `provider.id`.
 
 **Why.** The model answers differently each time, with nothing changed. One run is enough for the gate's question, "is a check wrong that was never wrong?", at 12.5 US cents per push. Whether a check got better or worse takes ten runs, compared with the baseline's ten (*Fisher's exact test, in practice*). The nightly run catches changes on Anthropic's side, which come without a commit.
 
@@ -434,8 +435,8 @@ The folders say what a thing is, not when it runs (`docs/decisions/src-layout.md
 ```
 evals/
   golden/                 the golden set; validated whenever it is imported
-    cases.ts                the 22 golden emails and their labels
-    case-schema.ts          the rules every golden case must keep
+    cases.ts                the 22 test cases: emails, labels, situations
+    case-schema.ts          the rules every test case must keep
     policy-situations.ts    the situations of POLICY.md a golden email can carry
   eval/                   the eval: everything promptfoo loads
     promptfooconfig.yaml    the only list of the checks
