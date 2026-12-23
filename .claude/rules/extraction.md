@@ -62,14 +62,14 @@ Read before changing:
   Only `type`, `enum`, `required` and `additionalProperties` are server-enforced.
   Everything else is a request to the model, caught by Zod on the return path. Check
   the request body reference before assuming otherwise.
-- claude-sonnet-5 returns 400 for non-default `temperature`, `top_p` or `top_k`. Never
-  send them.
-- claude-sonnet-5 runs adaptive thinking by default at effort high. There is no
-  thinking budget and no off switch. Run-to-run variance is therefore irreducible by
+- The model is claude-opus-5-6 since 23.12.2026 (docs/decisions/model.md; until then
+  claude-sonnet-5). `EVAL_MODEL` measures another one.
+- claude-opus-5-6 returns 400 for `temperature`, `top_p` or `top_k`. Never send them.
+- claude-opus-5-6 runs adaptive thinking at effort medium by default; we send no
+  effort. There is no thinking budget and no off switch. Run-to-run variance is therefore irreducible by
   configuration: measure it with repeated runs, do not try to eliminate it.
   Measured in 3.7: see Noise and comparing runs.
-- claude-sonnet-5 returns its thinking without text unless asked
-  (`display: "omitted"` is its default). extractEmail asks for
+- claude-opus-5-6 returns its thinking without text unless asked. extractEmail asks for
   `"summarized"`: a summary written by another model, billed the same,
   slower. Read it to choose a diagnosis, never as proof
   (docs/decisions/eval-harness.md, Thinking summaries).

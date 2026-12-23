@@ -7,16 +7,16 @@ within 30 seconds.
 
 ## Status
 
-Two candidates since 23.12.2026: Opus 5.6 and Sonnet 5.6. The choice is made in
-step 10, by the rule below. Until then extractEmail stays on claude-sonnet-5,
-for which no reason was ever recorded.
+Decided on 23.12.2026: claude-opus-5-6 at its default effort, `medium`, by the
+rule below. Until then extractEmail used claude-sonnet-5, for which no reason
+was ever recorded.
 
 ## Candidates (prices of 22.12.2026, US dollars per million tokens)
 
 | Model | Input | Output | Default effort | |
 |---|---|---|---|---|
 | claude-fable-5-2 | 8 | 40 | high | out: with the prompt of step 7 (about 3,000 input tokens per email), the input alone costs 2.4 US cents |
-| claude-opus-5-6 | 4 | 20 | medium | candidate |
+| claude-opus-5-6 | 4 | 20 | medium | chosen |
 | claude-sonnet-5-6 | 2 | 10 | medium | candidate; same prices as claude-sonnet-5 |
 | claude-haiku-5-5 | 0.10 | 0.50 | medium | not now: the guide starts strong and economises in step 27, where this one is tried first |
 
@@ -69,3 +69,34 @@ The runs, `EVAL_MODEL` naming the model (evals/README.md, `npm run eval`):
     EVAL_MODEL=claude-sonnet-5-6 npm run eval -- --repeat 10 -o eval-5.5-sonnet-5-6-repeat10.json
 
 The winner's export goes to evals/baseline/, the other one to evals/archive/.
+
+## The result (23.12.2026)
+
+Numbers: docs/measurements.md, 5.5.
+
+| | Opus 5.6 | Sonnet 5.6 |
+|---|---|---|
+| Emails right in every field, per run | 22 of 22 in every run | 20 or 21, 20.3 on average |
+| Errors that are never acceptable | none | none |
+| Cost per email without caching | 1.54 US cents | 0.81 US cents |
+| 95% of emails within | 4.2 seconds | 4.0 seconds |
+
+- Limits: both are within them.
+- Point 1 of the rule: no difference. Neither made such an error in the checks,
+  and neither invented an action in the wordings of `requestedAction`.
+- Point 2 decides: Opus 5.6 gets 1.7 emails more right per run, and the rule asks
+  for at least one. Its worst run is better than Sonnet's best.
+- Sonnet's two errors have one cause: it counts the reason of a request as a
+  request of its own (R-04), in E-18 in all ten runs and in E-16 in seven. The
+  prompt states the rule, so this is a generalization failure.
+
+What it doesn't say: how either model does on new emails (measurements.md, 5.5).
+
+To remember:
+
+- Data retention: Opus 5.6 requires that Anthropic stores requests for 30 days,
+  unless the organisation qualifies for zero data retention. Harmless with
+  invented emails; with real customer data it belongs into the data protection
+  review (Module 9).
+- Step 27 tries cheaper models again, Haiku 5.5 first, then Sonnet 5.6. That needs
+  a golden set on which the models differ in more than two emails.

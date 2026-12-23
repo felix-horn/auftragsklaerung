@@ -47,7 +47,7 @@ export type ExtractOptions = {
  * the promptfoo provider passes all three on to promptfoo.
  *
  * "Thinking summary"
- * claude-sonnet-5 thinks before it answers, and by default the API returns
+ * The model thinks before it answers, and by default the API returns
  * that thinking with its text left out (`display: "omitted"`). Asked for
  * `"summarized"`, it returns a summary of the thinking, written by another
  * model: not the thinking itself, and not proof of why the model answered as
@@ -74,7 +74,7 @@ export async function extractEmail(
 ) {
   const {
     instructions = DEFAULT_SYSTEM,
-    model = "claude-sonnet-5",
+    model = "claude-opus-5-6",
     maxRetries = 2,
   } = options;
   const anthropic = createAnthropic({ fetch: options.fetch });
