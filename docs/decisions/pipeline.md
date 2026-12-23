@@ -63,7 +63,7 @@ functions.
 
 | Decision in stage 1 | POLICY.md | A fixed rule can decide it? | Who decides |
 | --- | --- | --- | --- |
-| Category of each request; one request or several | Kategorien, R-03 to R-05 | No: what the customer means | model |
+| What counts as a request; its category; one request or several | Begriffe, Kategorien, R-03 to R-05 | No: what the customer means | model |
 | The requested action | R-06 | No | model |
 | No requested action for Werbung | R-07 | Yes: it follows from the category | code, since 5.2 |
 | Which orders are the subject | R-08 | No: E-06 also names a delivered order, E-11 one in a quoted older message; both stay out | model |
@@ -71,6 +71,7 @@ functions.
 | The list of a number without prefix, or none | R-09 Stufe 2 and 3 | No: what the customer calls it | model |
 | Escalation signals | R-10, R-11 | No | model |
 | The response deadline | R-12 | No: a date can be a delivery date | model |
+| The requested action in our own words, in German | R-02 | No: summarising and translating need the meaning | model |
 | Values quoted as written, nothing added | R-01, R-02 | Code can check it, not decide it | model; the check: backlog, Deferred design questions |
 
 - Rejected for the numbers: a regular expression that collects every A- and
