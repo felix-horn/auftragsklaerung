@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { z } from "zod";
 import {
+  actionRows,
   byEmail,
   checkCounts,
   checkResult,
@@ -108,4 +109,13 @@ for (const group of confidenceGroupCounts(rows)) {
   console.log(
     `${group.name.padEnd(11)} ${String(group.reports).padStart(7)}  ${String(group.inLabel).padStart(8)}  ${String(group.emails).padStart(6)}`,
   );
+}
+
+// 4. For a person to read: the check doesn't compare the wording.
+console.log(
+  "\nrequestedAction, every wording. Read it: did the customer ask for each action?",
+);
+for (const row of actionRows(data)) {
+  console.log(`${row.id}  label: ${row.label}`);
+  for (const answer of row.answers) console.log(`      ${answer}`);
 }

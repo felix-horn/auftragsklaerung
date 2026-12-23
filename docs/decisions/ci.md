@@ -12,7 +12,7 @@ CLAUDE.md, "Where things are", lists the exceptions.
 - Steps, cheapest first (a failing step skips the rest): `npm ci`, "Eval
   needed?" (pushes only), generated code against contracts/, Prettier,
   `npx tsc --noEmit`, `npm test`, one eval run (`npm run eval -- -o
-eval-result.json`, 22 API calls, about 12.5 US cents), upload of
+eval-result.json`, 22 API calls, about 15 US cents), upload of
   eval-result.json as an artifact (unzipped, kept 90 days, uploaded before the gate
   so a red run keeps it), `npm run eval:gate -- eval-result.json`.
 - The key: repository secret `ANTHROPIC_API_KEY` (a separate Console key,
@@ -70,7 +70,7 @@ eval-result.json`, 22 API calls, about 12.5 US cents), upload of
 - A red run is a reason to look, not proof (one failure in 11 results lands in the
   new run by chance 1 time in 11). After a push: the change is the first suspect,
   the gate prints `got …, expected …`. After a nightly run with no new commit: run
-  `npm run eval -- --repeat 10` (about 1.25 USD) and judge the check with the 3.7
+  `npm run eval -- --repeat 10` (about 1 USD) and judge the check with the 3.7
   table (10/10 baseline: harmed at 6/10 or lower).
 - evals/README.md (04.12.2026, Felix's request): the folder's tree, which
   checks are guarded and why a 9/10 check can't decide a CI run (Fisher's

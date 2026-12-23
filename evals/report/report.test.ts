@@ -4,6 +4,7 @@ import type { EmailExtraction } from "../../src/1-extraction/schema.js";
 import type { GoldenLabels } from "../golden/case-schema.js";
 import * as checks from "../eval/assertions/field-checks.js";
 import {
+  actionRows,
   answerSeen,
   byEmail,
   checkCounts,
@@ -169,6 +170,35 @@ test("intentRows: lowest confidence first, label next to it", () => {
     inLabel: 0,
     emails: 1,
   });
+});
+
+// The check only sees "an action" both times; a person reading the wordings
+// sees that the second answer invents one.
+test("actionRows: every wording next to the label, none where nobody has one", () => {
+  const withActions = structuredClone(evalExport);
+  const answers: Record<string, (string | null)[]> = {
+    "E-91": [null, null],
+    "E-92": ["Auftrag stornieren", "Auftrag stornieren; Gutschrift ausstellen"],
+  };
+  for (const entry of withActions.results.results) {
+    const id = entry.testCase.description;
+    entry.response = {
+      output: { ...answer, requestedAction: answers[id].shift() },
+    };
+    if (id === "E-91") {
+      entry.testCase.metadata.labels = { ...labels, requestedAction: null };
+    }
+  }
+  expect(actionRows(withActions)).toEqual([
+    {
+      id: "E-92",
+      label: "Auftrag stornieren",
+      answers: [
+        "Auftrag stornieren 1×",
+        "Auftrag stornieren; Gutschrift ausstellen 1×",
+      ],
+    },
+  ]);
 });
 
 test("an email with fewer runs than the others throws", () => {

@@ -186,7 +186,7 @@ Conventions and Commands → this file or the Claude Code rule of their area.
 - `npm run golden:check` — validates the golden set and reports how many cases are labelled
 - `npm run golden:coverage` — which golden emails exercise each situation of evals/golden/situations.ts, and the situations no email has yet (no API)
 - `npm run eval` — promptfoo runs the 22 test cases through extractEmail (22 API
-  calls, about 12.5 US cents). Pass options after `--`: `--filter-first-n 1`,
+  calls, about 15 US cents). Pass options after `--`: `--filter-first-n 1`,
   `--filter-pattern 'E-1[45]'`, `--filter-errors-only <eval id>`. Exits with code
   100 (silently) when any case fails.
 - `npm run process:golden-email -- <test case id> <sender address>`,

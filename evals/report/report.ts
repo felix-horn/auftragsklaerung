@@ -10,7 +10,8 @@ import { goldenLabelsSchema } from "../golden/case-schema.js";
 //    intents.cancellation): in how many runs it was right, and the answers
 //    it saw;
 // 2. the totals of each run;
-// 3. the confidence of every intent the model reported, next to the label.
+// 3. the confidence of every intent the model reported, next to the label;
+// 4. every wording of requestedAction, next to the label, for a person to read.
 // It grades nothing itself: pass/fail and the answers are what the
 // assertions stored in the eval, and the names of the checks come from there
 // too (the config is the only list). scripts/eval-report.ts reads the file
@@ -116,12 +117,14 @@ export function checkResult(result: Result, check: string) {
 // "[] 6×, …": each different answer with how often it came, most often
 // first.
 export function tally(values: string[]): string {
+  return tallyLines(values).join(", ");
+}
+function tallyLines(values: string[]): string[] {
   const counts = new Map<string, number>();
   for (const value of values) counts.set(value, (counts.get(value) ?? 0) + 1);
   return [...counts]
     .sort(([, firstCount], [, secondCount]) => secondCount - firstCount)
-    .map(([answer, count]) => `${answer} ${count}×`)
-    .join(", ");
+    .map(([answer, count]) => `${answer} ${count}×`);
 }
 
 // 1. Every check of every email: in how many runs it was right, and what it
@@ -231,5 +234,26 @@ export function confidenceGroupCounts(rows: IntentRow[]) {
       inLabel: reports.filter((row) => row.isInLabel).length,
       emails: new Set(reports.map((row) => row.id)).size,
     };
+  });
+}
+
+// 4. Every wording of requestedAction, most frequent first, next to the label.
+//    The check compares only whether there is an action, so an invented action
+//    next to a real one passes it. Emails where both the label and every answer
+//    are null are left out: there is nothing to read.
+export type ActionRow = { id: string; label: string | null; answers: string[] };
+export function actionRows(evalExport: ReportExport): ActionRow[] {
+  const { ids, runsOf } = byEmail(evalExport);
+  return ids.flatMap((id) => {
+    const results = runsOf(id);
+    const label = results[0].testCase.metadata.labels.requestedAction;
+    // An answer that doesn't fit the schema has no action to read.
+    const actions = results.map((result) => {
+      const parsed = emailExtractionSchema.safeParse(result.response?.output);
+      return parsed.success ? parsed.data.requestedAction : "(invalid answer)";
+    });
+    if (label === null && actions.every((action) => action === null)) return [];
+    const answers = tallyLines(actions.map((action) => action ?? "null"));
+    return [{ id, label, answers }];
   });
 }

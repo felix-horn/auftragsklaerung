@@ -33,3 +33,5 @@ npm run eval:report -- evals/archive/eval-4.8-repeat10.json
 | `eval-5.4-diagnosis-no-r04.json` | eval-G2Y-2026-12-19T00:28:55 | 5.4 diagnosis run: 5.4 without the R-04 change |
 | `eval-5.4-diagnosis-no-return-label.json` | eval-25u-2026-12-19T00:29:28 | 5.4 diagnosis run: 5.4 without the return-label sentence |
 | `eval-5.4-diagnosis-no-due-date.json` | eval-VxF-2026-12-19T00:30:05 | 5.4 diagnosis run: 5.4 without the due date |
+| `eval-5.4-summaries-repeat10.json` | eval-bXd-2026-12-17T15:55:34 | Baseline from 17.12. to 23.12.2026: the prompt before 5.5 on claude-sonnet-5, thinking summaries on, ten runs |
+| `eval-5.5-sonnet-5-6-repeat10.json` | eval-QKN-2026-12-23T14:33:04 | 5.5, choice of the model: the new prompt on claude-sonnet-5-6, ten runs; not chosen |

@@ -38,7 +38,7 @@ The model never gets a label, `POLICY.md` or `LABELLING.md`.
 
 ### 2. Why not just vitest?
 
-We use both. vitest tests code that gives the same answer every time and calls no API: the comparison rules, `deriveMessageUrgency`, the gate. promptfoo measures the extraction stage, whose model request costs money (about 12.5 US cents per eval run) and answers differently each time: with nothing changed, 299 to 302 of 308 field checks are right.
+We use both. vitest tests code that gives the same answer every time and calls no API: the comparison rules, `deriveMessageUrgency`, the gate. promptfoo measures the extraction stage, whose model request costs money (about 15 US cents per eval run) and can answer differently each time: until 23.12.2026, 299 to 305 of 308 field checks were right with nothing changed.
 
 Rule of thumb: if the question needs the model to answer it, it's an eval. The eval reads the model's answer where the pipeline uses it, at the end of stage 1: after code that changes the answer (sorting the numbers by prefix), before code that computes something new from it (urgency). That code is tested with vitest, and since it gives the same result every time, every wrong check in the eval is the model's.
 

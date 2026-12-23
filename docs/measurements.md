@@ -344,6 +344,45 @@ the baseline of 17.12.2026 (ten runs).
   returned a thinking summary.
 - The export isn't kept: two emails say nothing about the answers.
 
+## Observed numbers (5.5 baseline: new prompt, Opus 5.6 against Sonnet 5.6, 23.12.2026)
+
+- Two ten-run evals one after the other, Felix's Mac, both models at their default
+  effort (medium), prompt caching on, 0 errors, no answer cut off:
+  eval-cdt-2026-12-23T14:31:10 (Opus 5.6, the baseline since then, in
+  evals/baseline/) and eval-QKN-2026-12-23T14:33:04 (Sonnet 5.6, in
+  evals/archive/).
+
+| | Opus 5.6 | Sonnet 5.6 |
+|---|---|---|
+| Emails right per run | 22 in every run | 21, 21, 20, 20, 21, 20, 20, 20, 20, 20 (mean 20.3) |
+| Field checks right per run | 308 of 308 in every run | 306 or 307 |
+| Checks right in all ten runs | 330 of 330 | 328 of 330 |
+| Output tokens per email, thinking included | mean 151, highest 631 | mean 190, highest 645 |
+| Cost per email without caching | 1.54 US cents | 0.81 US cents |
+| Real cost of the ten runs | 0.96 US dollars | 0.57 US dollars |
+| Time per email, 95% within | 4.2 s | 4.0 s |
+
+- Sonnet's wrong checks: E-18 `intents.order_status` 0/10 (adds it), E-16
+  `intents.complaint` 3/10 (adds it 7×). Both times the reason of a request is
+  counted as a request of its own (R-04). Its confidence for the extra intent
+  is 0.70 to 0.80; every right intent has at least 0.85.
+- `requestedAction`, all 440 wordings read (Claude, 23.12.2026): no invented action
+  next to a real one. Sonnet adds an empty one now and then: "beides
+  bearbeiten" (E-09, 4×), "Angelegenheit klären" (E-04, 2×), "antworten" (E-03,
+  1×).
+- **Compared with the success criteria (step 11):** no error that is never
+  acceptable in ten runs. Target 90% of emails, reached 100%. Cost 1.54 of 2 US
+  cents, time 4.2 of 30 seconds. All criteria are met on the golden set.
+- **What that doesn't show:** how the system does on new emails.
+  - The golden set isn't unseen. Rules in POLICY.md became precise because one of
+    these emails showed a gap (v1.12's sentence on refunds came from E-17), and
+    the prompt was written from that POLICY.md.
+  - 22 emails are few. Even if they were a random sample, 22 without an error
+    would allow an error rate of up to 13% (95% confidence, 0.87²² ≈ 0.05), so
+    not even the target of 90% would be proven. Ten runs don't add emails.
+- Not comparable check by check with the baseline before (300 to 304 of 308): nine
+  emails, the deadline comparison, the prompt and the model changed together.
+
 ## Observed numbers (22-case set, CI, from 06.10.2026)
 
 - First CI eval runs on main (one run each, gate green): 06.10 eval-nmJ 16/22
@@ -395,8 +434,9 @@ the baseline of 17.12.2026 (ten runs).
   README.md, Does every run go into the baseline?): those ten runs of
   17.12.2026 became the baseline the same day, and 5.4 changes the prompt
   for this answer (the return label, POLICY.md v1.3), so its export replaces
-  the baseline again. If 5.4 is not adopted, the red export goes into the
-  baseline then.
+  the baseline again. 5.4 wasn't adopted, and the red export didn't go into the
+  baseline after all: 5.5 replaced the prompt, the model and the baseline on
+  23.12.2026.
 - Tokens per run 42,924 input / 3,937–4,189 output, about 12.5–12.8 US cents. Eval
   step 15–17 s at concurrency 4; whole CI run 57–83 s.
 - Step 5 demo (branch demo/break-prompt, deleted afterwards): removing "Do not

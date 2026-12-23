@@ -99,7 +99,7 @@ Read before changing:
 ## Commands
 
 - `npm run eval -- --repeat 10 -o <file>.json` — every case ten times in one
-  eval (220 API calls, about 1.25 US dollars, about 3 minutes), written to one
+  eval (220 API calls, about 1 US dollar, about 3 minutes), written to one
   file. The baseline and every experiment run this way (see Noise and comparing
   runs). A new baseline: `-o evals/baseline/eval-<step>-repeat10.json`, never
   an existing name; the exports it replaces move to evals/archive/ (git mv)

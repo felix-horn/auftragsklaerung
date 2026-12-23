@@ -7,6 +7,13 @@ the exceptions.
 
 ## Open experiments
 
+**Status 23.12.2026:** the baseline of 5.5 gets every check of the golden set right in
+all ten runs, so no experiment can show an improvement on it, only harm. The
+rewrite of 5.5 took in Unnamed numbers, Reason vs. request, Deadline extent,
+Sender premise, Null example and Prompt in line with POLICY.md. The others need
+emails on which the system still fails (measurements.md, 5.5). What follows is
+the state before 5.5.
+
 Each changes one thing and is judged per check against the current baseline
 in evals/baseline/ (Noise and comparing runs): since 17.12.2026 the ten runs
 with thinking summaries (5.4); from 14.12.2026 the 5.2 ten runs, from
@@ -142,6 +149,12 @@ prefix (Pipeline; measurements.md, 5.2 baseline).
 
 ## Deferred design questions
 
+- E-02's label for `requestedAction` (23.12.2026): "fehlende Dichtung zu
+  Bestellung zuordnen; Reklamation bearbeiten". The second annotator and all 20
+  answers of both models record only the first action. Does "die ich reklamieren
+  möchte" ask for the second (R-06)? Felix decides with the next change of the
+  golden set: a changed label needs a new baseline, and no check compares the
+  wording.
 - A check wrong in every baseline run guards nothing (4.8, when the planned
   "end-to-end eval" became the policy test), and a wobbling check hides a
   break the same way. Since 5.1 (09.12.2026) the cases found then are covered

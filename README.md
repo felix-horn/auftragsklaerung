@@ -113,8 +113,8 @@ ownership in `.github/CODEOWNERS`).
   can't use (no connection, timeout, unexpected status, not JSON, a body that
   breaks the contract) reaches the clerk as „Auftragsbestand nicht erreichbar.“;
   developers get a report without the ERP's body, which holds customer data.
-- **Variance is measured, not configured away.** claude-sonnet-5 thinks
-  adaptively and rejects non-default sampling parameters, so the same email can
+- **Variance is measured, not configured away.** The model thinks
+  adaptively and rejects sampling parameters, so the same email can
   come back differently. The baseline is ten runs, and a change is judged
   against it check by check.
 
@@ -125,14 +125,16 @@ ownership in `.github/CODEOWNERS`).
 | Golden set | 22 German emails as typed TypeScript, Zod-validated on load, labelled from `POLICY.md` alone; each case names the policy version that decided it |
 | Second annotator | Gemini in a fresh session with only `POLICY.md`, `LABELLING.md` and the email texts: 152 of 154 field labels agreed (98.7%) before reconciliation. This measures how clearly the policy decides, not the model. |
 | Checks | 15 per email (schema validity, one per intent type, five fields, deadline presence), 330 per run |
-| Ten runs of the unchanged extraction stage (baseline of 17.12.2026, with thinking summaries) | 300–304 of 308 field checks right per run; 16–18 of 22 emails with every check right; 320 of 330 checks right in all ten runs, 4 wrong in all ten, 6 varying |
-| Cost | about 12.5 US cents per run of 22 emails, about 0.6 US cents per email (one request to claude-sonnet-5) |
+| Ten runs of the unchanged extraction stage (baseline of 23.12.2026) | 22 of 22 emails with every check right in every run: 330 of 330 checks right in all ten runs |
+| Model | claude-opus-5-6, chosen over claude-sonnet-5-6 by a rule fixed before ten runs of each: 22.0 against 20.3 of 22 emails right per run ([`docs/decisions/model.md`](docs/decisions/model.md)) |
+| Cost | about 1.5 US cents per email (one request), about 15 US cents per run of 22 emails with prompt caching |
 
-The four checks that are wrong in every run are known: E-07's bare number, an
-intent too many on E-16 and on E-18, and E-14's requested action (right in 2 of
-21 runs before 17.12.2026). Module 5.5 rewrites the prompt from `POLICY.md`,
-which covers all four (`docs/backlog.md`, Open experiments).
-`npm run eval:report` lists them.
+**What the perfect score means, and what it doesn't.** The prompt states every
+rule of `POLICY.md` and `LABELLING.md`, and the model applies them to these 22
+emails every time. It isn't an estimate for new emails: some rules became
+precise because one of these emails showed a gap, and 22 emails without an error
+still allow an error rate of up to 13% (95% confidence, if they were a random
+sample). The next step is a set of new emails.
 
 **CI gate.** GitHub Actions runs on every push, every night and on demand:
 generated code check, formatting, type check, tests (vitest), one eval run
@@ -206,14 +208,14 @@ cp .env.example .env   # add ANTHROPIC_API_KEY for the API commands
 | `npx tsc --noEmit` | type check | no |
 | `npm run golden:check` | validates the golden set | no |
 | `npm run golden:coverage` | which golden emails exercise each rule situation, and the gaps | no |
-| `npm run eval:report -- evals/baseline/eval-5.4-summaries-repeat10.json` | the ten-run baseline, check by check | no |
-| `npm run eval:summaries -- evals/baseline/eval-5.4-summaries-repeat10.json E-16` | one email's answers and the model's thinking summaries, run by run | no |
-| `npm run erp`, then `npm run process:golden-email -- E-06 einkauf@kessler-fluidtechnik.example` in a second terminal | one golden email through the whole pipeline, as if sent from that address | 1 request, about half a US cent |
-| `npm run eval` | one eval run, as in CI | 22 requests, about 12.5 US cents |
-| `npm run eval -- --repeat 10 -o eval-repeat10.json`, then `npm run eval:report -- eval-repeat10.json` | ten runs, as for the baseline, check by check | 220 requests, about 1.25 US dollars |
+| `npm run eval:report -- evals/baseline/eval-5.5-opus-5-6-repeat10.json` | the ten-run baseline, check by check | no |
+| `npm run eval:summaries -- evals/baseline/eval-5.5-opus-5-6-repeat10.json E-16` | one email's answers and the model's thinking summaries, run by run | no |
+| `npm run erp`, then `npm run process:golden-email -- E-06 einkauf@kessler-fluidtechnik.example` in a second terminal | one golden email through the whole pipeline, as if sent from that address | 1 request, about 1.5 US cents |
+| `npm run eval` | one eval run, as in CI | 22 requests, about 15 US cents |
+| `npm run eval -- --repeat 10 -o eval-repeat10.json`, then `npm run eval:report -- eval-repeat10.json` | ten runs, as for the baseline, check by check | 220 requests, about 1 US dollar |
 
-`npm run eval` exits with code 100 whenever an email has a wrong check, which is
-every run. The gate decides instead: `npm run eval -- -o eval-result.json`, then
+`npm run eval` exits with code 100 whenever an email has a wrong check. In CI the
+gate decides instead: `npm run eval -- -o eval-result.json`, then
 `npm run eval:gate -- eval-result.json`.
 
 ## How it is built
