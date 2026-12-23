@@ -36,7 +36,7 @@ if (
   extraArguments.length > 0
 ) {
   console.error(
-    "Usage: npm run process:golden-email -- <golden case id> <sender address>",
+    "Usage: npm run process:golden-email -- <test case id> <sender address>",
   );
   console.error(
     "Example: npm run process:golden-email -- E-06 einkauf@kessler-fluidtechnik.example",
@@ -47,7 +47,7 @@ if (
 const goldenCase = goldenCases.find(({ id }) => id === goldenCaseId);
 if (goldenCase === undefined) {
   const knownIds = goldenCases.map((knownCase) => knownCase.id).join(", ");
-  console.error(`No golden case ${goldenCaseId}. Known: ${knownIds}`);
+  console.error(`No test case ${goldenCaseId}. Known: ${knownIds}`);
   process.exit(1);
 }
 

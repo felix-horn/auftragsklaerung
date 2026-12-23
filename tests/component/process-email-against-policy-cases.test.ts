@@ -172,7 +172,7 @@ test.for(policyCases)(
       (candidate) => candidate.id === goldenCaseId,
     );
     if (!goldenCase?.labels) {
-      throw new Error(`${goldenCaseId} is not a labelled golden case`);
+      throw new Error(`${goldenCaseId} is not a labelled test case`);
     }
     // The case shows a copy of these labels, all but urgency (that is
     // `expected.messageUrgency`). A label changed in evals/golden/cases.ts

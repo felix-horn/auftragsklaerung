@@ -185,11 +185,11 @@ Conventions and Commands → this file or the Claude Code rule of their area.
 - `npx tsc --noEmit` — type check; the only one
 - `npm run golden:check` — validates the golden set and reports how many cases are labelled
 - `npm run golden:coverage` — which golden emails exercise each situation of evals/golden/policy-situations.ts, and the situations no email has yet (no API)
-- `npm run eval` — promptfoo runs the 22 golden cases through extractEmail (22 API
+- `npm run eval` — promptfoo runs the 22 test cases through extractEmail (22 API
   calls, about 12.5 US cents). Pass options after `--`: `--filter-first-n 1`,
   `--filter-pattern 'E-1[45]'`, `--filter-errors-only <eval id>`. Exits with code
   100 (silently) when any case fails.
-- `npm run process:golden-email -- <golden case id> <sender address>`,
+- `npm run process:golden-email -- <test case id> <sender address>`,
   e.g. `-- E-06 einkauf@kessler-fluidtechnik.example`: one golden email
   through processEmail (see Pipeline (Module 4.7)) against ERP_BASE_URL
   (start `npm run erp` first), lookup day today in Germany. One API call,

@@ -6,10 +6,12 @@ A new or renamed term goes into the table in the same commit (`CLAUDE.md`, Conve
 
 | Word | Meaning here |
 |---|---|
-| golden set | The 22 German emails in `evals/golden/cases.ts`, each with its correct labels. |
+| golden set | All test cases together: the 22 entries of `evals/golden/cases.ts`. Elsewhere called test set, eval set or golden dataset. |
+| test case | One entry of the golden set: an email with its correct labels and the situations it covers (`exercises`). In code `goldenCase`, because promptfoo's own type is called `TestCase`. A vitest test is a "test", never a test case. |
+| golden email | The email of a test case: the text the model gets, without the labels. |
 | label | The correct value of one field for one golden email, decided from `POLICY.md` alone. |
 | rule | One numbered business rule in `POLICY.md`, such as R-12 (Fristen). Its ID is never renumbered or reused. A file in `.claude/rules/` is a Claude Code rule, always called that. |
-| situation | Something an email can contain that one rule of `POLICY.md` (or its Begriffe) decides, such as "a request phrased as a question (R-06)". It describes the email, never its label, so it doesn't give the labeller the answer. `evals/golden/policy-situations.ts` lists them in `POLICY.md`'s order; each golden case names the ones it was built for in `exercises`, and `npm run golden:coverage` shows which have no email yet. |
+| situation | Something an email can contain that one rule of `POLICY.md` (or its Begriffe) decides, such as "a request phrased as a question (R-06)". It describes the email, never its label, so it doesn't give the labeller the answer. `evals/golden/policy-situations.ts` lists them in `POLICY.md`'s order; each test case names the ones it was built for in `exercises`, and `npm run golden:coverage` shows which have no email yet. |
 | Claude Code rule | A file in `.claude/rules/`: instructions for one part of the repo, which Claude Code loads when it reads or edits a file that the rule's `paths:` names (since 04.12.2026). `CLAUDE.md`, "Where things are", lists them. Not a business rule. |
 | convention | One instruction in `LABELLING.md` on how to write a label down. It never decides what the label is. |
 | annotator | Whoever labels the golden set: Felix, and in Module 3.3 a second annotator, Gemini, in a fresh session with only `POLICY.md`, `LABELLING.md` and the emails. |
@@ -70,7 +72,6 @@ A new or renamed term goes into the table in the same commit (`CLAUDE.md`, Conve
 | provider (LLM) | The company whose model we call: Anthropic, or Google for Gemini. |
 | prompt (promptfoo) | The template in `promptfooconfig.yaml`, `"{{email}}"`: the email text and nothing else. |
 | prompt (model) | The instructions the model gets inside `extractEmail`: the system prompt and the schema descriptions. "Change a prompt" means this one. |
-| test case (promptfoo) | One golden email with its labels, as promptfoo runs it. |
 
 **Changed terms**
 
@@ -98,3 +99,4 @@ A new or renamed term goes into the table in the same commit (`CLAUDE.md`, Conve
 | 14.12.2026 | "the extractor" for what the eval runs and what the baseline holds ("the unchanged extractor") | "the extraction stage" ("the unchanged extraction stage") | Since 5.2 the extraction stage applies rules in code to the extractor's answer (R-09 Stufe 1, R-07), and the eval runs both (`docs/decisions/pipeline.md`). The extractor is still `extractEmail`, one model request. Text written before 5.2, such as earlier measurements and commits, keeps the old wording. |
 | 14.12.2026 | "extraction" for the extractor's answer | "the extractor's answer"; "extraction" for the extraction stage's answer | The two differ where the model put a prefixed number into the wrong list or gave Werbung a requested action. |
 | 14.12.2026 | `evals/eval/extract-email-provider.ts`, provider id `extractEmail` | `evals/eval/extraction-stage-provider.ts`, `extractionStage` | The provider runs the extraction stage. The 5.2 baseline export still shows `extractEmail`: it ran the first version of 5.2 (`docs/measurements.md`). |
+| 23.12.2026 | "golden case" for one entry of the golden set, "test set" for all of them | "test case", "golden set" | One name per thing (Felix). "Test case" is what Anthropic, OpenAI and the eval tools say. For all of them together there is no single standard term; "golden set" was already the repo's word. |

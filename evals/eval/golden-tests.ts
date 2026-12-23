@@ -2,7 +2,7 @@ import type { TestCase } from "promptfoo";
 import { goldenCases } from "../golden/cases.js";
 
 // promptfoo calls this function once, while loading the config,
-// and runs one test case per golden case.
+// and runs one test case per entry of the golden set.
 // `vars.email` fills the '{{email}}' prompt,
 // which the provider sends to the model.
 // `metadata.labels` carries the correct answers to the field assertions

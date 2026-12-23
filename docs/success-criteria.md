@@ -1,6 +1,6 @@
 # Success criteria
 
-When is the system good enough? This is step 3 of `eval-driven-development.md`. The criteria come from what the business needs, so nothing here names a test case or a measured value. The test set is built to measure them (step 4), and the first baseline is compared with them (step 11).
+When is the system good enough? This is step 3 of `eval-driven-development.md`. The criteria come from what the business needs, so nothing here names a test case or a measured value. The golden set is built to measure them (step 4), and the first baseline is compared with them (step 11).
 
 The policy owner decides the criteria. A change gets a date and a reason under **Changes**; a criterion never changes to fit a result.
 

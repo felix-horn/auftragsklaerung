@@ -10,7 +10,7 @@ const escalationSignal = emailExtractionSchema.shape.escalationSignals.element;
 const hasNoDuplicates = (items: string[]) =>
   new Set(items).size === items.length;
 
-// One golden case's correct answers. Conventions: docs/LABELLING.md.
+// One test case's correct answers. Conventions: docs/LABELLING.md.
 export const goldenLabelsSchema = z
   .strictObject({
     intents: z

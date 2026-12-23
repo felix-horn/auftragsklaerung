@@ -6,10 +6,12 @@ As of 22.12.2026. A process for any LLM feature whose answers can be checked, wr
 
 Twenty-seven steps take an LLM feature from a written specification to a prompt that implements it, a measurement that shows what changed, and a way to fix failures without breaking something else. Follow them in order; steps 12 to 23 repeat after every adopted change.
 
-The examples come from an email-triage extractor: German customer emails in; intents, order and customer numbers, requested action and deadline out. Three words are used throughout:
+The examples come from an email-triage extractor: German customer emails in; intents, order and customer numbers, requested action and deadline out. Five terms are used throughout:
 
+- **Golden set:** all test cases together. Other guides call it a test set, an eval set or a golden dataset.
+- **Test case:** one input with its right answers, checked by people.
 - **Check:** one field of one test case, compared with its expected value.
-- **Run:** one pass of all test cases through the system.
+- **Run:** one pass of the whole golden set through the system.
 - **Prompt:** everything the model receives besides the input: the system prompt and the output schema with its field names, allowed values and field descriptions.
 
 ## The artifacts
@@ -21,17 +23,17 @@ The steps leave behind things that stay: documents, data, code. Each one answers
 | POLICY | 1 | What does the business want for a given input? | A delivery date the customer asks for is not a deadline (R-12). | [docs/POLICY.md][policy] |
 | LABELLING | 2 | How is that decision written down, and which rules decide each field? | A deadline is quoted together with the word that introduces it. | [docs/LABELLING.md][labelling] |
 | Success criteria | 3 | When is the system good enough? | Never acceptable: a customer's email treated as advertising. | [docs/success-criteria.md][criteria] |
-| Test set | 4 | What is the right answer for these inputs, and which situations do they cover? | An email with the expected value of every field, and the situations it exercises. | [evals/golden/cases.ts][test-set], [evals/golden/policy-situations.ts][situations] |
+| Golden set | 4 | What is the right answer for these inputs, and which situations do they cover? | An email with the expected value of every field, and the situations it exercises. | [evals/golden/cases.ts][golden-set], [evals/golden/policy-situations.ts][situations] |
 | Decisions | 5, 6 | Which model and effort, what does code decide instead of the model, and why? | Urgency: code, because it follows from facts already extracted. | [docs/decisions/][decisions]; code or model: [pipeline.md][code-or-model] |
 | Prompt | 7 | What does the model get told? | The description of the field `deadlineStated`. | [src/1-extraction/extract.ts][prompt] (system prompt), [schema.ts][schema] (field descriptions) |
-| Harness | 9 | How does the system answer the test set today? | One command, one export with every answer and every check. | [evals/README.md][harness], `npm run eval` |
+| Harness | 9 | How does the system answer the golden set today? | One command, one export with every answer and every check. | [evals/README.md][harness], `npm run eval` |
 | Baseline | 11 | What did the system get right before this change? | `deadlineStated` of one email: right in 7 of 10 runs. | [evals/baseline/][baseline] |
 | Measurements | 14, 20 | Which causes do the failures have, and what did each change do? | "A reason counted as a request of its own": 2 emails. | [docs/measurements.md][measurements] |
 | CI gate | 24 | Did this push break something that always worked? | A guarded check failed: the build is red. | [evals/gate/gate.ts][gate], [.github/workflows/ci.yml][ci] |
 
-Not there yet: the model decision (step 5) and the failure taxonomy (step 14).
+Not there yet: the failure taxonomy (step 14). The model decision (step 5) has two candidates and is made in step 10: [decisions/model.md](decisions/model.md).
 
-**Where the list comes from.** Published guides recommend success criteria, a test set with right answers, a baseline and an eval on every change ([Anthropic][anthropic-guide], [Anthropic on agents][anthropic-agents], [OpenAI][openai-guide]), and a taxonomy of errors ([OpenAI on error analysis][openai-article]). None of them asks for a POLICY and a LABELLING by name. They are this project's way to make sure that two experts who label an email separately arrive at the same answer, which Anthropic's article on agents expects of a good test case. The decisions are ordinary engineering documentation.
+**Where the list comes from.** Published guides recommend success criteria, test cases with right answers, a baseline and an eval on every change ([Anthropic][anthropic-guide], [Anthropic on agents][anthropic-agents], [OpenAI][openai-guide]), and a taxonomy of errors ([OpenAI on error analysis][openai-article]). None of them asks for a POLICY and a LABELLING by name. They are this project's way to make sure that two experts who label an email separately arrive at the same answer, which Anthropic's article on agents expects of a good test case. The decisions are ordinary engineering documentation.
 
 **Before adding another one,** ask which question it answers that nothing on this list does. If one does, extend that one.
 
@@ -50,7 +52,7 @@ Write down what a right answer is before anything produces answers; the prompt c
    - **The rules behind each field:** a table of every field and the POLICY rules that decide it. A failed check leads through this table to its rules (step 16).
    - **Conventions per field:** how a value is written: a set or a list, each value once, the exact extent (a deadline is the time together with the word that introduces it, without the verb), numbers exactly as written without surrounding words, the language and form of free text. These go into the prompt, because the eval compares exactly this form.
    - **The annotators' procedure:** the order of labelling, what to do after 30 seconds of doubt, label metadata (policy version, notes), fields the model never produces (a value computed in code), and the table of which question belongs where. These stay out of the prompt.
-3. **Define the [success criteria][criteria].** They say when the system is good enough, from what the business needs. Nothing has been built or run yet, so they name no test case, no number of test cases and no measured value.
+3. **Define the [success criteria][criteria].** They say when the system is good enough, from what the business needs. Nothing has been built or run yet, so they name no test case, no number of cases and no measured value.
    - **Artifact:** the success criteria, a document of its own. The domain owner decides its content.
    - **Correctness:** [POLICY][policy] plus [LABELLING][labelling] decide what a right answer is for any input. The expected outputs of the test cases are not the criteria; they are the criteria applied to concrete inputs.
    - **How each field is compared:** exactly, as a set, or only whether a value is present.
@@ -58,11 +60,11 @@ Write down what a right answer is before anything produces answers; the prompt c
    - **Target:** the share of inputs that must be right in every field, as a percentage, from how much correcting the business accepts ("nine in ten emails need no correction"). Not the share of single checks: most of them only confirm that something is absent, so that share looks high while many inputs still hold an error.
    - **Limits:** cost and time per input, from what handling one input is worth and how long anyone waits for the answer.
    - **Where the numbers come from:** an earlier system, how often people get it wrong, an industry benchmark, or else the domain owner's judgement of what is needed. Never from a first run of the new system: a target taken from there only describes what the system already does.
-   - Published guides put the criteria before the [test set][test-set] too ([Anthropic][anthropic-guide], [OpenAI][openai-guide]). They differ on the numbers: Anthropic makes them part of the criteria, OpenAI's examples set them after the data is collected. This guide sets the percentage here and translates it into test cases in step 4.
-4. **Build the [test set][test-set].** Collect realistic inputs, then label them from [POLICY][policy] and [LABELLING][labelling] alone. The order is always criteria, then inputs, then expected outputs.
-   - **Artifact:** the test set, with a [list of the situations][situations] it covers.
+   - Published guides put the criteria before the [golden set][golden-set] too ([Anthropic][anthropic-guide], [OpenAI][openai-guide]). They differ on the numbers: Anthropic makes them part of the criteria, OpenAI's examples set them after the data is collected. This guide sets the percentage here and translates it into a number of test cases in step 4.
+4. **Build the [golden set][golden-set].** Collect realistic inputs, then label them from [POLICY][policy] and [LABELLING][labelling] alone. The order is always criteria, then inputs, then expected outputs.
+   - **Artifact:** the golden set, with a [list of the situations][situations] it covers.
    - **Made to measure the criteria:** every error that is never acceptable needs cases in which it could happen. The percentage of step 3 becomes a count here: with 20 inputs, one input is five percentage points, so "at least 90 %" means at least 18 of 20.
-   - **Coverage:** each rule is exercised by several cases, each case exercises several rules, and typical inputs sit next to nasty ones. A list names every situation a rule decides, and each case names the ones it exercises; a situation without a case is a gap.
+   - **Coverage:** each rule should be tested by several cases, and each case should cover several rules; typical inputs sit next to nasty ones. A list ([policy-situations.ts][situations]) names every situation a rule describes, and each case in [cases.ts][golden-set] has an array, `exercises`, of the situations it covers. A situation without a case is a gap. The script `npm run golden:coverage` finds these gaps: it compares the `exercises` of all cases with the list.
    - **Independence:** the [prompt][prompt] never influences a label. A second annotator, a person or a model from another family, labels the same inputs from the same two documents. Their agreement before reconciliation measures how clearly POLICY decides; resolve every difference against POLICY, and where POLICY doesn't decide, amend it first, with a new version.
    - Each case records the POLICY version it was checked against.
 
@@ -70,8 +72,9 @@ Write down what a right answer is before anything produces answers; the prompt c
 
 The first version implements the whole specification at once, on a strong model, with every fixed rule in code; it is the system the first baseline measures.
 
-5. **Choose the model and effort: start strong.** Use the most capable model the [cost limit][criteria] of step 3 allows for the experiments, with its default settings, thinking included. The first question is whether the task can be done at all; cost comes later (step 27). Settle the model before fine-tuning wording: wording tuned on one model carries over poorly to another, so a later model switch means a new [baseline][baseline] and a new error analysis.
+5. **Choose the model and effort: start strong.** Use the most capable model the [cost limit][criteria] of step 3 allows for the experiments, with its default settings, thinking included. The first question is whether the task can be done at all; cost comes later (step 27). Settle the model before fine-tuning wording (step 20): wording tuned on one model carries over poorly to another, so a later model switch means a new [baseline][baseline] and a new error analysis.
    - **Artifact:** an entry in the [decisions][decisions]: which model and effort, which alternatives, and why.
+   - **Two serious candidates:** name both here, fix the rule that chooses between them, and measure both in step 10. With the whole specification in the prompt, a difference comes from the model and not from a missing rule, and the winner's ten runs are the [baseline][baseline].
 6. **Decide, per decision, whether code or the model makes it.** Ask: can a fixed rule decide every case [POLICY][policy] covers, from the form of the text or from facts already extracted? If yes, code decides, and the rule stays out of the [prompt][prompt]. The model extracts facts; code decides what follows from them.
    - **Artifact:** a table in the [decisions][decisions], [code or model][code-or-model], one row per decision.
    - Example: sorting numbers by their prefix ("A-" order, "K-" customer) is code. So is the urgency computed from the deadline and the escalation signals. Whether a sentence is a request or the reason for one needs reading: the model.
@@ -95,7 +98,7 @@ Measure how much the answers vary on their own, then read the failures before ac
 
 10. **Measure the noise.** Run the unchanged system ten times. The model gives different answers to the same input, so the totals move between runs with nothing changed (in the example: 145 to 148 of 154 field comparisons). Two consequences:
     - Never compare single runs.
-    - A comparison is ten runs against ten runs, judged check by check with a fixed statistical test (one-sided Fisher's exact test, α = 0.05). Count what it means before trusting it: against 0 right in 10, a change counts as better only from 4 right in 10.
+    - A comparison is ten runs against ten runs, judged check by check with a fixed statistical test (one-sided Fisher's exact test, α = 0.05). Count what it means before trusting it: against 0 right in 10, a change counts as better only from 4 right in 10. The same holds for two candidate models (step 5): run each ten times, and choose by the rule fixed there.
 11. **Make the [baseline][baseline].** Those ten runs are the baseline.
     - **Artifact:** the baseline, the stored export of those ten runs. It sorts every check into one of three groups:
     - **Guarded:** right in every run. A single later run can judge it.
@@ -146,7 +149,7 @@ Close every specification gap in one change; spend experiments, one change at a 
     - Fix the decision rule before the run: what counts as better, what counts as harmed, and what each outcome leads to.
     - Run one full ten-run eval of the whole change, and compare every check with the [baseline][baseline], not only the target.
     - If a guarded check fails even once, compare it with all earlier runs of the same [prompt][prompt] before any verdict; ten runs can't tell a check that never fails from one that fails 1 time in 5.
-    - Never try several wordings and keep the best: on a small [test set][test-set] the winner partly wins by chance and partly because it suits those cases, so its score stops saying anything about inputs you haven't seen.
+    - Never try several wordings and keep the best: on a small [golden set][golden-set] the winner partly wins by chance and partly because it suits those cases, so its score stops saying anything about inputs you haven't seen.
 21. **If checks moved that you didn't expect, diagnose before rewording.**
     - Read the reasoning of the checks that moved.
     - Run variants that each leave out one suspect part, on the moved cases only. Next to them, run the unchanged system as a control, at the same time, so a change on the provider's side isn't mistaken for the effect of your change.
@@ -175,7 +178,7 @@ Guard what works on every change, keep the baseline current, and make it cheaper
     - If ten runs of the unchanged system show the check still right nearly always, it was a false alarm: add the red run and those ten runs to the [baseline][baseline], so that check stops being guarded.
     - A nightly run of the unchanged system also catches a model that changed on the provider's side.
 25. **Replace the [baseline][baseline] whenever the system changes.** A change to the [prompt][prompt], the schema, the model, its settings or the code around the model makes a new ten-run eval the baseline, in the same commit. Archive the old exports; their answers are still worth reading.
-26. **Repeat the error analysis after every adopted change, and keep the [test set][test-set] growing.**
+26. **Repeat the error analysis after every adopted change, and keep the [golden set][golden-set] growing.**
     - After each adopted change or model switch: steps 12 to 17 again.
     - Add a test case when a situation appears that no case covers, labelled from [POLICY][policy] as in step 4, and list the situation.
 27. **Economise on model and effort: last.** Once the [prompt][prompt] implements the whole specification and the failure list is stable, try a cheaper model or a lower effort setting as an experiment (step 20): cost and latency against the checks it harms. Never mid-fix: a model switch moves every check at once and calls for a new [baseline][baseline] and a new error analysis.
@@ -183,7 +186,7 @@ Guard what works on every change, keep the baseline current, and make it cheaper
 [policy]: POLICY.md
 [labelling]: LABELLING.md
 [criteria]: success-criteria.md
-[test-set]: ../evals/golden/cases.ts
+[golden-set]: ../evals/golden/cases.ts
 [situations]: ../evals/golden/policy-situations.ts
 [decisions]: decisions/
 [code-or-model]: decisions/pipeline.md
