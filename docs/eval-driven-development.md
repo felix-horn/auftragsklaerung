@@ -31,7 +31,7 @@ The steps leave behind things that stay: documents, data, code. Each one answers
 | Measurements | 14, 20 | Which causes do the failures have, and what did each change do? | "A reason counted as a request of its own": 2 emails. | [docs/measurements.md][measurements] |
 | CI gate | 24 | Did this push break something that always worked? | A guarded check failed: the build is red. | [evals/gate/gate.ts][gate], [.github/workflows/ci.yml][ci] |
 
-Not there yet: the failure taxonomy (step 14). The model decision (step 5) has two candidates and is made in step 10: [decisions/model.md](decisions/model.md).
+Not there yet: the failure taxonomy (step 14).
 
 **Where the list comes from.** Published guides recommend success criteria, test cases with right answers, a baseline and an eval on every change ([Anthropic][anthropic-guide], [Anthropic on agents][anthropic-agents], [OpenAI][openai-guide]), and a taxonomy of errors ([OpenAI on error analysis][openai-article]). None of them asks for a POLICY and a LABELLING by name. They are this project's way to make sure that two experts who label an email separately arrive at the same answer, which Anthropic's article on agents expects of a good test case. The decisions are ordinary engineering documentation.
 

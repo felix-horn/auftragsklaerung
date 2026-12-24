@@ -383,6 +383,23 @@ the baseline of 17.12.2026 (ten runs).
 - Not comparable check by check with the baseline before (300 to 304 of 308): nine
   emails, the deadline comparison, the prompt and the model changed together.
 
+## Observed numbers (5.6: actions counted in the stored answers of 5.5, 24.12.2026)
+
+- No API call: the 440 answers of the two 5.5 evals, graded with the new check
+  `requestedActionCount`.
+
+| Labels | Opus 5.6 | Sonnet 5.6 |
+|---|---|---|
+| as of 23.12.2026 (E-02 with two actions) | 210 of 220 | 202 of 220 |
+| as of 24.12.2026 (E-02 with one) | 220 of 220 | 212 of 220 |
+
+- Both models gave E-02 one action in all ten runs.
+- Sonnet's other eight: an empty action added in E-09 (4×), E-04 (2×) and E-03
+  (1×), the seven found by reading on 23.12.2026; and E-03 once with its two
+  actions joined with „und“.
+- The answers came from the prompt before the three new conventions
+  (decisions/prompt.md), so this tests the check, not the prompt.
+
 ## Observed numbers (22-case set, CI, from 06.10.2026)
 
 - First CI eval runs on main (one run each, gate green): 06.10 eval-nmJ 16/22

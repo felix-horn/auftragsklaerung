@@ -50,9 +50,9 @@ annotator, and what the model got wrong: docs/decisions/golden-set.md.
 - A rule change in POLICY.md or LABELLING.md updates situations.ts and the
   cases' `exercises` in the same commit; a change to R-13 to R-17 also rechecks
   the policy cases' rule lines and expected results (ERP stage, Test data).
-- Outside the coverage: the wording of requestedAction is compared present
-  vs null only, so an invented detail inside a stated action passes. R-14 to
-  R-17 decide the ERP stage, which no golden-set check reaches; they are
-  tested in src/3-erp/erp-stage.test.ts, src/4-urgency-after-lookup/urgency-after-lookup.test.ts,
+- Outside the coverage: the wording of requestedAction. The checks compare
+  whether there is an action and how many, so an invented detail inside a
+  stated action passes. R-14 to R-17 decide the ERP stage, which no
+  golden-set check reaches; they are tested in src/3-erp/erp-stage.test.ts, src/4-urgency-after-lookup/urgency-after-lookup.test.ts,
   tests/component/process-email.test.ts and
   tests/component/process-email-against-policy-cases.test.ts (ERP stage).

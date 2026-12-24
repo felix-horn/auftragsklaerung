@@ -48,6 +48,14 @@ sentence, or is on the list above. Four places changed in the approved draft:
   request of its own (R-06, new in v1.13). Without it, `document_request`'s "it
   belongs to that request" could be read as a reason to leave the action out.
 
+24.12.2026 (Module 5.6): LABELLING.md got three conventions on what counts as
+one action (golden-set.md), so `requestedAction` states them: what can be dealt
+with on its own is an action of its own; the same request about several
+orders, invoices or articles stays one; a request that adds nothing to what is
+already asked for is none, unless it is all the customer asks for. Written
+before the new emails of 5.6 exist, so none of them could shape it. Not
+measured yet: the next baseline does that.
+
 ## Prompt caching (23.12.2026)
 
 The system prompt and the schema are the same in every request, so extractEmail

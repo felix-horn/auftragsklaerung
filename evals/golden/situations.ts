@@ -1,8 +1,9 @@
 // Every situation the golden set has to cover, from the two documents that
 // decide the right answer:
 // - POLICY.md: its Begriffe, its Kategorien and R-01 to R-13, in that order.
-// - LABELLING.md: the conventions a check of the eval can see. The wording of
-//   requestedAction is not among them, because no check compares it.
+// - LABELLING.md: the conventions a check of the eval can see. Of
+//   requestedAction that is what its number of actions depends on, not its
+//   wording, which no check compares.
 // The prompt adds no situations: it is what the eval tests, not a source of
 // right answers.
 //
@@ -75,6 +76,9 @@ export const situations = [
   "earlier contact as the only signal (R-13)",
   "earlier contact and a deadline, nothing of the top tier (R-13)",
   "two questions of the same kind (LABELLING, intents)",
+  "two things asked for in one go, each dealt with on its own (LABELLING, requestedAction)",
+  "the same request about several orders, invoices or articles (LABELLING, requestedAction)",
+  "a request that adds nothing to what is already asked for (LABELLING, requestedAction)",
   "a number that appears twice (LABELLING, orderNumbers)",
   "a deadline with the rest of its sentence after it (LABELLING, deadlineStated)",
 ] as const;

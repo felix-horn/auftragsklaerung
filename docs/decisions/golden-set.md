@@ -157,3 +157,25 @@ CLAUDE.md, "Where things are", lists the exceptions.
   E-08 corrected by Felix, E-16 unchanged, both rechecked against v1.13; Gemini
   had recorded both actions as well. New situation: something demanded that
   belongs to another request (E-08, E-16), so 64 in all.
+- What counts as one action, 24.12.2026 (Module 5.6). The new check
+  `requestedActionCount` compares how many actions `requestedAction` names, so
+  LABELLING.md has to say how to split them. Three conventions, Claude's
+  proposals, decided by Felix:
+  - What can be dealt with on its own is an action of its own, not joined with
+    „und“ (23.12.2026). E-03: Felix had two, the second annotator joined them.
+  - The same request about several orders, invoices or articles stays one
+    action (24.12.2026). Read literally, the first convention made E-01 two
+    actions, one per order. The numbers stand in `orderNumbers` anyway, so
+    nothing is lost; both annotators and all 20 model answers had one.
+  - A request that adds nothing to what is already asked for, such as to deal
+    with it or to reply, is no action (24.12.2026; the version of 23.12. named
+    only requests that sum up, which E-03's "Please reply by 14 March"
+    doesn't). If it is all the customer asks for, it is the action. A
+    confirmation the customer asks for stays an action, as before.
+  - E-02 relabelled by Felix: one action instead of two, "Reklamation
+    bearbeiten" goes. „die ich reklamieren möchte“ doesn't ask us for a second
+    one; `intents` records the complaint. The second annotator and all 20 model
+    answers had only the first action, but the reason is R-06, not their
+    answers. The other 21 labels already fit the three conventions.
+  - Three new situations, 67 in all; each has an email (E-01, E-03, E-04,
+    E-09). The policyVersion of the cases stays: POLICY.md didn't change.

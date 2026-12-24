@@ -28,8 +28,11 @@ tested in the .test.ts file next to it.
   word that introduces it, without the rest of the sentence), so they are. No
   calendar resolution: the emails carry no sent date, and R-12 anchors deadlines
   to the time of writing.
-- `requestedAction`: present vs. null only (see Deferred design questions,
-  assertion coverage).
+- `requestedAction`: present vs. null. Since 5.6 the number of actions is a
+  check of its own, `requestedActionCount` (eval-assertions.md): `actionCount`
+  in evals/eval/assertions/helpers/compare.ts counts the parts between
+  semicolons, empty parts left out, and 0 for null. The wording is compared by
+  no check; a person reads it (`npm run eval:report`, last part).
 - `urgency` (an eval check until 5.1; the tests stay): `deriveMessageUrgency` takes
   `Pick<EmailExtraction, "escalationSignals" | "deadlineStated">`, so it accepts a
   golden label as well as a model output. Tested against every labelled case plus

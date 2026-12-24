@@ -3,6 +3,7 @@ import {
   emailExtractionSchema,
   type EmailExtraction,
 } from "../../src/1-extraction/schema.js";
+import { actionCount } from "../eval/assertions/helpers/compare.js";
 import { goldenLabelsSchema } from "../golden/case-schema.js";
 
 // What the report says about an exported eval run with --repeat:
@@ -72,9 +73,9 @@ export function byEmail(evalExport: ReportExport) {
     }
   }
   // The checks in the order of the config, as stored with the first result.
-  // The field checks are all but schemaValid, which has no label: 14 per
-  // email since Module 5.1 (22 × 14 = 308 per run; 7 and 154 before, as in
-  // older numbers in docs/measurements.md).
+  // The field checks are all but schemaValid, which has no label: 15 per
+  // email since Module 5.6. Older numbers in docs/measurements.md count 7
+  // (until 5.1), then 14.
   const checks = (sorted[0].gradingResult?.componentResults ?? []).map(
     (component) => component.assertion.metric,
   );
@@ -86,11 +87,17 @@ export function byEmail(evalExport: ReportExport) {
 // write their reasons as `got <answer>, expected <label>`
 // (eval/assertions/field-checks.ts, graded); report.test.ts fails if that changes.
 // Lists are sorted, because the checks ignore order. requestedAction and
-// deadlinePresent compare only present or null, so no wording is shown.
+// deadlinePresent compare only present or null, and requestedActionCount only
+// the number of actions, so no wording is shown.
 export function answerSeen(check: string, reason: string): string {
   const seen = /^got (.*), expected /.exec(reason)?.[1] ?? reason;
   if (check === "requestedAction") {
     return seen === "null" ? "null" : "an action";
+  }
+  if (check === "requestedActionCount") {
+    // The answer as the check wrote it, or "no valid extraction".
+    if (seen === reason) return seen;
+    return `${actionCount(JSON.parse(seen))} action(s)`;
   }
   if (check === "deadlinePresent") {
     return seen === "null" ? "null" : "a deadline";

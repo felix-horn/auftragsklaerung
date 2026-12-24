@@ -14,7 +14,7 @@ CLAUDE.md, "Where things are", lists the exceptions.
   labelled field, loaded as `file://assertions/field-checks.ts:<field>`, each
   with `metric: <field>`. schema-valid.ts
   stays, with `metric: schemaValid`. A case passes only if all its checks pass
-  (eight until 5.1, fifteen since; see below).
+  (eight until 5.1, fifteen until 5.6, sixteen since; see below).
 - Shared wrapper `fieldAssertion`: missing labels throw (ERROR: harness problem);
   an output that is not a valid extraction returns a failed result with reason
   `no valid extraction` in every field, never a throw (a throw removes the case
@@ -81,3 +81,21 @@ CLAUDE.md, "Where things are", lists the exceptions.
   only for one comparison, made in scratch for the decision above; a check
   change while the extractor and the emails stay the same is not planned, so
   the script would have run once and stayed in the repo.
+- `requestedActionCount` (Module 5.6, 24.12.2026; Felix's idea): does the
+  answer name as many actions as the label? `requestedAction` only sees whether
+  there is one, so an action the customer didn't ask for passed next to a real
+  one, although that error is never acceptable (success-criteria.md).
+  - The label and the answer already hold the actions separated by semicolons
+    (LABELLING.md), so counting them needs no model and no new label field.
+  - Tried on the 440 stored answers of 5.5 before it was built
+    (measurements.md, 5.6): it finds all seven empty actions that reading had
+    found in Sonnet's answers, and one pair joined with „und“.
+  - What it can't see: one action left out and another invented in the same
+    answer. A person still reads the wordings of every new baseline.
+  - `requestedAction` stays next to it, as `deadlinePresent` does next to
+    `deadlineStated`: if the number wobbles on an email, whether there is an
+    action at all is still guarded.
+  - Counting needs two annotators to split actions the same way, which they
+    didn't: Felix and the second annotator differed on E-02 and E-03. So
+    LABELLING.md got three conventions (golden-set.md, 24.12.2026), and the
+    prompt states them (prompt.md).

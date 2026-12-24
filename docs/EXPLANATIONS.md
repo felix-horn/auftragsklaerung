@@ -30,7 +30,7 @@ promptfoo is a test runner for model calls. It sends each of the 22 golden email
 |---|---|---|
 | `providers` | `evals/eval/extraction-stage-provider.ts` | runs the extraction stage with the real `extractEmail` |
 | `tests` | `evals/eval/golden-tests.ts` | the 22 emails, with their labels as metadata |
-| `defaultTest.assert` | `evals/eval/assertions/` | 15 checks per email: the shape, one per intent type, one per other field, and whether there is a deadline |
+| `defaultTest.assert` | `evals/eval/assertions/` | 16 checks per email: the shape, one per intent type, one per other field, how many actions are requested, and whether there is a deadline |
 
 The model never gets a label, `POLICY.md` or `LABELLING.md`.
 
@@ -52,7 +52,7 @@ About 2,600 lines of code and labels, plus one 105,000-line data file: the basel
 |---|---|---|
 | golden set | `golden/cases.ts`, `case-schema.ts`, `situations.ts`, `scripts/golden-coverage.ts` | the emails, their right answers, and which situations they cover |
 | what counts as right | `eval/assertions/helpers/compare.ts`, `deadline.ts` | lists ignore order but count duplicates; a deadline must be present before its words are compared |
-| assertions | `eval/assertions/` | the checks: one per intent type, one per other field, deadline presence; a broken answer counts as wrong in every field instead of dropping out of the count |
+| assertions | `eval/assertions/` | the checks: one per intent type, one per other field, the number of actions, deadline presence; a broken answer counts as wrong in every field instead of dropping out of the count |
 | report | `report/report.ts`, `scripts/eval-report.ts` | each check over ten runs: always right, always wrong, or wobbling |
 | gate | `gate/gate.ts`, `scripts/eval-gate.ts`, `baseline/` | the CI verdict (entry 6) |
 | eval inputs | `eval-needed/eval-needed.ts`, `scripts/eval-needed.ts`, `eval-needed/tsconfig.eval-root-files.json` | an eval run costs money, so CI runs one only for a push that can change its result |

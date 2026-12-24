@@ -149,12 +149,6 @@ prefix (Pipeline; measurements.md, 5.2 baseline).
 
 ## Deferred design questions
 
-- E-02's label for `requestedAction` (23.12.2026): "fehlende Dichtung zu
-  Bestellung zuordnen; Reklamation bearbeiten". The second annotator and all 20
-  answers of both models record only the first action. Does "die ich reklamieren
-  möchte" ask for the second (R-06)? Felix decides with the next change of the
-  golden set: a changed label needs a new baseline, and no check compares the
-  wording.
 - A check wrong in every baseline run guards nothing (4.8, when the planned
   "end-to-end eval" became the policy test), and a wobbling check hides a
   break the same way. Since 5.1 (09.12.2026) the cases found then are covered

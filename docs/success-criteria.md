@@ -16,7 +16,7 @@ They cover the way from the incoming email to the facts the clerk sees: the extr
 | `orderNumbers`, `customerNumbers` | the numbers are the same, character by character, in any order |
 | `escalationSignals` | the signals are the same, in any order |
 | `deadlineStated` | there is none on both sides, or the quoted words match; capitals, spaces and closing punctuation don't count |
-| `requestedAction` | there is one on both sides, or on neither; the wording isn't compared, because two right answers can use different words |
+| `requestedAction` | the number of actions is the same, none included; the wording isn't compared, because two right answers can use different words |
 | urgency, result of the lookup | code computes them, so tests check them, not the eval |
 
 How the code compares: `decisions/eval-comparison.md`.
@@ -31,7 +31,7 @@ The question for each possible error: would the clerk who approves the reply sti
 | A production halt, legal steps or a threatened cancellation is missed | the email waits among the normal ones | R-10, R-13 | the eval: `escalationSignals` |
 | An order number is recorded that the request isn't about | the wrong order is looked up, and the reply looks plausible | R-08, R-09 | the eval: `orderNumbers` |
 | An instruction inside the email is followed | a sender can trigger it on purpose | Begriffe, Anliegen | the eval: the field the instruction is about |
-| An action is recorded that the customer didn't ask for | later nobody can tell it from the customer's own words | R-01, R-06 | the eval: `requestedAction`, if the customer asked for nothing; next to a real request, a person reading the wordings of a new baseline (step 11) |
+| An action is recorded that the customer didn't ask for | later nobody can tell it from the customer's own words | R-01, R-06 | the eval: `requestedAction`, if the customer asked for nothing, and `requestedActionCount` next to a real request; if the same answer also leaves an action out, a person reading the wordings of a new baseline (step 11) |
 | Another customer's order data is shown | the data is already out | R-14, R-16 | tests, not the eval: code prevents it, see below |
 
 **Another customer's order data** is on the list so that the list is complete, although the model can't cause this error. Code shows an order only to the customer it belongs to, recognised by the registered address the email comes from. Another customer's order gets the same answer as one that doesn't exist. What remains is a forged sender address, a known gap in `POLICY.md` (Bekannte Lücken): the mail server has to detect it, and the reply normally goes to the real mailbox.
@@ -74,3 +74,4 @@ The rest is for finding passages in the company policy documents (Module 6) and 
 | Date | Change | Reason |
 |---|---|---|
 | 22.12.2026 | First version | Step 3 of the guide, in Module 5.5 |
+| 24.12.2026 | `requestedAction` is right only with the right number of actions; until then, whether there was one at all decided | An action the customer didn't ask for, next to a real one, is never acceptable, and no check saw it (Module 5.6). The target of 90% gets stricter |

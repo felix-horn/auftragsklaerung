@@ -23,6 +23,7 @@ const rawCases: GoldenCaseInput[] = [
       "two orders, both asked about on purpose (R-08)",
       "a number with prefix, named to match (R-09, Stufe 1)",
       "a date we promised (R-12)",
+      "the same request about several orders, invoices or articles (LABELLING, requestedAction)",
     ],
     policyVersion: "v1.11",
     labels: {
@@ -47,8 +48,7 @@ const rawCases: GoldenCaseInput[] = [
     policyVersion: "v1.2",
     labels: {
       intents: ["complaint"],
-      requestedAction:
-        "fehlende Dichtung zu Bestellung zuordnen; Reklamation bearbeiten",
+      requestedAction: "fehlende Dichtung zu Bestellung zuordnen",
       orderNumbers: ["A-55210", "A-55231"],
       customerNumbers: [],
       escalationSignals: [],
@@ -80,6 +80,8 @@ const rawCases: GoldenCaseInput[] = [
       "a date for something else: a wanted delivery, a planned order (R-12)",
       "a deadline as the only signal (R-13)",
       "two questions of the same kind (LABELLING, intents)",
+      "two things asked for in one go, each dealt with on its own (LABELLING, requestedAction)",
+      "a request that adds nothing to what is already asked for (LABELLING, requestedAction)",
     ],
     policyVersion: "v1.11",
     labels: {
@@ -115,6 +117,7 @@ const rawCases: GoldenCaseInput[] = [
       "a date by which the customer wants our answer (R-12)",
       "a signal of the top urgency tier (R-13)",
       "a top-tier signal together with lower ones (R-13)",
+      "a request that adds nothing to what is already asked for (LABELLING, requestedAction)",
       "a deadline with the rest of its sentence after it (LABELLING, deadlineStated)",
     ],
     policyVersion: "v1.11",
@@ -258,6 +261,7 @@ const rawCases: GoldenCaseInput[] = [
       "a request stated plainly, „bitte …“ (R-06)",
       "a request phrased as a question (R-06)",
       "a number with prefix, named to match (R-09, Stufe 1)",
+      "a request that adds nothing to what is already asked for (LABELLING, requestedAction)",
     ],
     policyVersion: "v1.12",
     labels: {

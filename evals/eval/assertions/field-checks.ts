@@ -8,15 +8,16 @@ import {
   goldenLabelsSchema,
   type GoldenLabels,
 } from "../../golden/case-schema.js";
-import { hasSameItems, intentTypes } from "./helpers/compare.js";
+import { actionCount, hasSameItems, intentTypes } from "./helpers/compare.js";
 import { isDeadlineQuoteMatch } from "./helpers/deadline.js";
 
 // The checks on the fields of the answer, one assertion each.
 // The config loads each one by name (file://assertions/field-checks.ts:orderNumbers)
 // and gives it a metric, so promptfoo counts the results check by check.
-// Most compare one labelled field and are named after it. Since Module 5.1
-// two are not: intent is a narrower check of intents (one type at a time),
-// deadlinePresent a coarser one of deadlineStated (docs/GLOSSARY.md).
+// Most compare one labelled field and are named after it. Three are not:
+// intent is a narrower check of intents (one type at a time), deadlinePresent
+// a coarser one of deadlineStated, requestedActionCount a finer one of
+// requestedAction (docs/GLOSSARY.md).
 // The comparison rules are in docs/decisions/eval-comparison.md.
 
 type FieldCheck = (
@@ -108,12 +109,27 @@ export function intent(
   return intentCheck(config.data.intent)(output, context);
 }
 
-// Only present vs. null is compared, not the wording.
+// Whether there is an action at all: present vs. null, not the wording.
 export const requestedAction = fieldAssertion((extraction, labels) => {
   const got = extraction.requestedAction;
   const expected = labels.requestedAction;
   const hasPassed = (got === null) === (expected === null);
   return graded(hasPassed, show(got), expected === null ? "null" : "an action");
+});
+
+// Whether the answer names as many actions as the label. Finer than
+// requestedAction: it also sees an action left out, invented next to a real
+// one, or joined with another by "und". It can't see one left out and another
+// invented in the same answer; a person reads the wordings for that
+// (npm run eval:report, last part).
+export const requestedActionCount = fieldAssertion((extraction, labels) => {
+  const got = extraction.requestedAction;
+  const expected = actionCount(labels.requestedAction);
+  return graded(
+    actionCount(got) === expected,
+    show(got),
+    `${expected} action(s)`,
+  );
 });
 
 export const orderNumbers = fieldAssertion((extraction, labels) =>
