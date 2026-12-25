@@ -179,3 +179,43 @@ CLAUDE.md, "Where things are", lists the exceptions.
     answers. The other 21 labels already fit the three conventions.
   - Three new situations, 67 in all; each has an email (E-01, E-03, E-04,
     E-09). The policyVersion of the cases stays: POLICY.md didn't change.
+
+## New emails (Module 5.6, 24.12.2026)
+
+The 22 emails can't say how good the system is on others: POLICY.md, LABELLING.md
+and the prompt became precise partly because of them. So 20 emails that none of
+the three has seen join the golden set, E-23 to E-42. Design: Claude's call;
+Felix approved the description of the business, what is left out and the
+subject line.
+
+- Written by Gemini (Gemini Helium, Max mode, in AI Studio, new session), given
+  only docs/email-writer-5.6-prompt.md: the business, who writes to it, the
+  forms of its numbers. No category, no rule, no existing email. Not by Claude,
+  the model under test, and not by Felix, who knows the rules by heart: emails
+  written from the rules would only show the rules back.
+- The prompt of the extraction was frozen before they were written (commit
+  "Count the actions in requestedAction") and stays so until they have run. If
+  labelling shows a gap in POLICY.md, the rule is added, the prompt changes
+  after the run.
+- Left out: automatic replies, mail from our suppliers, private persons and
+  emails that only say thank you. All four are in Bekannte Lücken, so nobody
+  could label them. The result holds for mail that POLICY.md covers.
+- The subject is the first line of the text („Betreff: …“). The 22 older emails
+  have none, but customers put order numbers there. No code change; Module 7's
+  webhook gets the subject as a field of its own and has to put it in front.
+- 40 written, 20 drawn, 20 in reserve. Once errors on the drawn 20 are fixed,
+  those are no longer new; the reserve can then show whether a fix holds on
+  other emails. It costs nothing until it is labelled. Nobody has read it: the
+  whole answer is packed (docs/email-writer-5.6-answer.txt.gz).
+- The draw: the SHA-256 of each email's text (from „Betreff:“ to its last
+  character, UTF-8), sorted ascending; the first 20 are E-23 to E-42 in that
+  order. Nobody can steer it, and anyone can repeat it. An email that falls
+  into a known gap after all is counted, dropped and replaced by the next in
+  that order.
+- What to keep in mind: Gemini's emails vary less than asked for. The shortest
+  has 56 words, subject and signature included, although one-liners were asked
+  for, and only one of the 40 quotes an older email. Real mail is rougher.
+- 20 emails find errors, they don't prove the target of 90%: a cause that
+  affects one email in ten shows up with a probability of 88%, but even 20 of
+  20 right only show that at least 86% of such emails come out right (95%
+  confidence).

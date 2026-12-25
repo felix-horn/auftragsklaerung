@@ -15,6 +15,7 @@ Our specifications and the project's documentation. What a code folder holds is 
 | `backlog.md` | What is still open: experiments not run yet, design questions left for a later module. | an item is added or settled |
 | `request-body-reference.json` | What exactly goes to Anthropic for one extraction? | `npm run write:request-body-reference` writes it, never a person; read its `git diff` after a change to the system prompt, the schema or a `generateText` parameter |
 | `second-annotator-3.3-prompt.md`, `second-annotator-3.3-answer.json`, `second-annotator-5.5-prompt.md`, `second-annotator-5.5-answer.json`, `second-annotator-5.5-answer-changed-emails.json` | What the second annotator got and answered in Modules 3.3 and 5.5 (German) | never: a record |
+| `email-writer-5.6-prompt.md`, `email-writer-5.6-answer.txt.gz` | What Gemini got to write the 40 new emails of Module 5.6, and its whole answer (German). The answer is packed so that nobody reads it by accident: 20 of its emails are the reserve and stay unread (`decisions/golden-set.md`, New emails) | never: a record |
 
 **`decisions/`, by area**
 

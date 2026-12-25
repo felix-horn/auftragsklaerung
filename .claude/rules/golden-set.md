@@ -25,6 +25,12 @@ annotator, and what the model got wrong: docs/decisions/golden-set.md.
   the email contains, never its label, so `exercises` does not give the
   labeller the answer. The second annotator gets the texts only, never
   `exercises`.
+- `exercises: null`: situations not listed yet. An email nobody built for a
+  situation (E-23 on, Module 5.6) gets them after both annotators have
+  labelled it.
+- Never unpack or read docs/email-writer-5.6-answer.txt.gz, except to add an
+  email from the reserve by the procedure in docs/decisions/golden-set.md, New
+  emails. Whoever works on the prompt must not have seen the reserve.
 - A misspelt situation fails tsc (the case type allows only the listed
   texts) and the golden set's validation. evals/golden/situations.test.ts
   checks that each situation names a heading of POLICY.md or LABELLING.md,

@@ -8,7 +8,7 @@ import { situations } from "../golden/situations.js";
 const emailsFor = (situation: string) =>
   goldenCases
     .filter((goldenCase) =>
-      (goldenCase.exercises as readonly string[]).includes(situation),
+      (goldenCase.exercises as readonly string[] | null)?.includes(situation),
     )
     .map((goldenCase) => goldenCase.id);
 
@@ -34,7 +34,10 @@ for (const situation of situations) {
 console.log("\nBy email:");
 for (const goldenCase of goldenCases) {
   console.log(`  ${goldenCase.id}`);
-  for (const situation of goldenCase.exercises) console.log(`    ${situation}`);
+  if (goldenCase.exercises === null) console.log("    not listed yet");
+  for (const situation of goldenCase.exercises ?? []) {
+    console.log(`    ${situation}`);
+  }
 }
 
 // Intents and urgency come from the labels, so unlabelled cases are left out.

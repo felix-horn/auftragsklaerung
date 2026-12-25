@@ -50,11 +50,13 @@ export const goldenCaseSchema = z
       .array(z.strictObject({ date: z.iso.date(), change: z.string().min(1) }))
       .min(1)
       .optional(),
-    // What the email was built to exercise: situations from situations.ts.
+    // What the email exercises: situations from situations.ts. null = not
+    // listed yet: an email not built for any gets them after it is labelled.
     exercises: z
       .array(z.enum(situations))
       .min(1, { error: "at least one situation" })
-      .refine(hasNoDuplicates, { error: "duplicate situation" }),
+      .refine(hasNoDuplicates, { error: "duplicate situation" })
+      .nullable(),
     // null = not yet labelled. Labels and policyVersion are set together.
     policyVersion: z
       .string()
