@@ -58,21 +58,6 @@ test("answerSeen reads what each kind of check saw", () => {
     seen("requestedAction", checks.requestedAction(answer, context()).reason),
   ).toBe("an action");
   expect(
-    seen(
-      "requestedActionCount",
-      checks.requestedActionCount(
-        { ...answer, requestedAction: "Bestellung stornieren; antworten" },
-        context(),
-      ).reason,
-    ),
-  ).toBe("2 action(s)");
-  expect(
-    seen(
-      "requestedActionCount",
-      checks.requestedActionCount("no JSON", context()).reason,
-    ),
-  ).toBe("no valid extraction");
-  expect(
     seen("deadlineStated", checks.deadlineStated(answer, context()).reason),
   ).toBe('"Montag"');
   expect(

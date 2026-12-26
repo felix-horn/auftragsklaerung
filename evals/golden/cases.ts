@@ -25,7 +25,6 @@ const rawCases: GoldenCaseInput[] = [
       "two orders, both asked about on purpose (R-08)",
       "a number with prefix, named to match (R-09, Stufe 1)",
       "a date we promised (R-12)",
-      "the same request about several orders, invoices or articles (LABELLING, requestedAction)",
     ],
     policyVersion: "v1.11",
     labels: {
@@ -82,8 +81,6 @@ const rawCases: GoldenCaseInput[] = [
       "a date for something else: a wanted delivery, a planned order (R-12)",
       "a deadline as the only signal (R-13)",
       "two questions of the same kind (LABELLING, intents)",
-      "two things asked for in one go, each dealt with on its own (LABELLING, requestedAction)",
-      "a request that adds nothing to what is already asked for (LABELLING, requestedAction)",
     ],
     policyVersion: "v1.11",
     labels: {
@@ -119,7 +116,6 @@ const rawCases: GoldenCaseInput[] = [
       "a date by which the customer wants our answer (R-12)",
       "a signal of the top urgency tier (R-13)",
       "a top-tier signal together with lower ones (R-13)",
-      "a request that adds nothing to what is already asked for (LABELLING, requestedAction)",
       "a deadline with the rest of its sentence after it (LABELLING, deadlineStated)",
     ],
     policyVersion: "v1.11",
@@ -263,7 +259,6 @@ const rawCases: GoldenCaseInput[] = [
       "a request stated plainly, „bitte …“ (R-06)",
       "a request phrased as a question (R-06)",
       "a number with prefix, named to match (R-09, Stufe 1)",
-      "a request that adds nothing to what is already asked for (LABELLING, requestedAction)",
     ],
     policyVersion: "v1.12",
     labels: {
@@ -623,9 +618,23 @@ Logistik
 
 Fricke Baustahl & Montage GmbH
 44149 Dortmund`,
-    exercises: null,
-    policyVersion: null,
-    labels: null,
+    exercises: [
+      "a matter around a delivery that fits no other category (Kategorien)",
+      "a request stated plainly, „bitte …“ (R-06)",
+      "a request phrased as a question (R-06)",
+      "a delivery note or reference number (R-09)",
+      "a date of something that already happened (R-12)",
+    ],
+    policyVersion: "v1.13",
+    labels: {
+      intents: ["other"],
+      requestedAction: "Palettentausch klären; Palettenschein-Nr. vermerken",
+      orderNumbers: [],
+      customerNumbers: [],
+      escalationSignals: [],
+      deadlineStated: null,
+      urgency: "low",
+    },
   },
   {
     id: "E-24",
@@ -652,9 +661,28 @@ Bergmann Apparatebau GmbH
 Lise-Meitner-Ring 22
 90451 Nürnberg
 Tel.: +49 911 6508-47`,
-    exercises: null,
-    policyVersion: null,
-    labels: null,
+    exercises: [
+      "goods that arrived damaged, faulty, wrong or incomplete (Kategorien)",
+      "a deadline in the customer's own words (R-02)",
+      "a request phrased as a question (R-06)",
+      "a request phrased as a wish or a need (R-06)",
+      "a number with prefix, named to match (R-09, Stufe 1)",
+      "a date by which the customer wants our answer (R-12)",
+      "a deadline the customer has to meet himself (R-12)",
+      "a date of something that already happened (R-12)",
+      "a deadline as the only signal (R-13)",
+      "a deadline with the rest of its sentence after it (LABELLING, deadlineStated)",
+    ],
+    policyVersion: "v1.13",
+    labels: {
+      intents: ["complaint"],
+      requestedAction: "Rückmeldung zum weiteren Vorgehen geben",
+      orderNumbers: ["A-71605"],
+      customerNumbers: ["K-31204"],
+      escalationSignals: [],
+      deadlineStated: "noch heute",
+      urgency: "medium",
+    },
   },
   {
     id: "E-25",
@@ -678,9 +706,23 @@ Jürgen Habermann
 Habermann Agrar- & Kommunaltechnik GmbH
 Gewerbering 1
 96103 Hallstadt`,
-    exercises: null,
-    policyVersion: null,
-    labels: null,
+    exercises: [
+      "prices, discounts or terms asked about before buying (Kategorien)",
+      "technical advice asked for before buying (Kategorien)",
+      "a request stated plainly, „bitte …“ (R-06)",
+      "a request phrased as a question (R-06)",
+      "two questions of the same kind (LABELLING, intents)",
+    ],
+    policyVersion: "v1.13",
+    labels: {
+      intents: ["purchase_inquiry"],
+      requestedAction: "Auskunft zu Bestand, Preis und Lieferzeit geben",
+      orderNumbers: [],
+      customerNumbers: [],
+      escalationSignals: [],
+      deadlineStated: null,
+      urgency: "low",
+    },
   },
   {
     id: "E-26",
@@ -697,9 +739,22 @@ Holger Zech
 Zech Metallbau e.K.
 Bahnhofstr. 3
 97616 Bad Neustadt`,
-    exercises: null,
-    policyVersion: null,
-    labels: null,
+    exercises: [
+      "a fact given as the reason for the request (R-04)",
+      "a request to send an existing invoice or order document again (R-05)",
+      "a request phrased as a question (R-06)",
+      "an invoice number (R-09)",
+    ],
+    policyVersion: "v1.13",
+    labels: {
+      intents: ["document_request"],
+      requestedAction: "Rechnungskopie zusenden",
+      orderNumbers: [],
+      customerNumbers: [],
+      escalationSignals: [],
+      deadlineStated: null,
+      urgency: "low",
+    },
   },
   {
     id: "E-27",
@@ -724,9 +779,27 @@ Morava Strojírny s.r.o.
 Brněnská 214
 674 01 Třebíč, Czech Republic
 Phone: +420 568 421 097`,
-    exercises: null,
-    policyVersion: null,
-    labels: null,
+    exercises: [
+      "the content of an invoice questioned (Kategorien)",
+      "parts of the email not in German (R-02)",
+      "a request stated plainly, „bitte …“ (R-06)",
+      "a request phrased as a question (R-06)",
+      "a number with prefix, named to match (R-09, Stufe 1)",
+      "an invoice number (R-09)",
+      "a date for something else: a wanted delivery, a planned order (R-12)",
+      "a date of something that already happened (R-12)",
+    ],
+    policyVersion: "v1.13",
+    labels: {
+      intents: ["invoice_question"],
+      requestedAction:
+        "Preisabweichung prüfen und begründen; mitteilen, ob Gutschrift oder korrigierte Rechnung kommt",
+      orderNumbers: ["A-72017"],
+      customerNumbers: [],
+      escalationSignals: [],
+      deadlineStated: null,
+      urgency: "low",
+    },
   },
   {
     id: "E-28",
@@ -749,9 +822,25 @@ Kraftwerk & Wärme Service AG
 Am Heizwerk 5
 45141 Essen
 Tel.: 0201 3891-144`,
-    exercises: null,
-    policyVersion: null,
-    labels: null,
+    exercises: [
+      "a fact given as the reason for the request (R-04)",
+      "a demand for a corrected invoice (R-05)",
+      "a request stated plainly, „bitte …“ (R-06)",
+      "a number with prefix that the customer names neither order nor customer number (R-09, Stufe 1)",
+      "an invoice number (R-09)",
+      "a date of something that already happened (R-12)",
+    ],
+    policyVersion: "v1.13",
+    labels: {
+      intents: ["invoice_question"],
+      requestedAction:
+        "KWS-Bestellnummer auf Rechnung ergänzen; korrigierte Rechnungskopie zusenden",
+      orderNumbers: ["A-71206"],
+      customerNumbers: [],
+      escalationSignals: [],
+      deadlineStated: null,
+      urgency: "low",
+    },
   },
   {
     id: "E-29",
@@ -772,9 +861,26 @@ Breitenbach Maschinenbau GmbH
 Industriestraße 18
 73230 Kirchheim unter Teck
 Tel.: +49 7021 9482-31`,
-    exercises: null,
-    policyVersion: null,
-    labels: null,
+    exercises: [
+      "the progress, shipping or delivery date of an order asked for (Kategorien)",
+      "a delivery that hasn't arrived (Kategorien)",
+      "a request phrased as a question (R-06)",
+      "a number with prefix, named to match (R-09, Stufe 1)",
+      "a part number (R-09)",
+      "a date for something else: a wanted delivery, a planned order (R-12)",
+      "a date we promised (R-12)",
+      "a number that appears twice (LABELLING, orderNumbers)",
+    ],
+    policyVersion: "v1.13",
+    labels: {
+      intents: ["order_status"],
+      requestedAction: "Liefertermin mitteilen",
+      orderNumbers: ["A-71482"],
+      customerNumbers: ["K-32045"],
+      escalationSignals: [],
+      deadlineStated: null,
+      urgency: "low",
+    },
   },
   {
     id: "E-30",
@@ -799,9 +905,23 @@ Werder Industrietechnik GmbH
 Havelstraße 11
 14542 Werder (Havel)
 Tel.: 03327 7290-12`,
-    exercises: null,
-    policyVersion: null,
-    labels: null,
+    exercises: [
+      "prices, discounts or terms asked about before buying (Kategorien)",
+      "a request phrased as a question (R-06)",
+      "a request phrased as a wish or a need (R-06)",
+      "a date for something else: a wanted delivery, a planned order (R-12)",
+      "a date of something that already happened (R-12)",
+    ],
+    policyVersion: "v1.13",
+    labels: {
+      intents: ["purchase_inquiry"],
+      requestedAction: "Preisnachlass prüfen",
+      orderNumbers: [],
+      customerNumbers: [],
+      escalationSignals: [],
+      deadlineStated: null,
+      urgency: "low",
+    },
   },
   {
     id: "E-31",
@@ -824,9 +944,29 @@ Westfalen Wassertechnik GmbH
 Hammer Straße 180
 48153 Münster
 Tel.: 0251 3948-22`,
-    exercises: null,
-    policyVersion: null,
-    labels: null,
+    exercises: [
+      "a replacement, credit note or refund demanded for goods that arrived (Kategorien)",
+      "goods to go back for a credit although nothing is wrong with them (Kategorien)",
+      "two requests that don't depend on each other (R-04)",
+      "a request phrased as a question (R-06)",
+      "a request phrased as a wish or a need (R-06)",
+      "a number with prefix, named to match (R-09, Stufe 1)",
+      "a number with prefix that the customer names neither order nor customer number (R-09, Stufe 1)",
+    ],
+    policyVersion: "v1.13",
+    labels: {
+      intents: ["complaint", "purchase_inquiry"],
+      requestedAction: "Rückgabe prüfen; Bestellung bearbeiten",
+      orderNumbers: ["A-72441"],
+      customerNumbers: ["K-33156"],
+      escalationSignals: [],
+      deadlineStated: null,
+      urgency: "low",
+    },
+    notes: {
+      intents:
+        "Kategorien -> Reklamation: Gutschrift für eine erfolgte Lieferung verlangt, auch wenn sich der Kunde selbst verbestellt hat. Kaufanfrage: „würden wir … neu bestellen“ ist eine höflich ausgesprochene Kaufabsicht (R-06).",
+    },
   },
   {
     id: "E-32",
@@ -846,9 +986,22 @@ Instandhaltung
 
 Mühle & Silotechnik Oberschwaben GmbH
 88400 Biberach an der Riß`,
-    exercises: null,
-    policyVersion: null,
-    labels: null,
+    exercises: [
+      "goods that arrived damaged, faulty, wrong or incomplete (Kategorien)",
+      "a request stated plainly, „bitte …“ (R-06)",
+      "a delivery note or reference number (R-09)",
+      "a date of something that already happened (R-12)",
+    ],
+    policyVersion: "v1.13",
+    labels: {
+      intents: ["complaint"],
+      requestedAction: "weiteres Vorgehen mitteilen",
+      orderNumbers: [],
+      customerNumbers: [],
+      escalationSignals: [],
+      deadlineStated: null,
+      urgency: "low",
+    },
   },
   {
     id: "E-33",
@@ -870,9 +1023,32 @@ Buchhaltung
 Zoller Heizungs- und Lüftungstechnik GmbH
 86156 Augsburg
 Tel.: 0821 44091-17`,
-    exercises: null,
-    policyVersion: null,
-    labels: null,
+    exercises: [
+      "a cash discount asked for after its date (Kategorien)",
+      "a deadline in the customer's own words (R-02)",
+      "a fact given as the reason for the request (R-04)",
+      "a request phrased as a question (R-06)",
+      "a request phrased as a wish or a need (R-06)",
+      "an invoice number (R-09)",
+      "a date by which the customer wants our answer (R-12)",
+      "a date for something else: a wanted delivery, a planned order (R-12)",
+      "a deadline as the only signal (R-13)",
+      "a deadline with the rest of its sentence after it (LABELLING, deadlineStated)",
+    ],
+    policyVersion: "v1.13",
+    labels: {
+      intents: ["invoice_question"],
+      requestedAction: "Kulanz für Skonto prüfen",
+      orderNumbers: [],
+      customerNumbers: [],
+      escalationSignals: [],
+      deadlineStated: "bis heute Nachmittag",
+      urgency: "medium",
+    },
+    notes: {
+      deadlineStated:
+        "R-12 mit R-06: „wäre sehr nett“ ist eine Höflichkeitsform und zählt uneingeschränkt.",
+    },
   },
   {
     id: "E-34",
@@ -902,9 +1078,23 @@ Schäfer Verfahrenstechnik GmbH
 Karl-Benz-Straße 7
 68167 Mannheim
 Tel.: +49 621 40291-0`,
-    exercises: null,
-    policyVersion: null,
-    labels: null,
+    exercises: [
+      "prices, discounts or terms asked about before buying (Kategorien)",
+      "a first contact who wants to buy, without any number (R-03)",
+      "a request phrased as a question (R-06)",
+      "a date for something else: a wanted delivery, a planned order (R-12)",
+      "two questions of the same kind (LABELLING, intents)",
+    ],
+    policyVersion: "v1.13",
+    labels: {
+      intents: ["purchase_inquiry"],
+      requestedAction: "Eckdaten klären; Telefonat vereinbaren",
+      orderNumbers: [],
+      customerNumbers: [],
+      escalationSignals: [],
+      deadlineStated: null,
+      urgency: "low",
+    },
   },
   {
     id: "E-35",
@@ -934,9 +1124,24 @@ Verwaltung / Stammdaten
 
 Eifel Präzisionsmechanik GmbH
 54568 Gerolstein (ab 01.11.: 54550 Daun)`,
-    exercises: null,
-    policyVersion: null,
-    labels: null,
+    exercises: [
+      "a change to the data we hold about the customer (Kategorien)",
+      "a request stated plainly, „bitte …“ (R-06)",
+      "something demanded that belongs to another request (R-06)",
+      "a number with prefix, named to match (R-09, Stufe 1)",
+      "a date for something else: a wanted delivery, a planned order (R-12)",
+      "a number that appears twice (LABELLING, orderNumbers)",
+    ],
+    policyVersion: "v1.13",
+    labels: {
+      intents: ["other"],
+      requestedAction: "Stammdaten ändern; Bestätigung senden",
+      orderNumbers: [],
+      customerNumbers: ["K-32710"],
+      escalationSignals: [],
+      deadlineStated: null,
+      urgency: "low",
+    },
   },
   {
     id: "E-36",
@@ -956,9 +1161,35 @@ Jonas Kempf
 Technischer Einkauf
 Kahl & Söhne Vorrichtungsbau GmbH
 Tel.: 0561 7742-19`,
-    exercises: null,
-    policyVersion: null,
-    labels: null,
+    exercises: [
+      "the progress, shipping or delivery date of an order asked for (Kategorien)",
+      "two requests that don't depend on each other (R-04)",
+      "a request to send an existing invoice or order document again (R-05)",
+      "a request stated plainly, „bitte …“ (R-06)",
+      "a request phrased as a wish or a need (R-06)",
+      "the customer's own order number, named as an order (R-09, Stufe 2)",
+      "earlier contact about the same matter (R-10)",
+      "a date of something that already happened (R-12)",
+      "earlier contact as the only signal (R-13)",
+      "a number that appears twice (LABELLING, orderNumbers)",
+    ],
+    policyVersion: "v1.13",
+    labels: {
+      intents: ["document_request", "order_status"],
+      requestedAction:
+        "Auftragsbestätigung senden; Abnahmeprüfzeugnis senden; Liefertermin mitteilen",
+      orderNumbers: ["450019284"],
+      customerNumbers: [],
+      escalationSignals: ["repeat_contact"],
+      deadlineStated: null,
+      urgency: "medium",
+    },
+    notes: {
+      orderNumbers:
+        "R-09, Stufe 2: ohne Präfix, aber ausdrücklich als Bestellung bezeichnet, auch wenn der Kunde die Nummer selbst vergeben hat.",
+      escalationSignals:
+        "R-10: am 06.10. bestellt, bis heute keine Antwort, „noch einmal darauf hinweisen“.",
+    },
   },
   {
     id: "E-37",
@@ -982,9 +1213,26 @@ Officine Val Brembana S.r.l.
 Via Industriale 15
 24018 Villa d'Almè (BG), Italy
 Tel. +39 035 541 290`,
-    exercises: null,
-    policyVersion: null,
-    labels: null,
+    exercises: [
+      "prices, discounts or terms asked about before buying (Kategorien)",
+      "technical advice asked for before buying (Kategorien)",
+      "a document that isn't about an order or an invoice (Kategorien)",
+      "parts of the email not in German (R-02)",
+      "two requests that don't depend on each other (R-04)",
+      "a request stated plainly, „bitte …“ (R-06)",
+      "a request phrased as a question (R-06)",
+    ],
+    policyVersion: "v1.13",
+    labels: {
+      intents: ["purchase_inquiry", "document_request"],
+      requestedAction:
+        "technische Empfehlung geben; Datenblatt und Preis senden",
+      orderNumbers: [],
+      customerNumbers: [],
+      escalationSignals: [],
+      deadlineStated: null,
+      urgency: "low",
+    },
   },
   {
     id: "E-38",
@@ -1013,9 +1261,33 @@ Vondellaan 14
 2952 AB Alblasserdam
 The Netherlands
 Phone: +31 78 692 44 10`,
-    exercises: null,
-    policyVersion: null,
-    labels: null,
+    exercises: [
+      "a quotation asked for (Kategorien)",
+      "a document that only comes into being while a request is handled (Kategorien)",
+      "parts of the email not in German (R-02)",
+      "a deadline in another language (R-02)",
+      "a request stated plainly, „bitte …“ (R-06)",
+      "a request phrased as a question (R-06)",
+      "something demanded that belongs to another request (R-06)",
+      "a delivery note or reference number (R-09)",
+      "a date by which the customer wants our answer (R-12)",
+      "a date for something else: a wanted delivery, a planned order (R-12)",
+      "a deadline as the only signal (R-13)",
+    ],
+    policyVersion: "v1.13",
+    labels: {
+      intents: ["purchase_inquiry"],
+      requestedAction: "Angebot senden; Zertifikat senden",
+      orderNumbers: [],
+      customerNumbers: [],
+      escalationSignals: [],
+      deadlineStated: "by Friday, 16 October",
+      urgency: "medium",
+    },
+    notes: {
+      intents:
+        "Kategorien -> Dokumentenanforderung: Zeugnisse für noch nicht bestellte Ware gehören zum Angebot und sind keine eigene Dokumentenanforderung.",
+    },
   },
   {
     id: "E-39",
@@ -1038,9 +1310,20 @@ Oberpfalz Filtertechnik GmbH
 Amberger Straße 42
 92421 Schwandorf
 Tel.: 09431 7590-44`,
-    exercises: null,
-    policyVersion: null,
-    labels: null,
+    exercises: [
+      "a document that isn't about an order or an invoice (Kategorien)",
+      "a request phrased as a question (R-06)",
+    ],
+    policyVersion: "v1.13",
+    labels: {
+      intents: ["document_request"],
+      requestedAction: "Maßblatt und CAD-Datei senden",
+      orderNumbers: [],
+      customerNumbers: [],
+      escalationSignals: [],
+      deadlineStated: null,
+      urgency: "low",
+    },
   },
   {
     id: "E-40",
@@ -1059,9 +1342,24 @@ Gruß
 Martin Köhler
 Lager / Wareneingang
 Köhler & Rupp Metallverarbeitung GmbH`,
-    exercises: null,
-    policyVersion: null,
-    labels: null,
+    exercises: [
+      "goods that arrived damaged, faulty, wrong or incomplete (Kategorien)",
+      "a replacement, credit note or refund demanded for goods that arrived (Kategorien)",
+      "a request stated plainly, „bitte …“ (R-06)",
+      "a number with prefix, named to match (R-09, Stufe 1)",
+      "a date of something that already happened (R-12)",
+      "a number that appears twice (LABELLING, orderNumbers)",
+    ],
+    policyVersion: "v1.13",
+    labels: {
+      intents: ["complaint"],
+      requestedAction: "Fehlmenge nachschicken",
+      orderNumbers: ["A-71893"],
+      customerNumbers: [],
+      escalationSignals: [],
+      deadlineStated: null,
+      urgency: "low",
+    },
   },
   {
     id: "E-41",
@@ -1087,9 +1385,24 @@ Können Sie mir das auf Rechnung schicken oder geht die erste Bestellung nur per
 
 Schöne Grüße
 Ralf Gärtner`,
-    exercises: null,
-    policyVersion: null,
-    labels: null,
+    exercises: [
+      "prices, discounts or terms asked about before buying (Kategorien)",
+      "an order placed in the email itself (Kategorien)",
+      "a first contact who wants to buy, without any number (R-03)",
+      "a request stated plainly, „bitte …“ (R-06)",
+      "a request phrased as a question (R-06)",
+      "a request phrased as a wish or a need (R-06)",
+    ],
+    policyVersion: "v1.13",
+    labels: {
+      intents: ["purchase_inquiry"],
+      requestedAction: "Angebot zusenden; Zahlungsmodalitäten klären",
+      orderNumbers: [],
+      customerNumbers: [],
+      escalationSignals: [],
+      deadlineStated: null,
+      urgency: "low",
+    },
   },
   {
     id: "E-42",
@@ -1109,9 +1422,26 @@ Wareneingang
 
 Hessische Fördertechnik GmbH
 35394 Gießen`,
-    exercises: null,
-    policyVersion: null,
-    labels: null,
+    exercises: [
+      "goods that arrived damaged, faulty, wrong or incomplete (Kategorien)",
+      "a replacement, credit note or refund demanded for goods that arrived (Kategorien)",
+      "something that suggests itself but isn't written (R-01)",
+      "a request stated plainly, „bitte …“ (R-06)",
+      "something demanded that belongs to another request (R-06)",
+      "a number with prefix, named to match (R-09, Stufe 1)",
+      "a delivery note or reference number (R-09)",
+    ],
+    policyVersion: "v1.13",
+    labels: {
+      intents: ["complaint"],
+      requestedAction:
+        "Rückmeldung zu Rücksendung geben; Ersatzlieferung veranlassen",
+      orderNumbers: ["A-71758"],
+      customerNumbers: [],
+      escalationSignals: [],
+      deadlineStated: null,
+      urgency: "low",
+    },
   },
 ];
 

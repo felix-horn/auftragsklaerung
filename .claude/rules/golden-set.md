@@ -17,7 +17,8 @@ annotator, and what the model got wrong: docs/decisions/golden-set.md.
 - How the set is built (Felix's idea in Module 2): one email exercises
   several rules, and one rule is exercised by several emails, each in a
   different situation.
-- Each case lists the situations it was built for (`exercises` in
+- Each case lists the situations it was built for, or, from E-23 on, turned
+  out to contain (`exercises` in
   evals/golden/cases.ts), taken from evals/golden/situations.ts: every
   situation of POLICY.md's Begriffe, Kategorien and R-01 to R-13, in
   POLICY.md's order, then the conventions of LABELLING.md that a check can
@@ -56,9 +57,9 @@ annotator, and what the model got wrong: docs/decisions/golden-set.md.
 - A rule change in POLICY.md or LABELLING.md updates situations.ts and the
   cases' `exercises` in the same commit; a change to R-13 to R-17 also rechecks
   the policy cases' rule lines and expected results (ERP stage, Test data).
-- Outside the coverage: the wording of requestedAction. The checks compare
-  whether there is an action and how many, so an invented detail inside a
-  stated action passes. R-14 to R-17 decide the ERP stage, which no
+- Outside the coverage: the wording of requestedAction. The check compares
+  only whether there is an action, so an invented action next to a real one, or
+  an invented detail inside one, passes. R-14 to R-17 decide the ERP stage, which no
   golden-set check reaches; they are tested in src/3-erp/erp-stage.test.ts, src/4-urgency-after-lookup/urgency-after-lookup.test.ts,
   tests/component/process-email.test.ts and
   tests/component/process-email-against-policy-cases.test.ts (ERP stage).

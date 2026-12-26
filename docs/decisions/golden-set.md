@@ -179,6 +179,9 @@ CLAUDE.md, "Where things are", lists the exceptions.
     answers. The other 21 labels already fit the three conventions.
   - Three new situations, 67 in all; each has an email (E-01, E-03, E-04,
     E-09). The policyVersion of the cases stays: POLICY.md didn't change.
+  - 25.12.2026: the first two conventions and the three situations are gone
+    again with the check (eval-assertions.md). The third stays: it keeps
+    empty actions out. E-02's label stays too, since R-06 decides it.
 
 ## New emails (Module 5.6, 24.12.2026)
 
@@ -219,3 +222,46 @@ subject line.
   affects one email in ten shows up with a probability of 88%, but even 20 of
   20 right only show that at least 86% of such emails come out right (95%
   confidence).
+
+### Labelling them (25.12.2026)
+
+- Felix labelled first, from POLICY.md v1.13 and LABELLING.md, before any
+  model of ours had seen the emails. Then the second annotator: Gemini Helium,
+  Max mode, in a new AI Studio session, not the one that wrote the emails,
+  given POLICY.md, LABELLING.md and docs/second-annotator-5.6-prompt.md (the
+  instructions of 5.5); its answer: docs/second-annotator-5.6-answer.json.
+- Agreement before reconciliation: 94.3% (measurements.md). The differences,
+  outside the number of actions, lie in four emails; each decided by Felix on
+  Claude's recommendation:
+  - E-31 intents: `complaint` and `purchase_inquiry` (Felix: cancellation and
+    purchase_inquiry; Gemini: complaint). A credit for goods delivered is a
+    Reklamation by Kategorien, although the customer ordered the wrong size.
+    „würden wir im gleichen Zug neu bestellen“ is a politely worded wish to
+    buy (Felix).
+  - E-33 deadlineStated: „bis heute Nachmittag“, urgency medium (Gemini's). The
+    polite form counts (R-06).
+  - E-36 orderNumbers: 450019284 (Gemini's). The customer's own number, but
+    named „unsere Bestellung“ (R-09 Stufe 2). The ERP stage reports it as no
+    valid order number.
+  - E-36 escalationSignals: `repeat_contact`, urgency medium (Felix's): ordered
+    on 06.10., no answer, „noch einmal darauf hinweisen“ (R-10).
+  - E-38 intents without `document_request` (Gemini's): certificates for goods
+    not ordered yet belong to the offer (Kategorien). Its urgency was a slip:
+    with the deadline Felix had entered, R-13 gives medium.
+- POLICY.md decided all of them, so it stays at v1.13. Gemini marked six
+  emails as uncertain (E-23, E-24, E-30, E-31, E-36, E-42); in E-23, E-24, E-30
+  and E-42 both annotators had the same labels.
+- Seven of Felix's requestedAction wordings corrected (Claude's proposal):
+  „Rückmeldung geben“ out where the customer asks for something else (E-27,
+  E-30, E-31, E-33), an action the email asks for added (E-23, E-27), one it
+  doesn't ask for removed (E-32, „Reklamation prüfen“), a typo (E-36).
+- Nine situations nobody had listed, 73 in all: goods to go back although
+  nothing is wrong with them (E-31), technical advice before buying (E-25,
+  E-37), an order placed in the email itself (E-41), a cash discount after its
+  date (E-33), a matter around a delivery that fits no other category (E-23),
+  a prefixed number with no or another name (E-28, E-31), the customer's own
+  order number (E-36), a delivery note or reference number (E-23, E-32, E-38,
+  E-42), a deadline the customer has to meet himself (E-24).
+- What the 20 don't contain: Werbung, a Stornierung and any signal of the top
+  urgency tier. The draw decided that. So they say nothing about these three;
+  only the 22 older emails do.

@@ -50,9 +50,6 @@ defaultTest:
       value: file://assertions/field-checks.ts:requestedAction
       metric: requestedAction
     - type: javascript
-      value: file://assertions/field-checks.ts:requestedActionCount
-      metric: requestedActionCount
-    - type: javascript
       value: file://assertions/field-checks.ts:orderNumbers
       metric: orderNumbers
     - type: javascript

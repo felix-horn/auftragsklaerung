@@ -77,7 +77,7 @@ Read before changing:
   custom provider calls the extraction stage directly, so its answers are never cached:
   checked in 3.7, evals without `--no-cache` still sent every request. The flag
   stays in the script; it is harmless.
-- `--repeat <n>` runs every test case n times inside one eval: one eval ID, 22·n
+- `--repeat <n>` runs every test case n times inside one eval: one eval ID, 42·n
   results, and the metric boxes count all of them. testIdx runs case by case
   (E-01's n repeats first), so the k-th result of a case is its repeat k. The CLI
   table shows 25 rows. The web view has no per-case summary across repeats; its

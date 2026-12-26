@@ -14,7 +14,7 @@ CLAUDE.md, "Where things are", lists the exceptions.
   labelled field, loaded as `file://assertions/field-checks.ts:<field>`, each
   with `metric: <field>`. schema-valid.ts
   stays, with `metric: schemaValid`. A case passes only if all its checks pass
-  (eight until 5.1, fifteen until 5.6, sixteen since; see below).
+  (eight until 5.1, fifteen since; see below).
 - Shared wrapper `fieldAssertion`: missing labels throw (ERROR: harness problem);
   an output that is not a valid extraction returns a failed result with reason
   `no valid extraction` in every field, never a throw (a throw removes the case
@@ -99,3 +99,19 @@ CLAUDE.md, "Where things are", lists the exceptions.
     didn't: Felix and the second annotator differed on E-02 and E-03. So
     LABELLING.md got three conventions (golden-set.md, 24.12.2026), and the
     prompt states them (prompt.md).
+- `requestedActionCount` removed again, 25.12.2026, before it had run in an
+  eval (Claude's call; Felix had the same doubt while labelling). On the 20
+  new emails, E-23 to E-42, the two annotators name the same number of actions
+  in only 6. E-25 asks about stock, material, price and delivery time: Felix
+  has one action, the second annotator three, LABELLING.md read strictly gives
+  four. Where two careful annotators don't agree on a number, a model's
+  other number is no error.
+  - Why it looked right before: it was tried on the 22 older emails, whose
+    requests are few and simple (the annotators agreed on 20 of them), and the
+    conventions for counting were written from two of those.
+  - Rejected: more conventions on how to split. Every one is another chance to
+    label wrongly, and how an action is split matters to nobody who works with
+    the entry.
+  - So an invented action next to a real one is found by reading again
+    (`npm run eval:report`, last part). Comparing the content, not the number,
+    needs a second model as judge: Module 6b.

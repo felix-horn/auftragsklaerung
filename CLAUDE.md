@@ -44,7 +44,7 @@ Since Module 4.7 one function, the processing pipeline, joins the two halves:
   action for Werbung (R-07). Its answer is the extraction, which
   src/2-message-urgency/message-urgency.ts (`deriveMessageUrgency`, R-13)
   reads. Entry points: the promptfoo
-  provider (`npm run eval`, all 22 golden emails) and
+  provider (`npm run eval`, all 42 golden emails) and
   src/scripts/process-golden-email.ts (one, through the whole pipeline).
 - ERP: src/3-erp/erp-stage.ts (`runErpStage`, R-14 to R-16) with
   src/3-erp/erp-client.ts (HTTP, see ERP client (Module 4.5)) or a fake;
@@ -185,8 +185,8 @@ Conventions and Commands → this file or the Claude Code rule of their area.
 - `npx tsc --noEmit` — type check; the only one
 - `npm run golden:check` — validates the golden set and reports how many cases are labelled
 - `npm run golden:coverage` — which golden emails exercise each situation of evals/golden/situations.ts, and the situations no email has yet (no API)
-- `npm run eval` — promptfoo runs the 22 test cases through extractEmail (22 API
-  calls, about 15 US cents). Pass options after `--`: `--filter-first-n 1`,
+- `npm run eval` — promptfoo runs the 42 test cases through extractEmail (42 API
+  calls, about 25 US cents, estimated until the next baseline). Pass options after `--`: `--filter-first-n 1`,
   `--filter-pattern 'E-1[45]'`, `--filter-errors-only <eval id>`. Exits with code
   100 (silently) when any case fails.
 - `npm run process:golden-email -- <test case id> <sender address>`,

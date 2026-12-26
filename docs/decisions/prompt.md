@@ -56,6 +56,11 @@ already asked for is none, unless it is all the customer asks for. Written
 before the new emails of 5.6 exist, so none of them could shape it. Not
 measured yet: the next baseline does that.
 
+25.12.2026: LABELLING.md keeps only the third convention; the first two served
+the count of actions, which is no check any more (eval-assertions.md). The
+prompt still states all three, because it stays frozen until the new emails
+have run. They contradict no label. The first two go with the next change.
+
 ## Prompt caching (23.12.2026)
 
 The system prompt and the schema are the same in every request, so extractEmail

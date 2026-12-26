@@ -399,6 +399,25 @@ the baseline of 17.12.2026 (ten runs).
   actions joined with „und“.
 - The answers came from the prompt before the three new conventions
   (decisions/prompt.md), so this tests the check, not the prompt.
+- The check was removed on 25.12.2026 (decisions/eval-assertions.md).
+
+## Observed numbers (5.6: the second annotator on E-23 to E-42, 25.12.2026)
+
+- Agreement before reconciliation: 94.3% (132 of 140 field comparisons), with
+  requestedAction compared as present or absent. In 5.5 it was 98.7%, on
+  emails POLICY.md had been sharpened with.
+
+| Field | Same label |
+|---|---|
+| intents | 18 of 20 |
+| requestedAction, present or not | 20 of 20 |
+| orderNumbers | 19 of 20 |
+| customerNumbers | 20 of 20 |
+| escalationSignals | 19 of 20 |
+| deadlineStated | 19 of 20 |
+| urgency | 17 of 20 |
+
+- The number of actions in requestedAction: the same in 6 of 20.
 
 ## Observed numbers (22-case set, CI, from 06.10.2026)
 

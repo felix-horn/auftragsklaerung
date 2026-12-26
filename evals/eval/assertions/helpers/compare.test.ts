@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { actionCount, hasSameItems, intentTypes } from "./compare.js";
+import { hasSameItems, intentTypes } from "./compare.js";
 
 // All values below are invented. None is copied from the golden set.
 
@@ -55,20 +55,6 @@ test("the caller's arrays keep their order", () => {
   const actual = ["b", "a"];
   hasSameItems(actual, ["a", "b"]);
   expect(actual).toEqual(["b", "a"]);
-});
-
-test("actionCount: no action, one, two", () => {
-  expect(actionCount(null)).toBe(0);
-  expect(actionCount("Preisliste zusenden")).toBe(1);
-  expect(actionCount("Preisliste zusenden; Maßblatt zusenden")).toBe(2);
-});
-
-test("actionCount: two actions joined with „und“ count as one", () => {
-  expect(actionCount("Preisliste und Maßblatt zusenden")).toBe(1);
-});
-
-test("actionCount: a semicolon at the end adds no action", () => {
-  expect(actionCount("Preisliste zusenden; ")).toBe(1);
 });
 
 test("intentTypes drops the confidence", () => {

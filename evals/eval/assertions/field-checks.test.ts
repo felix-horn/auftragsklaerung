@@ -152,7 +152,6 @@ test("a missed or invented deadline or action fails", () => {
     "deadlineStated",
     "deadlinePresent",
     "requestedAction",
-    "requestedActionCount",
   ]) {
     const check = named(metric);
     // Missed: the label has it, the answer does not.
@@ -175,35 +174,6 @@ test("other wording of a deadline: deadlineStated fails, deadlinePresent passes"
     score: 1,
     reason: 'got "Montag", expected a deadline',
   });
-});
-
-test("another number of actions: requestedActionCount fails, requestedAction passes", () => {
-  const labels: GoldenLabels = {
-    ...invented,
-    requestedAction: "Preisliste zusenden; Maßblatt zusenden",
-  };
-  const wrong = [
-    "Preisliste zusenden", // one left out
-    "Preisliste zusenden; Maßblatt zusenden; antworten", // one invented
-    "Preisliste und Maßblatt zusenden", // two joined
-  ];
-  for (const requestedAction of wrong) {
-    const answer = { ...answerMatching(labels), requestedAction };
-    expect(run(named("requestedAction"), answer, labels).pass).toBe(true);
-    expect(run(named("requestedActionCount"), answer, labels)).toEqual({
-      pass: false,
-      score: 0,
-      reason: `got "${requestedAction}", expected 2 action(s)`,
-    });
-  }
-});
-
-test("requestedActionCount can't see one action left out and another invented", () => {
-  const answer = {
-    ...answerMatching(invented),
-    requestedAction: "Preisliste zusenden",
-  };
-  expect(run(named("requestedActionCount"), answer, invented).pass).toBe(true);
 });
 
 test("an added intent fails its own check only", () => {

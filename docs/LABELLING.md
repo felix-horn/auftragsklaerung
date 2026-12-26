@@ -1,7 +1,7 @@
 # Auftragsklärung — Leitfaden für das Labelling
 
 **Bezieht sich auf:** `docs/POLICY.md` v1.13
-**Stand:** 24.12.2026
+**Stand:** 25.12.2026
 
 > **Note for English-speaking readers.** This is the annotation guide for the
 > golden set used to evaluate the Auftragsklärung system. `docs/POLICY.md`
@@ -135,16 +135,6 @@ Bitte im Text steht, nicht ob wir ohnehin bestätigen würden:
   Stück ändern“. Der Kunde erwartet sicher eine Antwort; um eine Bestätigung
   gebeten hat er aber nicht.
 
-Was sich einzeln erledigen lässt, ist eine eigene Maßnahme und wird nicht mit
-„und“ zusammengefasst, auch wenn das Verb dasselbe ist. Dieselbe Bitte zu
-mehreren Aufträgen, Rechnungen oder Artikeln bleibt dagegen eine Maßnahme,
-nicht eine je Nummer:
-
-- „Bitte senden Sie uns die Preisliste und das Maßblatt der Kupplung.“ →
-  „Preisliste zusenden; Maßblatt der Kupplung zusenden“
-- „Bitte stornieren Sie die Aufträge A-70214 und A-70388.“ → „Aufträge
-  A-70214 und A-70388 stornieren“
-
 Eine Bitte, die dem schon Verlangten nichts hinzufügt, etwa um Erledigung oder
 um Rückmeldung, ist keine eigene Maßnahme. Verlangt der Kunde sonst nichts, ist
 sie die Maßnahme:
@@ -153,9 +143,9 @@ sie die Maßnahme:
   Rückmeldung.“ → „Preisliste zusenden“
 - „Die Kupplung passt nicht. Wir bitten um Rückmeldung.“ → „Rückmeldung geben“
 
-Verglichen werden die Zahl der Maßnahmen und ob überhaupt ein Eintrag
-vorhanden ist, nicht der Wortlaut. Der Eintrag zwingt dazu, die Stelle zu
-finden, an der der Kunde etwas verlangt.
+Verglichen wird nur, ob ein Eintrag vorhanden ist oder `null`, nicht sein
+Wortlaut und nicht, in wie viele Maßnahmen er geteilt ist. Der Eintrag zwingt
+dazu, die Stelle zu finden, an der der Kunde etwas verlangt.
 
 ### `orderNumbers`, `customerNumbers`
 

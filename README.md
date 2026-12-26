@@ -13,7 +13,7 @@ fiktiven Zulieferers für Industrieteile ein und hält die Fakten fest: Anliegen
 Auftrags- und Kundennummern, Fristen, Eskalationsmerkmale. Regeln im Code leiten
 daraus die Dringlichkeit ab und fragen das ERP ab; ein Kunde erhält dabei nur
 Auskunft zu seinen eigenen Aufträgen. Die fachlichen Regeln stehen unabhängig
-von jedem Prompt in [`docs/POLICY.md`](docs/POLICY.md). Ein Golden Set aus 22
+von jedem Prompt in [`docs/POLICY.md`](docs/POLICY.md). Ein Golden Set aus 42
 E-Mails prüft das System jede Nacht und bei jedem Push, der die Auswertung
 beeinflussen kann, in GitHub Actions.
 Antwortentwürfe und die Freigabe durch eine Mitarbeiterin folgen in späteren
@@ -122,9 +122,9 @@ ownership in `.github/CODEOWNERS`).
 
 | | |
 |---|---|
-| Golden set | 22 German emails as typed TypeScript, Zod-validated on load, labelled from `POLICY.md` alone; each case names the policy version that decided it |
+| Golden set | 42 emails, most of them German, as typed TypeScript, Zod-validated on load, labelled from `POLICY.md` alone; each case names the policy version that decided it. 20 of them (since 25.12.2026) were written by another model that knew none of the rules, and labelled before our model saw them; no result for them yet |
 | Second annotator | Gemini in a fresh session with only `POLICY.md`, `LABELLING.md` and the email texts: 152 of 154 field labels agreed (98.7%) before reconciliation. This measures how clearly the policy decides, not the model. |
-| Checks | 16 per email (schema validity, one per intent type, five fields, number of requested actions, deadline presence), 352 per run; the baseline of 23.12.2026 was graded with 15, without the number of actions |
+| Checks | 15 per email (schema validity, one per intent type, five fields, deadline presence), 630 per run (330 with the 22 emails of the baseline below) |
 | Ten runs of the unchanged extraction stage (baseline of 23.12.2026) | 22 of 22 emails with every check right in every run: 330 of 330 checks right in all ten runs |
 | Model | claude-opus-5-6, chosen over claude-sonnet-5-6 by a rule fixed before ten runs of each: 22.0 against 20.3 of 22 emails right per run ([`docs/decisions/model.md`](docs/decisions/model.md)) |
 | Cost | about 1.5 US cents per email (one request), about 15 US cents per run of 22 emails with prompt caching |
@@ -211,7 +211,7 @@ cp .env.example .env   # add ANTHROPIC_API_KEY for the API commands
 | `npm run eval:report -- evals/baseline/eval-5.5-opus-5-6-repeat10.json` | the ten-run baseline, check by check | no |
 | `npm run eval:summaries -- evals/baseline/eval-5.5-opus-5-6-repeat10.json E-16` | one email's answers and the model's thinking summaries, run by run | no |
 | `npm run erp`, then `npm run process:golden-email -- E-06 einkauf@kessler-fluidtechnik.example` in a second terminal | one golden email through the whole pipeline, as if sent from that address | 1 request, about 1.5 US cents |
-| `npm run eval` | one eval run, as in CI | 22 requests, about 15 US cents |
+| `npm run eval` | one eval run, as in CI | 42 requests, about 25 US cents (estimated) |
 | `npm run eval -- --repeat 10 -o eval-repeat10.json`, then `npm run eval:report -- eval-repeat10.json` | ten runs, as for the baseline, check by check | 220 requests, about 1 US dollar |
 
 `npm run eval` exits with code 100 whenever an email has a wrong check. In CI the

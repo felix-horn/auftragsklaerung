@@ -5,11 +5,11 @@
 | | What it means | Where you see it |
 |---|---|---|
 | **evals**, the area | everything that measures the extraction stage or judges the measurements: the golden set, the eval with its checks, the report, and the CI gate with its baseline | the folder `evals/`; the Claude Code rule `evals.md` |
-| **the eval**, the measurement | promptfoo sends the 22 golden emails through the extraction stage and marks every check ✓ or ✗. It costs money, and the answers vary from run to run. | `npm run eval`, the only npm script of `evals/` that calls the model; the `eval:` prefix of the scripts that work with an eval; the folder `eval/`; the CI step "Eval (one run, real API)" |
+| **the eval**, the measurement | promptfoo sends the 42 golden emails through the extraction stage and marks every check ✓ or ✗. It costs money, and the answers vary from run to run. | `npm run eval`, the only npm script of `evals/` that calls the model; the `eval:` prefix of the scripts that work with an eval; the folder `eval/`; the CI step "Eval (one run, real API)" |
 
 Both meanings are common usage, not ours: "evals" names the whole practice, and "an eval" is one measurement, as in promptfoo's own `promptfoo eval` command and its eval IDs. Here "an eval" or "the eval" on its own always means the measurement. The `eval:` prefix follows the usual npm pattern of a main script and the scripts that work with it, as `format` and `format:check`: `eval:report` reports on an eval, `eval:gate` judges one, and `eval:needed` says whether one is needed. None of them calls the model. The gate belongs to the area but not to the eval. It runs after the eval, as the next step of the same CI job. It calls no model, gives the same verdict for the same file, and only decides which of the eval's ✗ count.
 
-A **check** is one assertion on one email, such as E-16 `intents.cancellation`. Each email gets 16: `schemaValid`; one per intent type (`intents.order_status` … `intents.other`: is this type reported exactly when the label has it?); `requestedAction` (is there an action at all?), `orderNumbers`, `customerNumbers`, `escalationSignals` and `deadlineStated`; `requestedActionCount` (as many actions as the label?); and `deadlinePresent` (is there a deadline at all?). So an eval run has 22 × 16 = 352 checks. A **field check** is every check but `schemaValid`, which has no label: 15 per email, 330 per eval run. Until 24.12.2026 there was no `requestedActionCount`: 330 checks, 308 of them field checks, in the examples and numbers below that are older.
+A **check** is one assertion on one email, such as E-16 `intents.cancellation`. Each email gets 15: `schemaValid`; one per intent type (`intents.order_status` … `intents.other`: is this type reported exactly when the label has it?); `requestedAction`, `orderNumbers`, `customerNumbers`, `escalationSignals` and `deadlineStated`; and `deadlinePresent` (is there a deadline at all?). So an eval run has 42 × 15 = 630 checks. A **field check** is every check but `schemaValid`, which has no label: 14 per email, 588 per eval run. Until 25.12.2026 there were 22 emails: 330 checks, 308 of them field checks, in the examples and numbers below that are older.
 
 **Evals and tests.** The pipeline (`src/process-email.ts`) has four stages, and only the first one asks a model:
 
@@ -43,7 +43,7 @@ Each is an npm script, started from the repo root; the file it runs is in `scrip
 |---|---|---|---|
 | `npm run golden:check` | validates the golden set, counts the labelled cases | the policy owner or a developer, after editing `golden/cases.ts` | no |
 | `npm run golden:coverage` | which emails exercise each situation of `POLICY.md`, and which situations have none | whoever adds or changes a golden email or a rule in `POLICY.md` | no |
-| `npm run eval` | one eval run: 22 emails, 16 checks each | CI: every push that changes an eval input, every night, on demand. A developer: a first look at a few emails | 22 calls, about 15 US cents |
+| `npm run eval` | one eval run: 42 emails, 15 checks each | CI: every push that changes an eval input, every night, on demand. A developer: a first look at a few emails | 42 calls, about 25 US cents (estimated until the next baseline) |
 | `npm run eval -- --repeat 10 -o <file>.json` | ten eval runs in one eval, written to one file | a developer: a new baseline, an experiment, a red CI run with nothing changed | 220 calls, about 1 US dollar |
 | `npm run eval:report -- <export.json>` | each check over all runs of an export | a developer, after every ten-run eval | no |
 | `npm run eval:summaries -- <export.json> <email id>` | one email's answer and thinking summary in each run of an export | a developer, when a check failed or moved | no |
@@ -61,11 +61,11 @@ Each is an npm script, started from the repo root; the file it runs is in `scrip
 
 **Run by, and when.** The policy owner after changing a label; a developer after changing an email text or adding an email (how: `.claude/rules/golden-set.md`). Before the next eval.
 
-**Why.** The golden set is the answer key every eval is graded against. A label with a typo, such as an order number that isn't in the email, makes a check wrong in every run, and the eval would show it as the model's mistake. The script finds what the schema can find in a second and for free, case by case; an eval would cost money and stop at the same error. CI doesn't run it: the tests import the golden set, so a broken case already fails `npm test` there. The count "Labelled: x/22" mattered while the set was being labelled in Modules 2 and 3 (`labels: null` means not labelled yet); today it says 22/22.
+**Why.** The golden set is the answer key every eval is graded against. A label with a typo, such as an order number that isn't in the email, makes a check wrong in every run, and the eval would show it as the model's mistake. The script finds what the schema can find in a second and for free, case by case; an eval would cost money and stop at the same error. CI doesn't run it: the tests import the golden set, so a broken case already fails `npm test` there. The count "Labelled: x/42" matters while new emails are being labelled (`labels: null` means not labelled yet). The script then also lists the cases still to label, and those labelled but without situations (`exercises: null`).
 
 ```
 $ npm run golden:check
-Golden set valid. Labelled: 22/22
+Golden set valid. Labelled: 42/42
 ```
 
 With E-01's order number mistyped and its `policyVersion` removed (exit code 1):
@@ -94,7 +94,7 @@ Shortened:
 
 ```
 $ npm run golden:coverage
-Golden set coverage: 67 situations, 0 without an email
+Golden set coverage: 73 situations, 0 without an email
 
 Without an email:
 
@@ -111,7 +111,7 @@ By email:
     two orders, both asked about on purpose (R-08)
   …
 
-Intents (22 labelled emails):
+Intents (42 labelled emails):
   order_status      E-01, E-06, E-07, E-11, E-21
   cancellation      E-08, E-16
   …
@@ -126,7 +126,7 @@ Urgency:
 
 ### `npm run eval`
 
-**What it does.** The eval: promptfoo sends the 22 golden emails through the extraction stage, with the real `extractEmail` and model, and grades each extraction with the 16 checks. It prints a table and keeps the eval in promptfoo's local database (`npx promptfoo view` shows it in the browser). With `-o <file>.json` it also writes the eval to a file: the export that the report and the gate read (*What an eval writes*, below). It exits with code 100 when any email has a wrong check. Until 23.12.2026 that was every run. CI turns that exit code off and lets the gate decide.
+**What it does.** The eval: promptfoo sends the 42 golden emails through the extraction stage, with the real `extractEmail` and model, and grades each extraction with the 15 checks. It prints a table and keeps the eval in promptfoo's local database (`npx promptfoo view` shows it in the browser). With `-o <file>.json` it also writes the eval to a file: the export that the report and the gate read (*What an eval writes*, below). It exits with code 100 when any email has a wrong check. Until 23.12.2026 that was every run. CI turns that exit code off and lets the gate decide.
 
 **Run by, and when.**
 
@@ -172,7 +172,7 @@ E-07, run 2 of 10
     deadlinePresent  ✓
 ```
 
-All ten runs of E-07 look like this. The email and the labels are the same in every run; only the answer and the ✓ and ✗ could change. A real result holds all checks; in the file, the labels are under `testCase.metadata.labels`, the answer under `response.output`, and the checks under `gradingResult.componentResults` (`pass`, `reason`). Since 17.12.2026 the thinking summary is under `response.metadata.thinkingSummary`, missing where the model didn't think (`docs/GLOSSARY.md`, thinking summary); `npm run eval:summaries` prints them. What the gate takes from it: *What the gate compares*, below.
+All ten runs of E-07 look like this. The email and the labels are the same in every run; only the answer and the ✓ and ✗ could change. A real result holds all 15 checks; in the file, the labels are under `testCase.metadata.labels`, the answer under `response.output`, and the checks under `gradingResult.componentResults` (`pass`, `reason`). Since 17.12.2026 the thinking summary is under `response.metadata.thinkingSummary`, missing where the model didn't think (`docs/GLOSSARY.md`, thinking summary); `npm run eval:summaries` prints them. What the gate takes from it: *What the gate compares*, below.
 
 ### `npm run eval:report`
 
@@ -224,7 +224,7 @@ It has four parts:
 1. **Each check over the runs:** wobbling, wrong in every run, or right in every run. A check right in every baseline run is guarded; the table under *Which checks are guarded* is this part of the baseline's report.
 2. **Totals per run and over all runs:** how much runs differ with nothing changed. The totals over all runs must equal the boxes in `npx promptfoo view`.
 3. **The confidence of every intent the model reported, next to the label:** whether a low confidence goes with a wrong intent. In the 5.1 baseline, both reports below 0.6 were intents the label doesn't have.
-4. **Every wording of `requestedAction`, next to the email's label:** the checks compare whether there is an action (`requestedAction`) and how many (`requestedActionCount`), not what they say. An answer that leaves one action out and invents another has the right number and passes both. An invented action is an error that is never acceptable (`docs/success-criteria.md`), so a person reads this part for every new baseline.
+4. **Every wording of `requestedAction`, next to the email's label:** the check compares only whether there is an action, so an invented action next to a real one passes it. That is an error that is never acceptable (`docs/success-criteria.md`), so a person reads this part for every new baseline.
 
 **Code:** `scripts/eval-report.ts` reads and prints; `report/report.ts` counts.
 
@@ -313,7 +313,7 @@ A check is **guarded** if it was right in every run in `baseline/`. CI runs the 
 - right in every baseline run → **red** (exit code 1);
 - wrong in some or all baseline runs → listed under "Also wrong, as in some or all baseline runs", **never deciding**.
 
-**As of 23.12.2026** (baseline `eval-5.5-opus-5-6-repeat10.json`: Opus 5.6 with the prompt of Module 5.5): all 330 checks are guarded, because each was right in all ten runs. So any ✗ turns CI red. Since 24.12.2026 the config has a check that baseline doesn't have (`requestedActionCount`), and E-02 has another label: the gate gives no verdict until Module 5.6 makes the next baseline.
+**As of 23.12.2026** (baseline `eval-5.5-opus-5-6-repeat10.json`: Opus 5.6 with the prompt of Module 5.5): all 330 checks are guarded, because each was right in all ten runs. So any ✗ turns CI red. That baseline doesn't have the 20 emails added on 25.12.2026, so the gate gives no verdict until Module 5.6 makes the next one.
 
 That doesn't mean no check can fail. Ten runs without an error still allow that up to about 1 run in 4 has one (0.74¹⁰ ≈ 0.05). The nightly runs will show how often it happens; what to do then: *Does every run go into the baseline?* The baselines from 09.12. to 23.12.2026 had 317 to 321 guarded checks; which ones wobbled or failed is in `docs/measurements.md`.
 
@@ -328,7 +328,7 @@ CI run, E-07              baseline, E-07 (10 runs)                         verdi
   deadlinePresent  ✗      deadlinePresent  ✓ ✓ ✓ ✓ ✓ ✓ ✓ ✓ ✓ ✓   10/10    red
 ```
 
-- **Every ✗, not just the first.** The gate goes through all 22 emails of the CI run. One red is enough to make the run red, but it lists every ✗, so you see all of them at once.
+- **Every ✗, not just the first.** The gate goes through all 42 emails of the CI run. One red is enough to make the run red, but it lists every ✗, so you see all of them at once.
 - **A check belongs to one email.** E-07 `orderNumbers` is compared only with E-07 `orderNumbers` in the baseline, never with E-21's.
 - **No threshold.** A check is guarded only if it is ✓ in every baseline run: in `gate.ts`, the number of ✓ must equal the number of runs. One ✗ is enough to unguard it, however many runs there are: 100 of 101 is not guarded. Why not a rate such as 99 %: next section.
 - **The baseline files are added up.** Usually there is one, the ten-run export; after a false alarm two more go in (*Does every run go into the baseline?*). From 16.12. to 17.12.2026 there were three, 21 runs per email.

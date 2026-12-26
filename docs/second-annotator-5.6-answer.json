@@ -1,0 +1,248 @@
+[
+  {
+    "id": "E-23",
+    "labels": {
+      "intents": ["other"],
+      "requestedAction": "mitteilen, ob die 2 Europaletten bei der nächsten Tour abgeholt oder über das Palettenkonto verrechnet werden; Palettenschein-Nr. PS-1042 vermerken",
+      "orderNumbers": [],
+      "customerNumbers": [],
+      "escalationSignals": [],
+      "deadlineStated": null,
+      "urgency": "low"
+    },
+    "unsicher": "Es ist nicht eindeutig, ob ein fehlender Tauschschein und nicht mitgenommene Leerpaletten bereits eine Beanstandung einer Leistung (complaint) oder ein allgemeines Logistikanliegen (other) sind."
+  },
+  {
+    "id": "E-24",
+    "labels": {
+      "intents": ["complaint"],
+      "requestedAction": "mitteilen, ob die Pumpe zur Überprüfung eingesandt oder eine Ersatz-Gleitringdichtung vorab geschickt wird; Verfügbarkeit einer baugleichen Austauschpumpe ab Lager mitteilen",
+      "orderNumbers": ["A-71605"],
+      "customerNumbers": ["K-31204"],
+      "escalationSignals": [],
+      "deadlineStated": "noch heute",
+      "urgency": "medium"
+    },
+    "unsicher": "Es werden zwei Zeitangaben genannt (\"bis Ende der nächsten Woche\" als Frist des Endkunden zur Behebung und \"noch heute\" als höflicher Wunsch für die Rückmeldung), wobei POLICY.md nicht explizit klärt, ob \"noch heute\" als gesetzte Frist im Sinne von R-12 gilt."
+  },
+  {
+    "id": "E-25",
+    "labels": {
+      "intents": ["purchase_inquiry"],
+      "requestedAction": "Verfügbarkeit von Kugellager und Wellendichtring als Standardware mitteilen; geeignete Lagerluft und Werkstoff des Wellendichtrings empfehlen; Preis und Lieferzeit für jeweils 2 Stück mitteilen",
+      "orderNumbers": [],
+      "customerNumbers": [],
+      "escalationSignals": [],
+      "deadlineStated": null,
+      "urgency": "low"
+    }
+  },
+  {
+    "id": "E-26",
+    "labels": {
+      "intents": ["document_request"],
+      "requestedAction": "Rechnungskopie aus Juli (2026-06...) als PDF zusenden",
+      "orderNumbers": [],
+      "customerNumbers": [],
+      "escalationSignals": [],
+      "deadlineStated": null,
+      "urgency": "low"
+    }
+  },
+  {
+    "id": "E-27",
+    "labels": {
+      "intents": ["invoice_question"],
+      "requestedAction": "Preisabweichung prüfen und Grund dafür erläutern; mitteilen, ob eine Gutschrift oder eine korrigierte Rechnung ausgestellt wird",
+      "orderNumbers": ["A-72017"],
+      "customerNumbers": [],
+      "escalationSignals": [],
+      "deadlineStated": null,
+      "urgency": "low"
+    }
+  },
+  {
+    "id": "E-28",
+    "labels": {
+      "intents": ["invoice_question"],
+      "requestedAction": "um die KWS-Bestellnummer ergänzte, korrigierte Rechnung 2026-0843 als PDF zusenden",
+      "orderNumbers": ["A-71206"],
+      "customerNumbers": [],
+      "escalationSignals": [],
+      "deadlineStated": null,
+      "urgency": "low"
+    }
+  },
+  {
+    "id": "E-29",
+    "labels": {
+      "intents": ["order_status"],
+      "requestedAction": "voraussichtlichen Liefertermin für die 40 Kugellager 6205-2RS mitteilen",
+      "orderNumbers": ["A-71482"],
+      "customerNumbers": ["K-32045"],
+      "escalationSignals": [],
+      "deadlineStated": null,
+      "urgency": "low"
+    }
+  },
+  {
+    "id": "E-30",
+    "labels": {
+      "intents": ["purchase_inquiry"],
+      "requestedAction": "mitteilen, ob bei einer 12-monatigen Abnahmegarantie mit quartalsweisen Abrufen preislicher Spielraum besteht",
+      "orderNumbers": [],
+      "customerNumbers": [],
+      "escalationSignals": [],
+      "deadlineStated": null,
+      "urgency": "low"
+    },
+    "unsicher": "Die Angabe \"noch im Oktober\" beschreibt den eigenen Vergabezeitplan des Kunden und nicht ausdrücklich eine Frist für unsere Rückmeldung, könnte aber als implizite Frist verstanden werden."
+  },
+  {
+    "id": "E-31",
+    "labels": {
+      "intents": ["complaint"],
+      "requestedAction": "prüfen und mitteilen, ob die 300 O-Ringe (32 x 3,5 mm) gegen Gutschrift zurückgegeben werden können",
+      "orderNumbers": ["A-72441"],
+      "customerNumbers": ["K-33156"],
+      "escalationSignals": [],
+      "deadlineStated": null,
+      "urgency": "low"
+    },
+    "unsicher": "Die Anfrage ist eine Kulanzrückgabe nach eigener Fehlbestellung des Kunden, fällt aber nach dem Wortlaut der Definition von Reklamation (\"verlangt für eine erfolgte Lieferung Ersatz, Gutschrift oder Erstattung\") dennoch unter complaint."
+  },
+  {
+    "id": "E-32",
+    "labels": {
+      "intents": ["complaint"],
+      "requestedAction": "weiteres Vorgehen bezüglich Schadensmeldung bei der Spedition und Ersatzlieferung mitteilen",
+      "orderNumbers": [],
+      "customerNumbers": [],
+      "escalationSignals": [],
+      "deadlineStated": null,
+      "urgency": "low"
+    }
+  },
+  {
+    "id": "E-33",
+    "labels": {
+      "intents": ["invoice_question"],
+      "requestedAction": "mitteilen, ob die Rechnung 2026-0815 morgen noch mit 2 % Skonto bezahlt werden darf",
+      "orderNumbers": [],
+      "customerNumbers": [],
+      "escalationSignals": [],
+      "deadlineStated": "bis heute Nachmittag",
+      "urgency": "medium"
+    }
+  },
+  {
+    "id": "E-34",
+    "labels": {
+      "intents": ["purchase_inquiry"],
+      "requestedAction": "mitteilen, ob Dichtungsmaterialien mit FDA- bzw. EG-1935/2004-Konformität ab Lager geführt werden; Verfügbarkeit und Lieferzeit von Werkstoffprüfzeugnissen nach EN 10204 3.1 mitteilen; Zahlungsbedingungen für Neukunden sowie Mindestbestellwerte und Frachtfreigrenzen mitteilen; Möglichkeit von Rahmenverträgen mit Abrufaufträgen mitteilen",
+      "orderNumbers": [],
+      "customerNumbers": [],
+      "escalationSignals": [],
+      "deadlineStated": null,
+      "urgency": "low"
+    }
+  },
+  {
+    "id": "E-35",
+    "labels": {
+      "intents": ["other"],
+      "requestedAction": "Stammdaten ab 01.11.2026 anpassen (neue Liefer- und Rechnungsanschrift, neuer Rechnungsversand als PDF oder XRechnung, neuer Ansprechpartner Lukas Weber); Anpassung im System bestätigen",
+      "orderNumbers": [],
+      "customerNumbers": ["K-32710"],
+      "escalationSignals": [],
+      "deadlineStated": null,
+      "urgency": "low"
+    }
+  },
+  {
+    "id": "E-36",
+    "labels": {
+      "intents": ["order_status", "document_request"],
+      "requestedAction": "Abnahmeprüfzeugnis 3.1 nach EN 10204 vorab per E-Mail zusenden; Stand und Liefertermin der Bestellung 450019284 mitteilen",
+      "orderNumbers": ["450019284"],
+      "customerNumbers": [],
+      "escalationSignals": [],
+      "deadlineStated": null,
+      "urgency": "low"
+    },
+    "unsicher": "Die Auftragsbestätigung wird im Betreff und Fließtext als noch fehlend erwähnt, aber nicht ausdrücklich angefordert, sodass offen ist, ob ihr Versand als eigene Maßnahme zählt."
+  },
+  {
+    "id": "E-37",
+    "labels": {
+      "intents": ["purchase_inquiry", "document_request"],
+      "requestedAction": "geeignetes Elastomer (EPDM oder FKM) für das Medium und den Temperaturbereich empfehlen; technisches Datenblatt zusenden; aktuelle Stückpreise für 20 Flanschdichtungen DN40 PN16 im empfohlenen Werkstoff mitteilen",
+      "orderNumbers": [],
+      "customerNumbers": [],
+      "escalationSignals": [],
+      "deadlineStated": null,
+      "urgency": "low"
+    }
+  },
+  {
+    "id": "E-38",
+    "labels": {
+      "intents": ["purchase_inquiry"],
+      "requestedAction": "Angebot (Preis, Lieferzeit, DAP Alblasserdam) inkl. Abnahmeprüfzeugnissen 3.1 nach EN 10204 für die Flansche erstellen und zusenden",
+      "orderNumbers": [],
+      "customerNumbers": [],
+      "escalationSignals": [],
+      "deadlineStated": "by Friday, 16 October",
+      "urgency": "medium"
+    }
+  },
+  {
+    "id": "E-39",
+    "labels": {
+      "intents": ["document_request"],
+      "requestedAction": "Maßblatt als PDF zusenden; 3D-STEP-Datei zusenden",
+      "orderNumbers": [],
+      "customerNumbers": [],
+      "escalationSignals": [],
+      "deadlineStated": null,
+      "urgency": "low"
+    }
+  },
+  {
+    "id": "E-40",
+    "labels": {
+      "intents": ["complaint"],
+      "requestedAction": "Fehlmenge (55 Sechskantschrauben M8x25 und 50 Karosseriescheiben M8) nachsenden",
+      "orderNumbers": ["A-71893"],
+      "customerNumbers": [],
+      "escalationSignals": [],
+      "deadlineStated": null,
+      "urgency": "low"
+    }
+  },
+  {
+    "id": "E-41",
+    "labels": {
+      "intents": ["purchase_inquiry"],
+      "requestedAction": "Erstbestellung über Edelstahlschrauben A4 aufnehmen; mitteilen, ob Lieferung auf Rechnung oder nur per Vorkasse möglich ist; bei Vorkasse Rechnung mit Bankdaten zusenden",
+      "orderNumbers": [],
+      "customerNumbers": [],
+      "escalationSignals": [],
+      "deadlineStated": null,
+      "urgency": "low"
+    }
+  },
+  {
+    "id": "E-42",
+    "labels": {
+      "intents": ["complaint"],
+      "requestedAction": "mitteilen, wie die falsch gelieferten Teile zurückgeschickt werden sollen; die 8 bestellten Kugelhähne DN50 PN16 schnellstmöglich nachsenden",
+      "orderNumbers": ["A-71758"],
+      "customerNumbers": [],
+      "escalationSignals": [],
+      "deadlineStated": null,
+      "urgency": "low"
+    },
+    "unsicher": "Die Aussage \"die Schlosser warten drauf\" drückt nicht ausdrücklich einen Produktionsstillstand oder eine Blockade des Betriebs aus (R-10), liegt aber nah an der Grenze."
+  }
+]
