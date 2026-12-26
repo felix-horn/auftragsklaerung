@@ -223,7 +223,7 @@ prefix (Pipeline; measurements.md, 5.2 baseline).
   `claude-sonnet-4-5`. From the 4.6 generation onward the dateless ID is the fixed
   snapshot.
 - Gate false alarms (3.8): a check right in 10/10 can still fail now and then; the
-  nightly runs measure how often (first one: CI #121, 15.12.2026;
+  scheduled runs measure how often (first one: CI #121, 15.12.2026;
   measurements.md, CI). If more than one false alarm a month: confirm
   before turning red (re-run the failing email a few times inside the CI workflow, red
   only if the check fails again). Not a tolerance such as "164 of 165": it would

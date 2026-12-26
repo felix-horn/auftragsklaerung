@@ -29,7 +29,7 @@ Everything that gives the same output for the same input is tested, with no mode
 The eval is used in two ways, each with its own order:
 
 - **Making the baseline:** a developer runs `npm run eval -- --repeat 10 -o <file>.json` (ten eval runs in one eval, written to one file), reads that file with `npm run eval:report` and commits it into `baseline/`. promptfoo runs and grades, the report counts; nobody goes through the data. This is done when the extraction stage, the golden set or the checks changed, and after a false alarm. An experiment runs the same way; its export replaces the baseline only if the experiment is adopted, and otherwise goes to `archive/` with its result (*Running an experiment*). Which file to write: *`npm run eval`*, below.
-- **CI:** GitHub Actions (`.github/workflows/ci.yml`) runs `npm run eval:needed`, then one `npm run eval`, then `npm run eval:gate`, which compares that run with `baseline/`. This happens on every push that changes an eval input, and every night. On the run page the steps are "Eval needed?", "Eval (one run, real API)" and "Gate".
+- **CI:** GitHub Actions (`.github/workflows/ci.yml`) runs `npm run eval:needed`, then one `npm run eval`, then `npm run eval:gate`, which compares that run with `baseline/`. This happens on every push that changes an eval input, and once a week. On the run page the steps are "Eval needed?", "Eval (one run, real API)" and "Gate".
 
 The baseline has to exist before CI can give a verdict. The two golden-set scripts are part of neither: they run when someone changes the golden set.
 
@@ -43,7 +43,7 @@ Each is an npm script, started from the repo root; the file it runs is in `scrip
 |---|---|---|---|
 | `npm run golden:check` | validates the golden set, counts the labelled cases | the policy owner or a developer, after editing `golden/cases.ts` | no |
 | `npm run golden:coverage` | which emails exercise each situation of `POLICY.md`, and which situations have none | whoever adds or changes a golden email or a rule in `POLICY.md` | no |
-| `npm run eval` | one eval run: 42 emails, 15 checks each | CI: every push that changes an eval input, every night, on demand. A developer: a first look at a few emails | 42 calls, about 20 US cents |
+| `npm run eval` | one eval run: 42 emails, 15 checks each | CI: every push that changes an eval input, once a week, on demand. A developer: a first look at a few emails | 42 calls, about 20 US cents |
 | `npm run eval -- --repeat 10 -o <file>.json` | ten eval runs in one eval, written to one file | a developer: a new baseline, an experiment, a red CI run with nothing changed | 420 calls, about 1.60 US dollars |
 | `npm run eval:report -- <export.json>` | each check over all runs of an export | a developer, after every ten-run eval | no |
 | `npm run eval:summaries -- <export.json> <email id>` | one email's answer and thinking summary in each run of an export | a developer, when a check failed or moved | no |
@@ -130,13 +130,13 @@ Urgency:
 
 **Run by, and when.**
 
-- One run, `npm run eval`: CI, on every push that changes an eval input, every night at 03:17 UTC, and from the "Run workflow" button in the Actions tab. A developer, for a first look at a few emails after a change: `npm run eval -- --filter-pattern 'E-1[45]'`.
+- One run, `npm run eval`: CI, on every push that changes an eval input, every Monday at 03:17 UTC, and from the "Run workflow" button in the Actions tab. A developer, for a first look at a few emails after a change: `npm run eval -- --filter-pattern 'E-1[45]'`.
 - Ten runs, `npm run eval -- --repeat 10 -o <file>.json` (about 3 minutes): a developer, for a new baseline, an experiment, or after a red CI run on an unchanged extraction stage (*Does every run go into the baseline?*). Always with `-o`: the report and the gate read a file, and without it the eval is only in promptfoo's database (then `npx promptfoo export eval <eval id> -o <file>.json`). Which file:
   - **A new baseline:** straight into the folder, named after the step that made it: `-o evals/baseline/eval-5.2-repeat10.json`. Move the old exports to `archive/` in the same commit (`git mv`). Never an existing name: promptfoo would overwrite the current baseline.
   - **An experiment, or after a red CI run:** `-o eval-repeat10.json`, in the repo root. Its export goes into `baseline/` only if the experiment is adopted or the red run was a false alarm, and until then the gate must not count it. An experiment's export that isn't adopted goes to `archive/`, with its numbers in `docs/measurements.md`. Git ignores `eval-*.json` in the repo root, so it isn't committed by mistake.
 - Another model, everything else unchanged: put `EVAL_MODEL=<model id>` in front, as in `EVAL_MODEL=claude-opus-5-6 npm run eval -- --repeat 10 -o <file>.json`. Without it the eval measures the model `extractEmail` uses. The export names the model in each result's `provider.id`.
 
-**Why.** The model answers differently each time, with nothing changed. One run is enough for the gate's question, "is a check wrong that was never wrong?", at 20 US cents per push. Whether a check got better or worse takes ten runs, compared with the baseline's ten (*Fisher's exact test, in practice*). The nightly run catches changes on Anthropic's side, which come without a commit.
+**Why.** The model answers differently each time, with nothing changed. One run is enough for the gate's question, "is a check wrong that was never wrong?", at 20 US cents per push. Whether a check got better or worse takes ten runs, compared with the baseline's ten (*Fisher's exact test, in practice*). The weekly run catches changes on Anthropic's side, which come without a commit.
 
 **Code:** `eval/` (*Where the code is*, below).
 
@@ -256,7 +256,7 @@ Summary: I'm weighing whether the return label request counts as "other" or fall
 
 **Run by, and when.** CI, on every push, before the eval: it compares the commit before the push with the pushed one. Scheduled and manual runs skip it and always run the eval. A developer, before a push, to see whether it will start a paid eval: `npm run eval:needed -- origin/main HEAD`.
 
-**Why.** An eval run costs money, and a push that changes no eval input can't change the eval's result or the gate's verdict. The nightly run is the safety net for anything this misses. When git or the compiler fails, the script exits with 1, so CI fails instead of skipping the eval without knowing. The first push of a branch has no commit to compare with, so the eval runs.
+**Why.** An eval run costs money, and a push that changes no eval input can't change the eval's result or the gate's verdict. The weekly run is the safety net for anything this misses. When git or the compiler fails, the script exits with 1, so CI fails instead of skipping the eval without knowing. The first push of a branch has no commit to compare with, so the eval runs.
 
 ```
 $ npm run eval:needed -- 00d76c9~1 00d76c9
@@ -308,14 +308,14 @@ The same run without the change is green: `GREEN: every check that was right in 
 
 ## Which checks are guarded, and why only those
 
-A check is **guarded** if it was right in every run in `baseline/`. CI runs the eval once per push that changes an eval input, and once a night. The gate (`gate/gate.ts`) looks at every wrong check in that run:
+A check is **guarded** if it was right in every run in `baseline/`. CI runs the eval once per push that changes an eval input, and once a week. The gate (`gate/gate.ts`) looks at every wrong check in that run:
 
 - right in every baseline run → **red** (exit code 1);
 - wrong in some or all baseline runs → listed under "Also wrong, as in some or all baseline runs", **never deciding**.
 
 **As of 26.12.2026** (baseline `eval-5.6-sonnet-5-6-repeat10.json`: Sonnet 5.6 on 42 emails): 622 of 630 checks are guarded. The other eight, in E-16, E-18, E-23, E-36 and E-37, were wrong in at least one of the ten runs; `docs/measurements.md` lists them.
 
-That doesn't mean no check can fail. Ten runs without an error still allow that up to about 1 run in 4 has one (0.74¹⁰ ≈ 0.05). The nightly runs will show how often it happens; what to do then: *Does every run go into the baseline?* The baselines from 09.12. to 23.12.2026 had 317 to 321 guarded checks of 330, the one after them all 330; which ones wobbled or failed is in `docs/measurements.md`.
+That doesn't mean no check can fail. Ten runs without an error still allow that up to about 1 run in 4 has one (0.74¹⁰ ≈ 0.05). The weekly runs will show how often it happens; what to do then: *Does every run go into the baseline?* The baselines from 09.12. to 23.12.2026 had 317 to 321 guarded checks of 330, the one after them all 330; which ones wobbled or failed is in `docs/measurements.md`.
 
 ### What the gate compares
 
@@ -373,7 +373,7 @@ What this means for us:
 - **One CI run proves nothing, even for a guarded check.** If a 10/10 check fails once, that is 10/10 against 0/1. Chance puts the single failure into the new run 1 time in 11 (about 9 %), which misses the 1-in-20 bar. For a 9/10 check failing once (9/10 against 0/1) it is 2 times in 11 (about 18 %), which can't be told apart from noise. So a red run is a reason to look, and ten runs give the answer.
 - **The answer comes from ten runs.** `npm run eval -- --repeat 10 -o eval-repeat10.json` costs about 1.60 US dollars. Read the check with `npm run eval:report -- eval-repeat10.json`. A check that was 10/10 in the baseline counts as harmed at 6/10 or lower. At 7/10 to 9/10 it is not shown to be harmed.
 - **Wobbling checks are judged only this way, and only for harm.** With a baseline of 7/10 to 9/10, ten runs can't show an improvement. Even if a check is right in every run after the change, it takes 20 runs per side at 7/10, 25 at 8/10 and 50 at 9/10. Experiments and their verdicts: `docs/backlog.md`, *Open experiments*.
-- **Guarded doesn't mean never wrong.** A check that fails 1 time in 20 is still right in all ten runs in about 60 % of ten-run evals (0.95¹⁰ ≈ 0.60). So the gate can raise a false alarm. The nightly runs count how often that happens (`docs/measurements.md`, the CI section). What to do after one: the next section.
+- **Guarded doesn't mean never wrong.** A check that fails 1 time in 20 is still right in all ten runs in about 60 % of ten-run evals (0.95¹⁰ ≈ 0.60). So the gate can raise a false alarm. The weekly runs (nightly until 26.12.2026) count how often that happens (`docs/measurements.md`, the CI section). What to do after one: the next section.
 
 ---
 
@@ -399,9 +399,9 @@ Not: trying wordings until one scores best. With 22 known emails, that tunes the
 
 | What happened | What happens to `baseline/` | Why |
 |---|---|---|
-| A CI run is green (push or nightly) | Nothing. The run's `eval-result.json` stays on the run page for 90 days. A green nightly run counts toward the false-alarm tally. | A green run has every guarded check right. Adding it would keep every guarded check guarded, and every unguarded check was already wrong at least once. No future verdict would change; only the folder would grow. |
+| A CI run is green (push or weekly) | Nothing. The run's `eval-result.json` stays on the run page for 90 days. A green weekly run counts toward the false-alarm tally. | A green run has every guarded check right. Adding it would keep every guarded check guarded, and every unguarded check was already wrong at least once. No future verdict would change; only the folder would grow. |
 | CI is red after a push that changed an eval input | Nothing. Fix the change. If the change is meant to improve the extraction stage, it is an experiment: ten runs against the baseline. | The change is the first suspect. Adding the red run would unguard exactly the check the change broke. |
-| CI is red, nothing relevant changed (usually a nightly run) | Run ten times and judge the check with the table in *Fisher's exact test, in practice*. **Harmed** (6/10 or lower): keep the baseline and look for the cause, such as a change at the provider. **Not harmed**: add two files in one commit: the ten-run export, and the red run's own `eval-result.json` from its run page, renamed because every run's artifact has that name. Its link under Artifacts opens the file in a browser tab instead of downloading it (the workflow uploads it unzipped); the tab's text is the file. | Only the red run shows that the check can fail. A check that fails about 1 time in 30 comes back 10/10 in ten new runs about 70 % of the time ((29/30)¹⁰ ≈ 0.71). With the ten-run file alone, the check would stay guarded (20/20) and the same false alarm could come back. With both files it is 20/21, so it is no longer guarded. However many runs the folder already holds, the same applies: without the red run every run is ✓, with it one is ✗. Last done on 16.12.2026, for CI #121 (E-16 `intents.other`, 8/10 in the ten runs). |
+| CI is red, nothing relevant changed (usually a weekly run) | Run ten times and judge the check with the table in *Fisher's exact test, in practice*. **Harmed** (6/10 or lower): keep the baseline and look for the cause, such as a change at the provider. **Not harmed**: add two files in one commit: the ten-run export, and the red run's own `eval-result.json` from its run page, renamed because every run's artifact has that name. Its link under Artifacts opens the file in a browser tab instead of downloading it (the workflow uploads it unzipped); the tab's text is the file. | Only the red run shows that the check can fail. A check that fails about 1 time in 30 comes back 10/10 in ten new runs about 70 % of the time ((29/30)¹⁰ ≈ 0.71). With the ten-run file alone, the check would stay guarded (20/20) and the same false alarm could come back. With both files it is 20/21, so it is no longer guarded. However many runs the folder already holds, the same applies: without the red run every run is ✓, with it one is ✗. Last done on 16.12.2026, for CI #121 (E-16 `intents.other`, 8/10 in the ten runs). |
 | An experiment is adopted, or the extraction stage changes otherwise | Its ten-run export replaces everything in the folder, in the same commit; the replaced files move to `archive/`. | The baseline describes the current extraction stage. Runs of the old one would describe a different one. Last done on 23.12.2026: new prompt and Opus 5.6 (5.5). |
 | A golden email or a label changes | The gate gives no verdict until the baseline is run again. Run ten times, and replace the folder's contents with that export; the replaced files move to `archive/`. | The old runs were graded against other texts or labels. Last done on 23.12.2026, after nine emails changed (5.5). |
 | A check changes: added, removed or graded differently (`eval/assertions/`, `eval/promptfooconfig.yaml`) | Run ten times with the new checks and replace the folder's contents with that export, in the same commit; the replaced files move to `archive/`. | The old runs were graded with other checks. The gate gives no verdict when the names of the checks differ; a check graded differently under the same name it can't see, so the rule has to hold. Last done on 23.12.2026: a deadline must be quoted exactly (5.5). |

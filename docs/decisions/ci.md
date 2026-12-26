@@ -6,7 +6,7 @@ CLAUDE.md, "Where things are", lists the exceptions.
 
 - .github/workflows/ci.yml, one job `checks` on ubuntu-latest, Node 24,
   `timeout-minutes: 10`. Triggers: push to any branch (`branches: ["**"]`, so tag
-  pushes start no run), every night at 03:17 UTC on the newest commit of main
+  pushes start no run), every Monday at 03:17 UTC on the newest commit of main
   (`schedule`, off the full hour because GitHub delays and may drop scheduled runs
   then), and the "Run workflow" button (`workflow_dispatch`).
 - Steps, cheapest first (a failing step skips the rest): `npm ci`, "Eval
@@ -22,7 +22,7 @@ eval-result.json`, 42 API calls, about 20 US cents), upload of
   block.
 - Eval inputs (04.12.2026, Felix's request; Claude's design): on a push,
   the eval, its upload and the gate run only when the push changed an eval
-  input; scheduled and manual runs always run them, so the nightly run is
+  input; scheduled and manual runs always run them, so the weekly run is
   also the safety net. The free steps run on every push. An eval input is
   a file whose change can move an eval run or the gate's verdict: every
   file under evals/; every file the eval's root files import, as the
@@ -69,7 +69,7 @@ eval-result.json`, 42 API calls, about 20 US cents), upload of
   same commit (evals/README.md).
 - A red run is a reason to look, not proof (one failure in 11 results lands in the
   new run by chance 1 time in 11). After a push: the change is the first suspect,
-  the gate prints `got …, expected …`. After a nightly run with no new commit: run
+  the gate prints `got …, expected …`. After a scheduled run with no new commit: run
   `npm run eval -- --repeat 10` (about 1 USD) and judge the check with the 3.7
   table (10/10 baseline: harmed at 6/10 or lower).
 - evals/README.md (04.12.2026, Felix's request): the folder's tree, which
@@ -92,7 +92,7 @@ eval-result.json`, 42 API calls, about 20 US cents), upload of
   alarm could repeat; with both it is 20/21. Checked with a constructed run
   (E-01 orderNumbers broken; 3.8, repeated 08.10.2026): red against the 3.7
   ten runs alone ("right in 10/10"), green with that run's own export added
-  as a second file ("right in 10/11"). Green nightly runs are not added: they
+  as a second file ("right in 10/11"). Green scheduled runs are not added: they
   contain no wrong guarded check, so they change no verdict; they count toward
   the false-alarm tally (Observed numbers (CI)) and stay on GitHub as artifacts
   for 90 days. When an experiment is adopted, its ten-run export replaces the
@@ -121,3 +121,10 @@ eval-result.json`, 42 API calls, about 20 US cents), upload of
 - Changing a prompt on a branch shows the gate at work without touching main
   (step 5 demo, see Observed numbers (CI)). A schema change on such a throwaway
   branch skips rewriting the request body reference; changes that stay never do.
+- Weekly instead of nightly (26.12.2026, Claude's proposal, Felix's OK). The
+  scheduled run's own job is to notice a change on Anthropic's side that comes
+  without a commit; pushes are covered by their own runs. With 42 emails a run
+  costs about 20 US cents, so about 6 US dollars a month every night, less than
+  1 once a week. What it costs: such a change is noticed up to a week later.
+  Nobody works with this system between pushes, so that does no harm here. In
+  production, where emails are processed every day, nightly would be right.

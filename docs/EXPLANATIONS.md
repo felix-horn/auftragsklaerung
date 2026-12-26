@@ -71,7 +71,7 @@ About 2,600 lines of code and labels, plus one 105,000-line data file: the basel
 | | CI gate | Experiment |
 |---|---|---|
 | Question | Did a check break that never broke? | Did my change make a check better or worse? |
-| Runs | 1, on every push that changes an eval input, and every night | 10, by hand, against the baseline's 10 |
+| Runs | 1, on every push that changes an eval input, and once a week | 10, by hand, against the baseline's 10 |
 | Rule | wrong now, but right in all 10 baseline runs (a guarded check) → red | the table in `docs/decisions/noise-and-comparing-runs.md` (worked out from Fisher's exact test): 0/10 counts as fixed from 4/10; 10/10 counts as harmed at 6/10 |
 
 It changes when the extraction stage or the golden set changes, and after a confirmed false alarm; a green CI run never goes into it. A change to the checks needs a new one too. [`evals/README.md`](../evals/README.md) has what to do in each case ("Does every run go into the baseline?") and which checks are guarded today.

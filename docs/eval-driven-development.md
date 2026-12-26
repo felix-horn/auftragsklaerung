@@ -174,10 +174,10 @@ Close every specification gap in one change; spend experiments, one change at a 
 
 Guard what works on every change, keep the baseline current, and make it cheaper only once the failures are understood.
 
-24. **Gate every change in CI.** On every push, and nightly, one run is judged against the guarded checks: one that fails turns the build red. A red build is a reason to look, not proof.
+24. **Gate every change in CI.** On every push, and on a schedule (here once a week), one run is judged against the guarded checks: one that fails turns the build red. A red build is a reason to look, not proof.
     - **Artifact:** the [CI gate][gate].
     - If ten runs of the unchanged system show the check still right nearly always, it was a false alarm: add the red run and those ten runs to the [baseline][baseline], so that check stops being guarded.
-    - A nightly run of the unchanged system also catches a model that changed on the provider's side.
+    - The scheduled run of the unchanged system also catches a model that changed on the provider's side.
 25. **Replace the [baseline][baseline] whenever the system changes.** A change to the [prompt][prompt], the schema, the model, its settings or the code around the model makes a new ten-run eval the baseline, in the same commit. Archive the old exports; their answers are still worth reading.
 26. **Repeat the error analysis after every adopted change, and keep the [golden set][golden-set] growing.**
     - After each adopted change or model switch: steps 12 to 17 again.

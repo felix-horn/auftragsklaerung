@@ -14,7 +14,7 @@ Auftrags- und Kundennummern, Fristen, Eskalationsmerkmale. Regeln im Code leiten
 daraus die Dringlichkeit ab und fragen das ERP ab; ein Kunde erhält dabei nur
 Auskunft zu seinen eigenen Aufträgen. Die fachlichen Regeln stehen unabhängig
 von jedem Prompt in [`docs/POLICY.md`](docs/POLICY.md). Ein Golden Set aus 42
-E-Mails prüft das System jede Nacht und bei jedem Push, der die Auswertung
+E-Mails prüft das System jede Woche und bei jedem Push, der die Auswertung
 beeinflussen kann, in GitHub Actions.
 Antwortentwürfe und die Freigabe durch eine Mitarbeiterin folgen in späteren
 Modulen; nichts wird automatisch versendet.
@@ -136,7 +136,7 @@ confidence), and another model wrote them, so real mail will be rougher. None of
 the errors is one the success criteria call never acceptable, such as a missed
 production halt or an invented request.
 
-**CI gate.** GitHub Actions runs on every push, every night and on demand:
+**CI gate.** GitHub Actions runs on every push, once a week and on demand:
 generated code check, formatting, type check, tests (vitest), one eval run
 against the real API, then the gate. On a push, the eval and the gate run only
 when the push changed an eval input: a file under `evals/`, a file the eval
