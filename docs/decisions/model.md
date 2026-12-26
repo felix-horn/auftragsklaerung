@@ -92,6 +92,37 @@ Numbers: docs/measurements.md, 5.5.
 
 What it doesn't say: how either model does on new emails (measurements.md, 5.5).
 
+## Sonnet 5.6 first from now on (rule fixed 26.12.2026, before any run)
+
+Module 5.6. This is a practice project: money goes where it teaches something
+(Felix, 26.12.2026). So the question is no longer which model is better, but
+whether the cheaper one is good enough. Good enough means the success criteria,
+without a comparison with Opus 5.6. Rule: Claude's call.
+
+Sonnet 5.6 runs ten times on all 42 emails. Opus 5.6 doesn't run.
+
+| Sonnet 5.6 | What happens |
+|---|---|
+| meets the criteria | It becomes the extraction's model, and its ten runs the baseline. Its errors are analysed and fixed all the same (steps 12 to 23) |
+| misses one | The same, but only for now: if it still misses one after its errors are fixed, Opus 5.6 runs ten times and takes over if it meets them |
+
+The criteria, all from success-criteria.md:
+
+- on average at least 90% of the emails right in every field, on the 22 older
+  emails (19.8) and on the 20 new ones (18) separately;
+- no error that is never acceptable, not once in ten runs;
+- at most 2 US cents per email without caching, 95% of emails within 30 seconds.
+
+- What it saves: the ten runs of Opus 5.6 (about 2.30 US dollars), now and with
+  every later baseline and experiment.
+- What we don't learn: how Opus 5.6 does on the 20 new emails, so also not whether
+  an error of Sonnet 5.6 comes from the model or from a hard email. Reading the
+  error answers that well enough for the fix.
+- In a company the comparison would stay. A clerk's minute costs 47 euro cents
+  (success-criteria.md), Opus 5.6 about 0.7 US cents more per email. If a wrong
+  extraction costs a minute, Opus 5.6 pays for itself once it gets 1 of about
+  70 emails more right.
+
 To remember:
 
 - Data retention: Opus 5.6 requires that Anthropic stores requests for 30 days,

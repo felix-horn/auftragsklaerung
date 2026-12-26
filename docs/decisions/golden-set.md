@@ -265,3 +265,14 @@ subject line.
 - What the 20 don't contain: Werbung, a Stornierung and any signal of the top
   urgency tier. The draw decided that. So they say nothing about these three;
   only the 22 older emails do.
+
+### What their first run decides (fixed 26.12.2026, before any run)
+
+- The result on E-23 to E-42 is reported on its own, never added to the 22 older
+  emails: those shaped the rules, these didn't.
+- On average at least 18 of the 20 are right in every field: the target
+  of 90% (success-criteria.md) is reached on new emails, as far as 20 can show.
+  Fewer: it is missed, and that number is the one we quote from then on.
+- An error that is never acceptable comes first in the error analysis, whatever
+  the average.
+- Which model runs, and what its result decides: model.md, Sonnet 5.6 first.
