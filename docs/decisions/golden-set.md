@@ -276,3 +276,6 @@ subject line.
 - An error that is never acceptable comes first in the error analysis, whatever
   the average.
 - Which model runs, and what its result decides: model.md, Sonnet 5.6 first.
+- The result, 26.12.2026: 18.2 of 20 on average (91.0%), the target is reached, as far
+  as 20 can show. No error that is never acceptable. The errors sit in E-36, E-37
+  and once in E-23 (measurements.md, 5.6 baseline).

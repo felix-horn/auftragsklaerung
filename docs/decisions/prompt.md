@@ -54,7 +54,8 @@ with on its own is an action of its own; the same request about several
 orders, invoices or articles stays one; a request that adds nothing to what is
 already asked for is none, unless it is all the customer asks for. Written
 before the new emails of 5.6 exist, so none of them could shape it. Not
-measured yet: the next baseline does that.
+measured yet: the next baseline does that. (26.12.2026: measured, the empty
+actions of 5.5 are gone; measurements.md, 5.6 baseline.)
 
 25.12.2026: LABELLING.md keeps only the third convention; the first two served
 the count of actions, which is no check any more (eval-assertions.md). The

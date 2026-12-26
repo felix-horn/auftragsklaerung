@@ -7,17 +7,18 @@ within 30 seconds.
 
 ## Status
 
-Decided on 23.12.2026: claude-opus-5-6 at its default effort, `medium`, by the
-rule below. Until then extractEmail used claude-sonnet-5, for which no reason
-was ever recorded.
+Since 26.12.2026: claude-sonnet-5-6 at its default effort, `medium`, because it
+meets the success criteria on the 22 older emails and on 20 new ones (last
+section but one). From 23.12. to 26.12.2026 claude-opus-5-6, chosen by comparison;
+before that claude-sonnet-5, for which no reason was ever recorded.
 
 ## Candidates (prices of 22.12.2026, US dollars per million tokens)
 
 | Model | Input | Output | Default effort | |
 |---|---|---|---|---|
 | claude-fable-5-2 | 8 | 40 | high | out: with the prompt of step 7 (about 3,000 input tokens per email), the input alone costs 2.4 US cents |
-| claude-opus-5-6 | 4 | 20 | medium | chosen |
-| claude-sonnet-5-6 | 2 | 10 | medium | candidate; same prices as claude-sonnet-5 |
+| claude-opus-5-6 | 4 | 20 | medium | chosen on 23.12.2026; the fallback since 26.12.2026 |
+| claude-sonnet-5-6 | 2 | 10 | medium | candidate; chosen on 26.12.2026; same prices as claude-sonnet-5 |
 | claude-haiku-5-5 | 0.10 | 0.50 | medium | not now: the guide starts strong and economises in step 27, where this one is tried first |
 
 Gemini is out: it is the second annotator, which has to come from another
@@ -123,11 +124,27 @@ The criteria, all from success-criteria.md:
   extraction costs a minute, Opus 5.6 pays for itself once it gets 1 of about
   70 emails more right.
 
+### The result (26.12.2026)
+
+Numbers: docs/measurements.md, 5.6. Sonnet 5.6 meets every criterion.
+
+| Criterion | 22 older emails | 20 new emails |
+|---|---|---|
+| Emails right in every field, on average | 20.6 (93.6%) | 18.2 (91.0%) |
+| Errors that are never acceptable | none | none |
+| Cost per email without caching (limit 2 US cents) | 0.85 | 1.10 |
+| 95% of emails within (limit 30 seconds) | 4.0 seconds | 5.3 seconds |
+
+- It is close on the new emails: 18 was the limit, and single runs had 17 to 19.
+  Two emails cause nearly all of it, E-36 (wrong in every run) and E-37 (wrong in
+  seven). And 20 emails are few: 18 of 20 fits a true rate between about 68% and
+  99% (95% confidence).
+- So Opus 5.6 stays the fallback, by the rule above.
+
 To remember:
 
-- Data retention: Opus 5.6 requires that Anthropic stores requests for 30 days,
+- Data retention, if the fallback is used: Opus 5.6 requires that Anthropic stores requests for 30 days,
   unless the organisation qualifies for zero data retention. Harmless with
   invented emails; with real customer data it belongs into the data protection
   review (Module 9).
-- Step 27 tries cheaper models again, Haiku 5.5 first, then Sonnet 5.6. That needs
-  a golden set on which the models differ in more than two emails.
+- Step 27 tries a cheaper model again: Haiku 5.5.

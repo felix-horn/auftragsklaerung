@@ -419,6 +419,45 @@ the baseline of 17.12.2026 (ten runs).
 
 - The number of actions in requestedAction: the same in 6 of 20.
 
+## Observed numbers (5.6 baseline: Sonnet 5.6 on 42 emails, 26.12.2026)
+
+- One ten-run eval, Felix's Mac, effort at its default (medium), prompt caching on, 0
+  errors: eval-kB2-2026-12-26T18:12:08, the baseline since then, in evals/baseline/.
+  The prompt is 5.5's plus the three sentences on actions (decisions/prompt.md).
+- Older emails: E-01 to E-22. New: E-23 to E-42, which neither the rules nor the
+  prompt had seen.
+
+| | 22 older emails | 20 new emails |
+|---|---|---|
+| Emails right per run | 21, 21, 20, 20, 20, 20, 21, 21, 21, 21 (mean 20.6, 93.6%) | 18, 19, 19, 18, 18, 19, 18, 18, 18, 17 (mean 18.2, 91.0%) |
+| Output tokens per email, thinking included | mean 209, highest 554 | mean 396, highest 1,317 |
+| Cost per email without caching | 0.85 US cents | 1.10 US cents |
+| Time per email, 95% within | 4.0 s | 5.3 s |
+
+- Checks right in all ten runs: 622 of 630. Real cost of the ten runs: about 1.64
+  US dollars; of one run in CI, calculated: about 19 US cents.
+- The wrong checks:
+
+| Check | Right | What the model answers |
+|---|---|---|
+| E-16 `intents.complaint` | 6/10 | adds it 4× |
+| E-18 `intents.order_status` | 0/10 | adds it |
+| E-23 `intents.other`, `intents.complaint` | 9/10 each | `complaint` instead of `other`, once |
+| E-36 `intents.document_request` | 2/10 | leaves it out 8× |
+| E-36 `intents.other` | 6/10 | adds it 4× |
+| E-36 `escalationSignals` | 1/10 | no `repeat_contact` |
+| E-37 `intents.other` | 3/10 | adds it 7× |
+
+- `requestedAction`, all 420 wordings read (Claude, 26.12.2026): no invented action.
+  The empty ones of 5.5 (E-03, E-04, E-09) are gone. Left out now and then: the
+  new order in E-31 (1×), the order confirmation in E-36 (6×); in all ten runs the
+  phone call that E-34 offers.
+- **Compared with the success criteria:** all met (decisions/model.md, the result
+  of 26.12.2026).
+- Against 5.5's ten runs of Sonnet 5.6 on the older emails: E-16
+  `intents.complaint` 6/10 instead of 3/10, E-18 unchanged, nothing worse. A
+  difference of 3 in ten runs shows nothing (evals/README.md, Fisher's exact test).
+
 ## Observed numbers (22-case set, CI, from 06.10.2026)
 
 - First CI eval runs on main (one run each, gate green): 06.10 eval-nmJ 16/22

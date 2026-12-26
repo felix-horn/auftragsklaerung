@@ -12,7 +12,7 @@ CLAUDE.md, "Where things are", lists the exceptions.
 - Steps, cheapest first (a failing step skips the rest): `npm ci`, "Eval
   needed?" (pushes only), generated code against contracts/, Prettier,
   `npx tsc --noEmit`, `npm test`, one eval run (`npm run eval -- -o
-eval-result.json`, 22 API calls, about 15 US cents), upload of
+eval-result.json`, 42 API calls, about 20 US cents), upload of
   eval-result.json as an artifact (unzipped, kept 90 days, uploaded before the gate
   so a red run keeps it), `npm run eval:gate -- eval-result.json`.
 - The key: repository secret `ANTHROPIC_API_KEY` (a separate Console key,

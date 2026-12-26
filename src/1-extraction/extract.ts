@@ -74,7 +74,7 @@ export async function extractEmail(
 ) {
   const {
     instructions = DEFAULT_SYSTEM,
-    model = "claude-opus-5-6",
+    model = "claude-sonnet-5-6",
     maxRetries = 2,
   } = options;
   const anthropic = createAnthropic({ fetch: options.fetch });

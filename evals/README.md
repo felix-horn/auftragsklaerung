@@ -43,8 +43,8 @@ Each is an npm script, started from the repo root; the file it runs is in `scrip
 |---|---|---|---|
 | `npm run golden:check` | validates the golden set, counts the labelled cases | the policy owner or a developer, after editing `golden/cases.ts` | no |
 | `npm run golden:coverage` | which emails exercise each situation of `POLICY.md`, and which situations have none | whoever adds or changes a golden email or a rule in `POLICY.md` | no |
-| `npm run eval` | one eval run: 42 emails, 15 checks each | CI: every push that changes an eval input, every night, on demand. A developer: a first look at a few emails | 42 calls, about 25 US cents (estimated until the next baseline) |
-| `npm run eval -- --repeat 10 -o <file>.json` | ten eval runs in one eval, written to one file | a developer: a new baseline, an experiment, a red CI run with nothing changed | 220 calls, about 1 US dollar |
+| `npm run eval` | one eval run: 42 emails, 15 checks each | CI: every push that changes an eval input, every night, on demand. A developer: a first look at a few emails | 42 calls, about 20 US cents |
+| `npm run eval -- --repeat 10 -o <file>.json` | ten eval runs in one eval, written to one file | a developer: a new baseline, an experiment, a red CI run with nothing changed | 420 calls, about 1.60 US dollars |
 | `npm run eval:report -- <export.json>` | each check over all runs of an export | a developer, after every ten-run eval | no |
 | `npm run eval:summaries -- <export.json> <email id>` | one email's answer and thinking summary in each run of an export | a developer, when a check failed or moved | no |
 | `npm run eval:needed -- <before> <after>` | whether a push needs the eval | CI, on every push, before the eval. A developer: before a push | no |
@@ -136,7 +136,7 @@ Urgency:
   - **An experiment, or after a red CI run:** `-o eval-repeat10.json`, in the repo root. Its export goes into `baseline/` only if the experiment is adopted or the red run was a false alarm, and until then the gate must not count it. An experiment's export that isn't adopted goes to `archive/`, with its numbers in `docs/measurements.md`. Git ignores `eval-*.json` in the repo root, so it isn't committed by mistake.
 - Another model, everything else unchanged: put `EVAL_MODEL=<model id>` in front, as in `EVAL_MODEL=claude-opus-5-6 npm run eval -- --repeat 10 -o <file>.json`. Without it the eval measures the model `extractEmail` uses. The export names the model in each result's `provider.id`.
 
-**Why.** The model answers differently each time, with nothing changed. One run is enough for the gate's question, "is a check wrong that was never wrong?", at 15 US cents per push. Whether a check got better or worse takes ten runs, compared with the baseline's ten (*Fisher's exact test, in practice*). The nightly run catches changes on Anthropic's side, which come without a commit.
+**Why.** The model answers differently each time, with nothing changed. One run is enough for the gate's question, "is a check wrong that was never wrong?", at 20 US cents per push. Whether a check got better or worse takes ten runs, compared with the baseline's ten (*Fisher's exact test, in practice*). The nightly run catches changes on Anthropic's side, which come without a commit.
 
 **Code:** `eval/` (*Where the code is*, below).
 
@@ -313,9 +313,9 @@ A check is **guarded** if it was right in every run in `baseline/`. CI runs the 
 - right in every baseline run → **red** (exit code 1);
 - wrong in some or all baseline runs → listed under "Also wrong, as in some or all baseline runs", **never deciding**.
 
-**As of 23.12.2026** (baseline `eval-5.5-opus-5-6-repeat10.json`: Opus 5.6 with the prompt of Module 5.5): all 330 checks are guarded, because each was right in all ten runs. So any ✗ turns CI red. That baseline doesn't have the 20 emails added on 25.12.2026, so the gate gives no verdict until Module 5.6 makes the next one.
+**As of 26.12.2026** (baseline `eval-5.6-sonnet-5-6-repeat10.json`: Sonnet 5.6 on 42 emails): 622 of 630 checks are guarded. The other eight, in E-16, E-18, E-23, E-36 and E-37, were wrong in at least one of the ten runs; `docs/measurements.md` lists them.
 
-That doesn't mean no check can fail. Ten runs without an error still allow that up to about 1 run in 4 has one (0.74¹⁰ ≈ 0.05). The nightly runs will show how often it happens; what to do then: *Does every run go into the baseline?* The baselines from 09.12. to 23.12.2026 had 317 to 321 guarded checks; which ones wobbled or failed is in `docs/measurements.md`.
+That doesn't mean no check can fail. Ten runs without an error still allow that up to about 1 run in 4 has one (0.74¹⁰ ≈ 0.05). The nightly runs will show how often it happens; what to do then: *Does every run go into the baseline?* The baselines from 09.12. to 23.12.2026 had 317 to 321 guarded checks of 330, the one after them all 330; which ones wobbled or failed is in `docs/measurements.md`.
 
 ### What the gate compares
 
@@ -371,7 +371,7 @@ Fisher's exact test answers this question: if two sets of runs had the same fail
 What this means for us:
 
 - **One CI run proves nothing, even for a guarded check.** If a 10/10 check fails once, that is 10/10 against 0/1. Chance puts the single failure into the new run 1 time in 11 (about 9 %), which misses the 1-in-20 bar. For a 9/10 check failing once (9/10 against 0/1) it is 2 times in 11 (about 18 %), which can't be told apart from noise. So a red run is a reason to look, and ten runs give the answer.
-- **The answer comes from ten runs.** `npm run eval -- --repeat 10 -o eval-repeat10.json` costs about 1 US dollar. Read the check with `npm run eval:report -- eval-repeat10.json`. A check that was 10/10 in the baseline counts as harmed at 6/10 or lower. At 7/10 to 9/10 it is not shown to be harmed.
+- **The answer comes from ten runs.** `npm run eval -- --repeat 10 -o eval-repeat10.json` costs about 1.60 US dollars. Read the check with `npm run eval:report -- eval-repeat10.json`. A check that was 10/10 in the baseline counts as harmed at 6/10 or lower. At 7/10 to 9/10 it is not shown to be harmed.
 - **Wobbling checks are judged only this way, and only for harm.** With a baseline of 7/10 to 9/10, ten runs can't show an improvement. Even if a check is right in every run after the change, it takes 20 runs per side at 7/10, 25 at 8/10 and 50 at 9/10. Experiments and their verdicts: `docs/backlog.md`, *Open experiments*.
 - **Guarded doesn't mean never wrong.** A check that fails 1 time in 20 is still right in all ten runs in about 60 % of ten-run evals (0.95¹⁰ ≈ 0.60). So the gate can raise a false alarm. The nightly runs count how often that happens (`docs/measurements.md`, the CI section). What to do after one: the next section.
 

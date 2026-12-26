@@ -35,3 +35,4 @@ npm run eval:report -- evals/archive/eval-4.8-repeat10.json
 | `eval-5.4-diagnosis-no-due-date.json` | eval-VxF-2026-12-19T00:30:05 | 5.4 diagnosis run: 5.4 without the due date |
 | `eval-5.4-summaries-repeat10.json` | eval-bXd-2026-12-17T15:55:34 | Baseline from 17.12. to 23.12.2026: the prompt before 5.5 on claude-sonnet-5, thinking summaries on, ten runs |
 | `eval-5.5-sonnet-5-6-repeat10.json` | eval-QKN-2026-12-23T14:33:04 | 5.5, choice of the model: the new prompt on claude-sonnet-5-6, ten runs; not chosen |
+| `eval-5.5-opus-5-6-repeat10.json` | eval-cdt-2026-12-23T14:31:10 | Baseline from 23.12. to 26.12.2026: the prompt of 5.5 on claude-opus-5-6, 22 emails, ten runs |

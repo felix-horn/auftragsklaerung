@@ -186,13 +186,13 @@ Conventions and Commands → this file or the Claude Code rule of their area.
 - `npm run golden:check` — validates the golden set and reports how many cases are labelled
 - `npm run golden:coverage` — which golden emails exercise each situation of evals/golden/situations.ts, and the situations no email has yet (no API)
 - `npm run eval` — promptfoo runs the 42 test cases through extractEmail (42 API
-  calls, about 25 US cents, estimated until the next baseline). Pass options after `--`: `--filter-first-n 1`,
+  calls, about 20 US cents). Pass options after `--`: `--filter-first-n 1`,
   `--filter-pattern 'E-1[45]'`, `--filter-errors-only <eval id>`. Exits with code
   100 (silently) when any case fails.
 - `npm run process:golden-email -- <test case id> <sender address>`,
   e.g. `-- E-06 einkauf@kessler-fluidtechnik.example`: one golden email
   through processEmail (see Pipeline (Module 4.7)) against ERP_BASE_URL
   (start `npm run erp` first), lookup day today in Germany. One API call,
-  about half a US cent. Problems for developers go to stderr; with
+  about one US cent. Problems for developers go to stderr; with
   `ERP_BASE_URL=http://127.0.0.1:4100/api` in front: a wrong base URL; with
   the mock stopped: no connection.
